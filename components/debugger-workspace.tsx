@@ -706,7 +706,7 @@ export function DebuggerWorkspace({
     const next = { ...targetConditions.current, ...changes };
     targetConditions.current = next;
     setSelectedConditions(next);
-    const what = keys.length > 1 ? `${keys.length} settings` : controlLabel(scenario, keys[0], technical);
+    const what = keys.length > 1 ? `${keys.length} settings` : controlLabel(scenario, keys[0]);
     settle(next, `${what} changed. Result: ${resultFor(next, approach)}.`);
   }
 

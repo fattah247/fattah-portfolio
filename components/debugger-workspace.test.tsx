@@ -2,6 +2,8 @@ import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { REPO_AT, roundEnd, rounds } from "../lib/pay-rounds";
+import { roundEnd as monitorEnd, rounds as monitorRounds } from "../lib/monitor-rounds";
+import { IYUP_REPO } from "../lib/uptime-proof";
 import { scenarios } from "../lib/scenarios";
 import { caseSections, DebuggerWorkspace } from "./debugger-workspace";
 import { WorkspaceManagerProvider } from "./workspace-manager";
@@ -21,8 +23,6 @@ function installBrowserStubs() {
   Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, value: vi.fn() });
 }
 
-/** A key inside one control group; several groups share "Yes" and "No". */
-const key = (group: string, option: string) => within(screen.getByRole("group", { name: new RegExp(`^${group.replace(/[?]/g, "\\?")}`) })).getByRole("button", { name: option });
 
 /** Lets the pay world play until it reaches a phase: the question ("ask") or the "result". */
 function untilPhase(phase: string) {
@@ -291,71 +291,32 @@ describe("DebuggerWorkspace", () => {
     expect(onSelectScenario).toHaveBeenCalledWith("iyup");
   });
 
-  it("runs the monitor live with iYup's rules: slow warns after five minutes, one region failing stays up, and a silent agent is unknown", () => {
+  it("plays the iYup world: the address follows the trick, the answer comes from the model, and the repo proof opens", () => {
     render(
       <WorkspaceManagerProvider>
         <DebuggerWorkspace scenario={scenarios[1]} initialConditions={scenarios[1].defaults} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    const headline = () => document.querySelector(".svc-status strong")?.textContent;
-    const alerts = () => document.querySelector(".svc-users strong")?.textContent;
-    const clock = () => document.querySelector(".svc-clock time")?.textContent;
-    // The chart opens on the case's first four checks, 30 seconds apart.
-    expect(headline()).toBe("Yup… mostly.");
-    expect(clock()).toBe("10:41:30");
-    expect(alerts()).toBe("Waiting");
-    act(() => vi.advanceTimersByTime(1_000));
-    expect(clock()).toBe("10:42:00");
-    // TargetSlow fires on the tenth slow check: five minutes.
-    act(() => vi.advanceTimersByTime(5_000));
-    expect(alerts()).toBe("Warning");
-    // There is no old dashboard to switch to.
-    expect(screen.queryByRole("button", { name: "Only “is it up?”" })).toBeNull();
-
-    // Failing only in lab-b keeps the page up; the comparison, watching from lab-b alone, pages.
-    fireEvent.click(screen.getByRole("button", { name: "Answers 503" }));
-    fireEvent.click(screen.getByRole("button", { name: "Only lab-b" }));
-    act(() => vi.advanceTimersByTime(500));
-    act(() => vi.advanceTimersByTime(1_000));
-    expect(headline()).toBe("Yup.");
-    expect(document.querySelector(".sim-shadow-now")?.textContent).toMatch(/pages/);
-
-    // lab-b's agent goes quiet: its slot is hatched, and the verdict comes from lab-a.
-    fireEvent.click(screen.getByRole("button", { name: "Stopped" }));
-    act(() => vi.advanceTimersByTime(500));
-    act(() => vi.advanceTimersByTime(1_000));
-    expect(document.querySelectorAll(".svc-gap").length).toBeGreaterThan(0);
-    expect(screen.getByRole("status").textContent).toMatch(/lab-b's agent changed\. Result:/);
-
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    const paused = clock();
-    act(() => vi.advanceTimersByTime(5_000));
-    expect(clock()).toBe(paused);
-    fireEvent.click(screen.getByRole("button", { name: "Next check" }));
-    expect(clock()).not.toBe(paused);
-  });
-
-  it("lets visitors jump to pending iYup alerts, switch presets, and inspect the repo proof", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[1]} initialConditions={scenarios[1].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    const alerts = () => document.querySelector(".svc-users strong")?.textContent;
-    expect(alerts()).toBe("Waiting");
-
-    fireEvent.click(screen.getByRole("button", { name: "Skip to 5 min" }));
-    expect(alerts()).toBe("Warning");
-
-    fireEvent.click(key("Try a situation", "Outage in both"));
-    act(() => vi.advanceTimersByTime(1_000));
-    expect(document.querySelector(".svc-status strong")?.textContent).toBe("Nope.");
-
+    window.history.replaceState(null, "", "/case/iyup");
+    const monitor = () => document.querySelector('[data-world="monitor"]')?.getAttribute("data-phase");
+    const until = (phase: string) => {
+      for (let turn = 0; turn < 600 && monitor() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
+      act(() => vi.advanceTimersByTime(0));
+    };
+    // The story's page is slow, so the slow trick is the one suggested.
+    expect(document.querySelector('[data-world="monitor"] .pw-trick[data-suggested] b')?.textContent).toBe("Slow the page");
+    const outage = monitorRounds[3];
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${outage.trick}`) }));
+    act(() => vi.advanceTimersByTime(0));
+    expect(new URLSearchParams(window.location.search).get("page")).toBe(outage.conditions.page);
+    until("ask");
+    const right = outage.choices.find((choice) => choice.id === outage.answer(monitorEnd(outage)))!.label;
+    fireEvent.click(screen.getByRole("button", { name: right }));
+    until("result");
+    expect(document.querySelector('[data-world="monitor"] .pw-verdict')?.textContent).toBe("Right.");
     fireEvent.click(screen.getByRole("button", { name: "How iYup decided" }));
     const proof = within(screen.getByRole("region", { name: "How iYup decided" }));
-    expect(proof.getByRole("link", { name: /^probe\.go:/ }).getAttribute("href")).toContain("services/ping-agent/probe.go");
-    expect(proof.getByRole("link", { name: /^snapshot\.py:/ }).getAttribute("href")).toContain("services/api-gateway/snapshot.py");
-    expect(proof.getByRole("link", { name: /^alert\.rules\.yml:/ }).getAttribute("href")).toContain("config/alert.rules.yml");
+    expect(proof.getAllByRole("link")[0].getAttribute("href")).toContain(IYUP_REPO);
   });
 
   it("plays the TrustGate club door, keeps the address on its round, and opens its repo proof", () => {
@@ -412,21 +373,16 @@ describe("DebuggerWorkspace", () => {
     expect(document.querySelector('[data-world="gate"] .pw-trick[data-suggested] b')?.textContent).toBe("Change the phone while it waits");
   });
 
-  it("announces a single change by the name its key shows", () => {
-    const status = () => document.querySelector('.sr-only[role="status"]')?.textContent;
-    // iYup's keys keep their plain labels in both voices.
+  it("announces a single change by the name the case gives it", () => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[1]} initialConditions={scenarios[1].defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    fireEvent.click(key("The page", "Answers 503"));
+    // The waiting phone differs from the story's in one thing only: what happens while it waits.
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Change the phone while it waits/ }));
     act(() => vi.advanceTimersByTime(0));
-    expect(status()).toMatch(/^The page changed\. Result: /);
-    fireEvent.click(screen.getByRole("button", { name: "Technical details" }));
-    fireEvent.click(key("The page", "Quick"));
-    act(() => vi.advanceTimersByTime(0));
-    expect(status()).toMatch(/^The page changed\. Result: /);
+    expect(document.querySelector('.sr-only[role="status"]')?.textContent).toMatch(/^While it waits changed\. Result: /);
   });
 
   it("announces a trick's changes together, not just the last check it set", () => {
@@ -484,7 +440,7 @@ describe("DebuggerWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next: Service observability" }));
     act(() => vi.advanceTimersByTime(0));
     expect(screen.getByRole("heading", { name: scenarios[1].title })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Slow (1.2–1.8 s)" }).getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector('[data-world="monitor"] .pw-trick[data-suggested] b')?.textContent).toBe("Slow the page");
 
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     act(() => vi.advanceTimersByTime(0));

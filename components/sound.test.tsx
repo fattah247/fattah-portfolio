@@ -24,7 +24,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
 }));
 
-const key = (group: string, option: string) => within(screen.getByRole("group", { name: new RegExp(`^${group.replace(/[?]/g, "\\?")}`) })).getByRole("button", { name: option });
 
 /** Renders with a sound spy: every cue the interface asks for, in order. */
 function withSound(ui: ReactNode) {
@@ -120,25 +119,21 @@ describe("sound", () => {
     expect(document.querySelector(".pw-bubble")?.getAttribute("data-hit")).toBe("bad");
   });
 
-  it("keeps the live monitor silent, lands stepped checks, and sounds iYup's verdicts and alerts once", () => {
+  it("lands each inspector's knock as a stopwatch reading, and buzzes when the page is closed", () => {
     const { cues } = withSound(caseOf(1));
-    act(() => vi.advanceTimersByTime(3_500));
-    expect(cues()).toEqual(["sys.file-open"]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    expect(cues().at(-1)).toBe("ui.key-off");
-    fireEvent.click(screen.getByRole("button", { name: "Next check" }));
-    expect(cues().at(-1)).toMatch(/^svc\.minute-/);
-
-    fireEvent.click(key("The page", "Answers 503"));
-    expect(cues().at(-1)).toBe("ui.key-on");
-    act(() => vi.advanceTimersByTime(400));
-    fireEvent.click(screen.getByRole("button", { name: "Next check" }));
-    expect(cues()).toContain("svc.down");
-    expect(document.querySelector(".svc-status")?.hasAttribute("data-jolt")).toBe(true);
-    // TargetDown pages after a minute down: the alarm bell, once.
-    fireEvent.click(screen.getByRole("button", { name: "Next check" }));
-    expect(cues().filter((cue) => cue === "svc.alarm")).toHaveLength(1);
+    const monitor = () => document.querySelector('[data-world="monitor"]')?.getAttribute("data-phase");
+    const until = (phase: string) => {
+      for (let turn = 0; turn < 600 && monitor() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
+      act(() => vi.advanceTimersByTime(0));
+    };
+    const start = cues().length;
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Close it everywhere/ }));
+    until("ask");
+    const heard = cues().slice(start);
+    // The opening's quick page lands as quick readings; the closed page then buzzes.
+    expect(heard).toContain("svc.minute-quick");
+    expect(heard).toContain("svc.down");
+    expect(heard.indexOf("svc.minute-quick")).toBeLessThan(heard.lastIndexOf("svc.down"));
   });
 
   it("ticks each check the scanner finds as the phone's report crosses, then lands the bouncer's answer", () => {

@@ -7,6 +7,7 @@ export const iyupCodeLink = (file: string, from: number, to = from) => `${IYUP_R
 
 const PROBE = "services/ping-agent/probe.go";
 const SNAPSHOT = "services/api-gateway/snapshot.py";
+const GATEWAY = "services/api-gateway/main.py";
 const RULES = "config/alert.rules.yml";
 
 /** One attempt: the status code decides up or down, then the expected text in the body. */
@@ -55,6 +56,34 @@ const regionExcerpt: CodeExcerpt = {
     "    state, reason = STATE_UNKNOWN, m.reason",
     "else:",
     "    state, reason = (STATE_UP if m.up == 1 else STATE_DOWN), m.reason",
+  ],
+};
+
+/** The status page asks every agent for its metrics; one it can't reach is left out of the vote. */
+const unreachableExcerpt: CodeExcerpt = {
+  file: GATEWAY,
+  from: 175,
+  lines: [
+    "def fetch_snapshots() -> tuple[list[snap.AgentSnapshot], list[dict]]:",
+    "    \"\"\"Fetch every agent in parallel. Partial failure is fine (the reachable",
+    "    regions still vote); total failure is a 502.\"\"\"",
+    "    with ThreadPoolExecutor(max_workers=max(1, len(PING_AGENT_METRICS_URLS))) as pool:",
+    "        results = list(pool.map(_fetch_one, PING_AGENT_METRICS_URLS))",
+    "    snapshots = [r for r in results if isinstance(r, snap.AgentSnapshot)]",
+  ],
+};
+
+/** The alerts' quorum reads each region's last ping_up within 2 minutes. */
+const lookbackExcerpt: CodeExcerpt = {
+  file: RULES,
+  from: 13,
+  lines: [
+    "- record: iyup:target_regions:count",
+    "  expr: count by (target) (last_over_time(ping_up[2m]))",
+    "- record: iyup:target_regions_up:count",
+    "  expr: sum by (target) (last_over_time(ping_up[2m]))",
+    "- record: iyup:target_up:quorum",
+    "  expr: iyup:target_regions_up:count * 2 >= bool iyup:target_regions:count",
   ],
 };
 
@@ -117,6 +146,7 @@ const probeTest = (conditions: UptimeConditions) => {
 
 const verdictTest = (now: Tick) => {
   const file = "services/api-gateway/test_main.py";
+  if (now.views.some((view) => !view.reporting)) return { file, line: 588, name: "test_one_agent_down_still_answers" };
   if (now.verdict === "unknown") return { file, line: 256, name: "test_stale_data_is_unknown_not_up" };
   if (now.views.some((view) => view.state === "unknown")) return { file, line: 318, name: "test_stale_regions_do_not_vote" };
   if (now.verdict === "down") return { file, line: 294, name: "test_majority_down_is_down_with_the_common_reason" };
@@ -131,6 +161,7 @@ const verdictTest = (now: Tick) => {
  */
 export function uptimeProofFor(conditions: UptimeConditions, now: Tick): Proof {
   const request = now.views.map((view) => {
+    if (!view.reporting) return `${view.region}: agent unreachable → left out of the vote; the alert rules keep its last ping_up for 2m`;
     if (view.state === "unknown") {
       return `${view.region}: no fresh sample within stale budget (${STALE_AFTER_S}s) → state=unknown (${view.stale ? "stale" : "pending"})`;
     }
@@ -151,15 +182,19 @@ export function uptimeProofFor(conditions: UptimeConditions, now: Tick): Proof {
 
   const code = [
     ...(conditions.page === "slow" ? [retryExcerpt] : [statusExcerpt]),
-    ...(now.views.some((view) => view.state === "unknown") ? [regionExcerpt] : []),
+    ...(now.views.some((view) => !view.reporting) ? [unreachableExcerpt] : []),
+    ...(now.views.some((view) => view.state === "unknown" && view.reporting) ? [regionExcerpt] : []),
     verdictExcerpt,
     ...(conditions.page === "slow" ? [slowExcerpt] : []),
+    ...(conditions.agent === "stopped" ? [lookbackExcerpt] : []),
     alertRule,
     ...(muted.length ? [inhibitExcerpt] : []),
   ];
 
   const notes: string[] = [
-    `Each region checks every ${CHECK_INTERVAL_S}s against the target's own degraded_after (${DEGRADED_AFTER_MS}ms for the demo's slow page). A region whose last result is older than ${STALE_AFTER_S}s (2 intervals plus the worst-case check) becomes unknown instead of down.`,
+    conditions.agent === "stopped"
+      ? `Each region checks every ${CHECK_INTERVAL_S}s. The status page asks every agent for its metrics, and one it can't reach is left out of the vote at once, so its region is unknown, never down. The alert rules read ping_up through last_over_time(...[2m]), so a silent agent's last result still counts there for 2 minutes, and PingAgentDown warns once Prometheus has failed to scrape it for 2m.`
+      : `Each region checks every ${CHECK_INTERVAL_S}s against the target's own degraded_after (${DEGRADED_AFTER_MS}ms for the demo's slow page). A region whose last result is older than ${STALE_AFTER_S}s (2 intervals plus the worst-case check) becomes unknown instead of down.`,
     "target_status votes across fresh regions only: down needs a strict majority (more than half), so 1 of 2 failing regions stays up and raises TargetRegionalFailure (a warning) instead of paging on-call.",
   ];
   if (muted.length) {
@@ -177,6 +212,10 @@ export function uptimeProofFor(conditions: UptimeConditions, now: Tick): Proof {
     code,
     notes,
     result: `verdict=${now.verdict} · status page="${now.headline}" · ${alertSummary}`,
-    tests: [probeTest(conditions), verdictTest(now)],
+    tests: [
+      probeTest(conditions),
+      verdictTest(now),
+      ...(conditions.agent === "stopped" ? [{ file: "config/alert.rules.test.yml", line: 252, name: "one of two agents down is a warning only" }] : []),
+    ],
   };
 }
