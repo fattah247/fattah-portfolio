@@ -15,7 +15,7 @@ import { glyphPath } from "./icons";
  * graphite, b/B/D steel blue, A accent, N navy, t/T/Y sea green, f skin, m mouth, h/H hair), plus
  * r/q adverse and its wash, y/u uncertain and its wash.
  */
-export const pixelPalette: Record<string, string> = { ...appIconPalette, r: "#b84f55", q: "#f2dcdd", y: "#85621f", u: "#efe6d3" };
+export const pixelPalette: Record<string, string> = { ...appIconPalette, r: "#d6453d", q: "#ffdcd6", y: "#c98a12", u: "#ffe8b3" };
 
 export const pixelMaps = {
   "clerk": [

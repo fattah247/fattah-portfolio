@@ -4760,6 +4760,12 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.phone-syst
 .pw-question { color: var(--ink); font: 700 1rem/1.35 var(--font-body), system-ui, sans-serif; margin: 0; }
 .pw-choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
 .pw-choice { font-weight: 600; justify-content: center; text-align: center; }
+/* A phone has no height for three stacked answers under the scene: they sit side by side while each
+ * keeps 5.5rem and 44 px, and a long answer wraps inside its key instead of pushing the last one under the bar. */
+html[data-system-mode="phone"] .pw-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); }
+html[data-system-mode="phone"] .pw-choice { min-block-size: 44px; padding-inline: 8px; }
+/* Scrolling a question into view stops with the band above the phone's bottom bar, not under it. */
+html[data-system-mode="phone"] .pw-band { scroll-margin-bottom: var(--os-phone-nav); }
 
 /* The result slides up into the band, like a language game's answer bar. */
 .pw-result { animation: pw-result-in 200ms var(--env-settle) backwards; display: grid; gap: 8px; }

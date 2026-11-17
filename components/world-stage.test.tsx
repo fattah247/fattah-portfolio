@@ -47,4 +47,18 @@ describe("world stage", () => {
     vi.advanceTimersByTime(1);
     expect(fired).toEqual(["a"]);
   });
+
+  it("gives a timer set while paused its own time from the resume", () => {
+    const clock = createBeatClock();
+    const fired: string[] = [];
+    clock.pause();
+    vi.advanceTimersByTime(3000);
+    clock.later(500, () => fired.push("b"));
+    vi.advanceTimersByTime(3000);
+    clock.resume();
+    vi.advanceTimersByTime(499);
+    expect(fired).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(fired).toEqual(["b"]);
+  });
 });

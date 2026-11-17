@@ -141,7 +141,7 @@ describe("DebuggerWorkspace", () => {
       "Customer: Here's my card: 750,000.",
       "Card company: Card charged: 750,000. Telling Payflow.",
       "Payflow [New]: New message #1. I note it and record the 750,000.",
-      "Payflow's “got it” never reaches the card company: the line is weak.",
+      "Payflow's “got it” gets lost on the way back to the card company.",
       "Card company: No reply… I'll send #1 again. And again.",
     ]);
     expect(notebookLines()).toEqual(["#1 paid"]);
@@ -179,16 +179,57 @@ describe("DebuggerWorkspace", () => {
     expect(notebookLines()).toEqual(["#1 paid"]);
   });
 
-  it("finishes a moving message at a tap on the world", () => {
+  it("hides the answer while asking, keeps the guess pressed, and names the comparison when the guess is its answer", () => {
     renderPayflow();
     fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
-    // Wait for message #1 to set off from the card company, then tap the world.
+    untilPhase("ask");
+    // The books would give the answer away, so they read "?" while the question is open.
+    expect(text('.pay-world [data-chip="books"] b')).toBe("?");
+    // Three times the sale is what the comparison's books say, not Payflow's.
+    fireEvent.click(screen.getByRole("button", { name: "2,250,000" }));
+    act(() => vi.advanceTimersByTime(100));
+    expect(screen.getByRole("button", { name: "2,250,000" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "750,000" }).hasAttribute("disabled")).toBe(true);
+    expect(text(".pw-band-note")).toBe("Your guess: 2,250,000. Watch.");
+    untilPhase("result");
+    expect(text(".pw-verdict")).toBe("Not quite: it's “750,000”.");
+    expect(text(".pw-echo")).toBe("That's what the comparison, trusting every message, would do.");
+  });
+
+  it("finishes a moving message with Skip ahead, while a tap on the scene does nothing", () => {
+    renderPayflow();
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
+    // Wait for message #1 to set off from the card company.
     for (let turn = 0; turn < 200 && !document.querySelector('.pw-move [class="pw-move-tag"]'); turn += 1) act(() => vi.advanceTimersByTime(50));
     expect(notebookLines()).toEqual(["empty"]);
     fireEvent.click(document.querySelector(".pw-view")!);
+    expect(document.querySelector(".pw-move")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }));
     expect(document.querySelector(".pw-move")).toBeNull();
     expect(notebookLines()).toEqual(["#1 paid"]);
     expect(lineNow()).toBe("Payflow [New]: New message #1. I note it and record the 750,000.");
+  });
+
+  it("steps exactly one beat with Skip ahead while paused, and stays paused", () => {
+    renderPayflow();
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
+    for (let turn = 0; turn < 200 && !document.querySelector(".pw-bubble, .pw-narration"); turn += 1) act(() => vi.advanceTimersByTime(50));
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    const beat = () => Number(document.querySelector(".pw-view")?.getAttribute("data-beat"));
+    const before = beat();
+    const said = lineNow();
+    act(() => vi.advanceTimersByTime(5000));
+    expect(beat()).toBe(before);
+    fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }));
+    expect(beat()).toBe(before + 1);
+    expect(lineNow()).not.toBe(said);
+    // Still held: time passes and nothing moves on until Resume.
+    act(() => vi.advanceTimersByTime(5000));
+    expect(beat()).toBe(before + 1);
+    expect(screen.getByRole("button", { name: "Resume" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    act(() => vi.advanceTimersByTime(5000));
+    expect(beat()).toBeGreaterThan(before + 1);
   });
 
   it.each(rounds.map((round) => [round.trick, round] as const))("says Right when the guess for “%s” matches what Payflow does", (trick, round) => {
@@ -197,7 +238,7 @@ describe("DebuggerWorkspace", () => {
     playTrick(trick, round.choices.find((choice) => choice.id === round.answer(end))!.label);
     const { basic, payflow } = round.compare(end);
     expect(result()).toEqual({ verdict: "Right.", basic, payflow });
-    // The trick's conditions become the case's, so the Result chapter and the address follow it.
+    // The trick's conditions become the case's, so the address follows it.
     expect(Object.entries(round.conditions).every(([key, value]) => new URLSearchParams(window.location.search).get(key) === value || scenarios[0].defaults[key as keyof typeof scenarios[0]["defaults"]] === value)).toBe(true);
   });
 

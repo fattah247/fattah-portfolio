@@ -166,11 +166,13 @@ export function CaseInstrument({
         <h2 className="interaction-title" id={titleId}>Try it</h2>
         <p className="instrument-plate-name"><span>{simName[scenario.slug]}</span> <small>Simulated</small></p>
       </header>
-      {/* The toys keep the key with their own actions, so the instruction stays one short line. */}
-      <div className="instrument-intro" data-key={toys.has(scenario.slug) ? "with-actions" : undefined}>
-        <p className="instrument-instruction">{howTo[scenario.slug]}</p>
-        {toys.has(scenario.slug) ? null : technicalKey}
-      </div>
+      {/* A world says its goal once, inside its own frame, and keeps the key with its own actions. */}
+      {toys.has(scenario.slug) ? null : (
+        <div className="instrument-intro">
+          <p className="instrument-instruction">{howTo[scenario.slug]}</p>
+          {technicalKey}
+        </div>
+      )}
       {scenario.slug === "payflow" ? <PayWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
       {scenario.slug === "iyup" ? <ServiceSim {...shared} foreground={foreground} /> : null}
       {scenario.slug === "trustgate" ? <DeviceSim {...shared} /> : null}

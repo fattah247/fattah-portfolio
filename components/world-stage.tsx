@@ -37,6 +37,28 @@ export const reducedMotion = () => typeof window.matchMedia === "function" && wi
 export const conditionsKey = (conditions: Record<string, string>) => JSON.stringify(Object.entries(conditions).sort(([a], [b]) => a.localeCompare(b)));
 export const fileName = (file: string) => file.split("/").at(-1) ?? file;
 
+/* ----------------------------------------------------------------- Ground */
+
+/** The checked ground every world stands on, light and dark squares, in the site's Sky-tint palette. */
+export const groundTiles = {
+  floor: ["#ffffff", "#eaf5fd"],
+  grass: ["#9edc8c", "#86cf74"],
+  tiles: ["#c9dcff", "#b3ceff"],
+  stone: ["#f4f9fd", "#d9ecfa"],
+} as const;
+export type GroundTile = keyof typeof groundTiles;
+
+/** The tiles as SVG patterns, `${prefix}-floor` and so on, for a world's `<defs>`. */
+export function GroundTiles({ prefix }: { prefix: string }) {
+  return (
+    <>
+      {(Object.entries(groundTiles) as Array<[GroundTile, readonly [string, string]]>).map(([name, [light, dark]]) => (
+        <pattern height="32" id={`${prefix}-${name}`} key={name} patternUnits="userSpaceOnUse" width="32"><rect fill={light} height="32" width="32" /><rect fill={dark} height="16" width="16" /><rect fill={dark} height="16" width="16" x="16" y="16" /></pattern>
+      ))}
+    </>
+  );
+}
+
 /* ----------------------------------------------------------------- Clock */
 
 /** A beat's timer: when it's due and what it does, so it can be held and resumed. */
@@ -57,7 +79,8 @@ export function createBeatClock() {
   };
   return {
     later(ms: number, effect: () => void) {
-      const timer: Timer = { due: performance.now() + ms, effect, id: 0 };
+      // One set while paused counts from the pause, so on resume it gets exactly its own time.
+      const timer: Timer = { due: (pausedAt ?? performance.now()) + ms, effect, id: 0 };
       timers.push(timer);
       if (pausedAt === null) arm(timer, ms);
       return timer;
@@ -127,7 +150,7 @@ export function MoveSprite<Name extends string>({ move, scale, sprite, tag }: { 
   const ref = useCallback((element: HTMLDivElement | null) => {
     if (!element || typeof element.animate !== "function") return;
     const end = move.frames.at(-1)!.at;
-    element.animate(
+    const animation = element.animate(
       move.frames.map((frame, index) => {
         // Travel glides straight between frames (the ease is in how far apart they are); being taken
         // in or turned away eases out, as everything leaving does.
@@ -142,6 +165,8 @@ export function MoveSprite<Name extends string>({ move, scale, sprite, tag }: { 
       }),
       { duration: end, fill: "forwards" },
     );
+    // A move that starts while the round is paused (a step while paused) waits with everything else.
+    if (element.closest("[data-paused]")) animation.pause();
   }, [move, scale]);
   const first = move.frames[0];
   return (
@@ -205,7 +230,8 @@ export type StageBeat<Speaker extends string, Entry, State, Name extends string>
   | { kind: "show"; state: State; cue?: CueId }
   | { kind: "wait"; ms: number }
   | { kind: "act"; run: (still: boolean, next: () => void) => void }
-  | { kind: "ask" }
+  /** The question: the camera turns to what it asks about (`focus`), so the subject is on screen. */
+  | { kind: "ask"; focus?: number }
   | { kind: "reveal" };
 
 export type StageLine<Speaker extends string, Entry> = { speaker: Speaker | "narrator"; text: string; entry?: Entry; key: number; turn?: boolean };
@@ -232,6 +258,8 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
   const hold = useRef<Timer | null>(null);
   const finishMove = useRef<(() => void) | null>(null);
   const lines = useRef(0);
+  const beats = useRef(0);
+  const [beatIndex, setBeatIndex] = useState(0);
   const seen = useRef({ camera: 0, width: 0, scale: 2 });
   const { play } = useSound();
   const frame = useWorldFrame(view, worldWidth);
@@ -272,6 +300,11 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
   const advance = () => {
     const beat = queue.current.shift();
     if (!beat) return;
+    // Readings that update in passing ("show") are part of the beat they follow, not a beat of their own.
+    if (beat.kind !== "show") {
+      beats.current += 1;
+      setBeatIndex(beats.current);
+    }
     const still = reducedMotion();
     if (beat.kind === "say") {
       lines.current += 1;
@@ -323,6 +356,7 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
       else later(beat.ms, advance);
     } else if (beat.kind === "ask") {
       setLine(null);
+      if (beat.focus !== undefined) setFocusX(beat.focus);
       onAsk();
     } else {
       onReveal();
@@ -330,9 +364,12 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
   };
 
   /** A tap on the world, or Skip, moves past the line that's holding, or finishes what's moving (and ends a pause). */
+  /**
+   * Skip ahead finishes the beat on screen and starts the next. While paused it steps exactly one
+   * beat and stays paused, so the round can be read a beat at a time.
+   */
   const skip = () => {
     if (!finishMove.current && hold.current === null) return;
-    resume();
     if (finishMove.current) { finishMove.current(); return; }
     if (hold.current === null) return;
     cancel(hold.current);
@@ -361,7 +398,10 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
     if (x !== undefined) setFocusX(x);
   };
 
-  return { activeLine, camera, frame, later, line, moves, pause, paused, play, proceed, reset, resume, run, setFocusX, setLine, setShown, shown, skip, stop };
+  /** Spread on the world's `.pw-view`: the beat it is on (for probes) and whether the round is held. */
+  const viewProps = { "data-beat": beatIndex, "data-paused": paused || undefined };
+
+  return { activeLine, camera, frame, later, line, moves, pause, paused, play, proceed, reset, resume, run, setFocusX, setLine, setShown, shown, skip, stop, viewProps };
 }
 
 /* ------------------------------------------------------------------- Bands */
@@ -384,23 +424,49 @@ export function TrickCards({ label, onPick, options, suggested, tick, hand, trie
   );
 }
 
-/** The one question of a round and its two or three choices. */
-export function AskBand({ choices, onAnswer, question }: { choices: Array<{ id: string; label: string }>; onAnswer: (id: string) => void; question: string }) {
+/**
+ * The one question of a round and its two or three choices. Once one is chosen it stays pressed in
+ * place, so nothing moves under the finger, and `after` says what happens next.
+ */
+export function AskBand({ after, choices, chosen = null, onAnswer, question }: { after?: ReactNode; choices: Array<{ id: string; label: string }>; chosen?: string | null; onAnswer: (id: string) => void; question: string }) {
   return (
-    <div className="pw-ask">
+    <div className="pw-ask" data-answered={chosen !== null || undefined}>
       <p className="pw-question">{question}</p>
       <div aria-label={question} className="pw-choices" role="group">
-        {choices.map((choice, index) => <button className="pw-choice" data-primary={index === 0 || undefined} key={choice.id} onClick={() => onAnswer(choice.id)} type="button">{choice.label}</button>)}
+        {choices.map((choice, index) => (
+          <button
+            aria-pressed={chosen === null ? undefined : chosen === choice.id}
+            className="pw-choice"
+            data-chosen={chosen === choice.id || undefined}
+            data-primary={(chosen === null && index === 0) || undefined}
+            disabled={chosen !== null && chosen !== choice.id}
+            key={choice.id}
+            onClick={() => { if (chosen === null) onAnswer(choice.id); }}
+            type="button"
+          >
+            {choice.label}
+          </button>
+        ))}
       </div>
+      {after}
     </div>
   );
 }
+
+/** "Your guess: X. Watch.", said the moment a choice is made; the verdict waits for the play. */
+export const guessNote = (label: string) => `Your guess: ${label}. Watch.`;
+
+/**
+ * When a wrong guess is what the comparison would have done, the result says so, naming the
+ * comparison by its one name.
+ */
+export const echoNote = (comparison: string) => `That's what the comparison, ${comparison.charAt(0).toLowerCase()}${comparison.slice(1)}, would do.`;
 
 /** While a round plays: what's on, a pause, and a skip that says when there's nothing to skip. */
 export function PlayingBand({ idle, note, onPause, onResume, onSkip, paused }: { idle: boolean; note: string; onPause: () => void; onResume: () => void; onSkip: () => void; paused: boolean }) {
   return (
     <div className="pw-playing">
-      <p className="pw-band-note">{note} · tap the scene to step ahead</p>
+      <p className="pw-band-note">{note}</p>
       {/* Between beats Skip has nothing to skip, so it says so without losing the keyboard's place. */}
       <button className="sim-secondary" onClick={paused ? onResume : onPause} type="button">{paused ? "Resume" : "Pause"}</button>
       <button aria-disabled={idle || undefined} className="sim-secondary" onClick={onSkip} type="button">Skip ahead</button>

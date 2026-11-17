@@ -13,7 +13,10 @@ import {
   Bubble,
   centre,
   conditionsKey,
+  echoNote,
   fileName,
+  GroundTiles,
+  guessNote,
   holdFor,
   into,
   MoveSprite,
@@ -26,6 +29,7 @@ import {
   type Move as StageMove,
   type Point,
   type StageBeat,
+  type WorldProps,
 } from "./world-stage";
 import { comparisonName, scenarios } from "../lib/scenarios";
 import { PAYOUT_NET, type FlowEntry, type FlowOutcome, type FlowWorld } from "../lib/payment-flow";
@@ -231,16 +235,6 @@ function beatsFor(moments: Moment[], start: World, decisive: boolean, acts: Acts
 
 type Phase = "pick" | "play" | "ask" | "result";
 
-type PayWorldProps = {
-  conditions: Record<string, string>;
-  isDefault: boolean;
-  onChange: (key: string, value: string) => void;
-  onReset?: () => void;
-  technical: boolean;
-  /** The "Technical details" key, kept with the toy's own actions. */
-  technicalKey?: ReactNode;
-};
-
 /**
  * Case 01's toy, "try to break the payment": four tricks that go wrong in real payments, played in
  * a small world from a shop to a bank. A round sets the scene, asks what will happen, plays it
@@ -249,7 +243,7 @@ type PayWorldProps = {
  */
 const comparison = comparisonName(scenarios.find((scenario) => scenario.slug === "payflow")!);
 
-export function PayWorld({ conditions, isDefault, onChange, onReset, technical, technicalKey }: PayWorldProps) {
+export function PayWorld({ conditions, isDefault, onChange, onChanges, onReset, technical, technicalKey }: WorldProps) {
   const [phase, setPhase] = useState<Phase>("pick");
   const [current, setCurrent] = useState(() => Math.max(0, roundFor(conditions)));
   const [guess, setGuess] = useState<string | null>(null);
@@ -313,14 +307,15 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
 
   // A trick starts where it can be seen: if the visitor had scrolled away (to read a proof, say),
   // the frame comes back into view, below the case's sticky bars (its scroll margin).
-  // The result, too, is read where it lands: its band scrolls just into view if it ended up below.
+  // The question and the result are read where they land: the band scrolls just into view, above a
+  // phone's bottom bar (its scroll margin), and only if part of it is hidden.
   useEffect(() => {
     const behavior = reducedMotion() ? "auto" : "smooth";
     if (reveal.current) {
       reveal.current = false;
       const frame = frameBox.current;
       if (frame && typeof frame.scrollIntoView === "function") frame.scrollIntoView({ block: "nearest", behavior });
-    } else if (phase === "result" && engaged.current && band.current && typeof band.current.scrollIntoView === "function") {
+    } else if ((phase === "ask" || phase === "result") && engaged.current && band.current && typeof band.current.scrollIntoView === "function") {
       band.current.scrollIntoView({ block: "nearest", behavior });
     }
   }, [phase, current]);
@@ -345,7 +340,11 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
     reveal.current = true;
     const next = rounds[index];
     setOwnSignature(conditionsKey({ ...conditions, ...next.conditions }));
-    for (const [key, value] of Object.entries(next.conditions)) if (conditions[key] !== value) onChange(key, value);
+    const changed = Object.fromEntries(Object.entries(next.conditions).filter(([key, value]) => conditions[key] !== value));
+    if (Object.keys(changed).length) {
+      if (onChanges) onChanges(changed);
+      else for (const [key, value] of Object.entries(changed)) onChange(key, value);
+    }
     // The opening plays in full once; later rounds recall the same sale in one line.
     const { beats, end: asked } = beatsFor(openingFor(next, !openingSeen.current), emptyWorld, false, acts);
     middle.current = asked;
@@ -358,7 +357,8 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
     setAtCounter(false);
     setPhase("play");
     play("pay.start-over");
-    run([...beats, { kind: "ask" }]);
+    // The question is about Payflow's books, so the camera shows Payflow when it's asked.
+    run([...beats, { kind: "ask", focus: speakerAt.server.x }]);
   };
 
   /** The visitor's answer: the scene plays on through Payflow's rules to the result. */
@@ -400,6 +400,8 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
   })();
   const compare = round.compare(end);
   const rightLabel = round.choices.find((choice) => choice.id === answerId)?.label ?? "";
+  const guessLabel = round.choices.find((choice) => choice.id === guess)?.label ?? "";
+  const echoed = !right && guess === round.basicAnswer(end);
 
   const bubbleStyle = !line || line.speaker === "narrator"
     ? undefined
@@ -418,20 +420,17 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
           ) : (
             <>
               <span className="pw-chip" data-chip="trick"><PixelObject name={trickIcon[round.id]} size={32} /><span><small>Trick</small><b>{round.trick}</b></span></span>
-              <span className="pw-chip" data-chip="books"><PixelObject name="payflow-face" size={32} /><span><small>Payflow&rsquo;s books</small><b key={books(shown.flow)}>{books(shown.flow)}</b></span></span>
-              {round.id === "lost" ? <span className="pw-chip" data-chip="bank"><PixelObject name="slip" size={32} /><span><small>In the shop&rsquo;s bank</small><b key={inTheBank(shown.flow)}>{inTheBank(shown.flow)}</b></span></span> : null}
+              <span className="pw-chip" data-chip="books"><PixelObject name="payflow-face" size={32} /><span><small>Payflow&rsquo;s books</small><b key={phase === "ask" ? "?" : books(shown.flow)}>{phase === "ask" ? "?" : books(shown.flow)}</b></span></span>
+              {round.id === "lost" ? <span className="pw-chip" data-chip="bank"><PixelObject name="slip" size={32} /><span><small>In the shop&rsquo;s bank</small><b key={phase === "ask" ? "?" : inTheBank(shown.flow)}>{phase === "ask" ? "?" : inTheBank(shown.flow)}</b></span></span> : null}
             </>
           )}
         </div>
 
-        <div className="pw-view" onClick={skip} ref={view} style={{ height: H * scale }}>
+        <div className="pw-view" ref={view} style={{ height: H * scale }} {...stage.viewProps}>
           <div className="pw-world" style={{ width: worldWidth, height: H * scale, transform: `translateX(${camera}px)` }}>
             <svg aria-hidden="true" className="pw-ground" overflow="visible" preserveAspectRatio="none" shapeRendering="crispEdges" viewBox={`0 0 ${W} ${H}`}>
               <defs>
-                <pattern height="32" id="pw-floor" patternUnits="userSpaceOnUse" width="32"><rect fill="#ffffff" height="32" width="32" /><rect fill="#eaf5fd" height="16" width="16" /><rect fill="#eaf5fd" height="16" width="16" x="16" y="16" /></pattern>
-                <pattern height="32" id="pw-grass" patternUnits="userSpaceOnUse" width="32"><rect fill="#9edc8c" height="32" width="32" /><rect fill="#86cf74" height="16" width="16" /><rect fill="#86cf74" height="16" width="16" x="16" y="16" /></pattern>
-                <pattern height="32" id="pw-tiles" patternUnits="userSpaceOnUse" width="32"><rect fill="#c9dcff" height="32" width="32" /><rect fill="#b3ceff" height="16" width="16" /><rect fill="#b3ceff" height="16" width="16" x="16" y="16" /></pattern>
-                <pattern height="32" id="pw-stone" patternUnits="userSpaceOnUse" width="32"><rect fill="#f4f9fd" height="32" width="32" /><rect fill="#d9ecfa" height="16" width="16" /><rect fill="#d9ecfa" height="16" width="16" x="16" y="16" /></pattern>
+                <GroundTiles prefix="pw" />
               </defs>
               <rect fill="#ffffff" height="40" width={W + 800} x="-400" />
               {/* The shop: a wall with its window, a checked floor, the counter. */}
@@ -509,6 +508,7 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
             <div className="pw-result" data-right={right || undefined}>
               <p className="pw-verdict">{right ? "Right." : `Not quite: it's “${rightLabel}”.`}</p>
               <p className="pw-why">{round.why}</p>
+              {echoed ? <p className="pw-echo">{echoNote(comparison)}</p> : null}
               <div className="pw-compare">
                 <span className="pw-compare-measure">{compare.measure}</span>
                 <span className="pw-compare-side" data-side="basic"><small>{comparison} (comparison)</small><b>{compare.basic}</b></span>
@@ -519,6 +519,14 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
                 <button className="sim-primary" data-primary onClick={() => begin(nextIndex)} type="button">{tried.length >= rounds.length ? "Play again" : "Next trick"}: {rounds[nextIndex].trick.toLowerCase()}<ChevronIcon direction="right" /></button>
               </div>
             </div>
+          ) : guess !== null ? (
+            <AskBand
+              after={<PlayingBand idle={!line && !moves.length} note={guessNote(guessLabel)} onPause={pause} onResume={resume} onSkip={skip} paused={paused} />}
+              choices={round.choices}
+              chosen={guess}
+              onAnswer={answer}
+              question={round.question}
+            />
           ) : (
             <PlayingBand idle={!line && !moves.length} note={round.trick} onPause={pause} onResume={resume} onSkip={skip} paused={paused} />
           )}
@@ -556,7 +564,7 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {phase === "ask" ? round.question : phase === "result" ? `${right ? "Right." : `Not quite: it's “${rightLabel}”.`} ${compare.measure}: ${comparison.toLowerCase()} ${compare.basic}, Payflow ${compare.payflow}.` : line ? `${line.speaker === "narrator" ? "" : `${speakerName[line.speaker]}: `}${line.text}` : ""}
+        {phase === "ask" ? round.question : phase === "result" ? `${right ? "Right." : `Not quite: it's “${rightLabel}”.`}${echoed ? ` ${echoNote(comparison)}` : ""} ${compare.measure}: ${comparison.toLowerCase()} ${compare.basic}, Payflow ${compare.payflow}.` : guess !== null && !line ? guessNote(guessLabel) : line ? `${line.speaker === "narrator" ? "" : `${speakerName[line.speaker]}: `}${line.text}` : ""}
       </p>
     </div>
   );
@@ -567,7 +575,8 @@ function WalkFrom({ from, scale, to }: { from: Box; scale: number; to: Box }) {
   const ref = useCallback((element: HTMLSpanElement | null) => {
     const sprite = element?.parentElement;
     if (!sprite || typeof sprite.animate !== "function") return;
-    sprite.animate([{ transform: `translate(${(from.x - to.x) * scale}px, ${(from.y - to.y) * scale}px)` }, { transform: "none" }], { duration: pace.walk, easing: "cubic-bezier(.65, 0, .35, 1)" });
+    const walk = sprite.animate([{ transform: `translate(${(from.x - to.x) * scale}px, ${(from.y - to.y) * scale}px)` }, { transform: "none" }], { duration: pace.walk, easing: "cubic-bezier(.65, 0, .35, 1)" });
+    if (sprite.closest("[data-paused]")) walk.pause();
   }, [from, scale, to]);
   return <span aria-hidden="true" hidden ref={ref} />;
 }
