@@ -428,22 +428,22 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
           <div className="pw-world" style={{ width: worldWidth, height: H * scale, transform: `translateX(${camera}px)` }}>
             <svg aria-hidden="true" className="pw-ground" overflow="visible" preserveAspectRatio="none" shapeRendering="crispEdges" viewBox={`0 0 ${W} ${H}`}>
               <defs>
-                <pattern height="32" id="pw-floor" patternUnits="userSpaceOnUse" width="32"><rect fill="#f7f8f9" height="32" width="32" /><rect fill="#e9edf1" height="16" width="16" /><rect fill="#e9edf1" height="16" width="16" x="16" y="16" /></pattern>
-                <pattern height="32" id="pw-grass" patternUnits="userSpaceOnUse" width="32"><rect fill="#cfe3df" height="32" width="32" /><rect fill="#bcd8d2" height="16" width="16" /><rect fill="#bcd8d2" height="16" width="16" x="16" y="16" /></pattern>
-                <pattern height="32" id="pw-tiles" patternUnits="userSpaceOnUse" width="32"><rect fill="#dbe4f3" height="32" width="32" /><rect fill="#c8d8f0" height="16" width="16" /><rect fill="#c8d8f0" height="16" width="16" x="16" y="16" /></pattern>
-                <pattern height="32" id="pw-stone" patternUnits="userSpaceOnUse" width="32"><rect fill="#e3e7ec" height="32" width="32" /><rect fill="#d3d9e1" height="16" width="16" /><rect fill="#d3d9e1" height="16" width="16" x="16" y="16" /></pattern>
+                <pattern height="32" id="pw-floor" patternUnits="userSpaceOnUse" width="32"><rect fill="#ffffff" height="32" width="32" /><rect fill="#eaf5fd" height="16" width="16" /><rect fill="#eaf5fd" height="16" width="16" x="16" y="16" /></pattern>
+                <pattern height="32" id="pw-grass" patternUnits="userSpaceOnUse" width="32"><rect fill="#9edc8c" height="32" width="32" /><rect fill="#86cf74" height="16" width="16" /><rect fill="#86cf74" height="16" width="16" x="16" y="16" /></pattern>
+                <pattern height="32" id="pw-tiles" patternUnits="userSpaceOnUse" width="32"><rect fill="#c9dcff" height="32" width="32" /><rect fill="#b3ceff" height="16" width="16" /><rect fill="#b3ceff" height="16" width="16" x="16" y="16" /></pattern>
+                <pattern height="32" id="pw-stone" patternUnits="userSpaceOnUse" width="32"><rect fill="#f4f9fd" height="32" width="32" /><rect fill="#d9ecfa" height="16" width="16" /><rect fill="#d9ecfa" height="16" width="16" x="16" y="16" /></pattern>
               </defs>
               <rect fill="#ffffff" height="40" width={W + 800} x="-400" />
               {/* The shop: a wall with its window, a checked floor, the counter. */}
-              <rect fill="#e3e7ec" height="56" width="584" x="-400" y="40" />
-              <rect fill="#b8c1cd" height="4" width="584" x="-400" y="92" />
-              <rect fill="#ffffff" height="26" stroke="#252b34" width="44" x="24" y="54" />
-              <rect fill="#c8d8f0" height="10" width="18" x="28" y="58" />
-              <rect fill="#c8d8f0" height="10" width="18" x="48" y="58" />
+              <rect fill="#d9ecfa" height="56" width="584" x="-400" y="40" />
+              <rect fill="#b9d6ec" height="4" width="584" x="-400" y="92" />
+              <rect fill="#ffffff" height="26" stroke="#2a2433" width="44" x="24" y="54" />
+              <rect fill="#c9dcff" height="10" width="18" x="28" y="58" />
+              <rect fill="#c9dcff" height="10" width="18" x="48" y="58" />
               <rect fill="url(#pw-floor)" height="104" width="584" x="-400" y="96" />
-              <rect fill="#d3d9e1" height="8" stroke="#252b34" width="36" x="96" y="132" />
-              <rect fill="#8ea5cb" height="36" stroke="#252b34" width="36" x="96" y="140" />
-              <rect fill="#6e88b6" height="4" width="34" x="97" y="171" />
+              <rect fill="#d9ecfa" height="8" stroke="#2a2433" width="36" x="96" y="132" />
+              <rect fill="#8fb0f5" height="36" stroke="#2a2433" width="36" x="96" y="140" />
+              <rect fill="#5c84ec" height="4" width="34" x="97" y="171" />
               {/* Outside, the card company's plot, outside again, Payflow's room with its notebook, outside, and the bank's square. */}
               <rect fill="#ffffff" height="56" width="12" x="184" y="40" />
               <rect fill="url(#pw-grass)" height="104" width="12" x="184" y="96" />
@@ -451,8 +451,8 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
               <rect fill="url(#pw-floor)" height="104" width="88" x="196" y="96" />
               <rect fill="#ffffff" height="56" width="16" x="284" y="40" />
               <rect fill="url(#pw-grass)" height="104" width="16" x="284" y="96" />
-              <rect fill="#dbe4f3" height="56" width="136" x="300" y="40" />
-              <rect fill="#8ea5cb" height="4" width="136" x="300" y="92" />
+              <rect fill="#c9dcff" height="56" width="136" x="300" y="40" />
+              <rect fill="#8fb0f5" height="4" width="136" x="300" y="92" />
               <rect fill="url(#pw-tiles)" height="104" width="136" x="300" y="96" />
               <rect fill="#ffffff" height="56" width="32" x="436" y="40" />
               <rect fill="url(#pw-grass)" height="104" width="32" x="436" y="96" />

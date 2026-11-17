@@ -12,16 +12,16 @@ import type { PortfolioAppId } from "./workspace-manager";
  *   to a separate 16 x 16 drawing with fewer parts, so a taskbar icon is redrawn, not shrunk.
  * The same identity is used by the desktop, taskbar, tablet shelf, phone launcher, and Recents.
  *
- * Map key: . clear, k ink, w white, p paper, g/G paper shades, s/S slate and graphite,
- * b/B/D steel blue light, face, deep, A accent, N navy, t/T/Y sea green pale, face, deep.
+ * Map key: . clear, k ink, w white, p paper, g/G sky shades, s/S border blue and slate,
+ * b/B/D cobalt light, face, deep, A accent, N navy, t/T/Y mint pale, face, deep.
  * The owner's portrait adds l/f/F/E skin light, face, shade, deep, m mouth, h/H hair and its sheen.
  */
 export const appIconPalette: Record<string, string> = {
-  k: "#252b34", w: "#ffffff", p: "#f7f8f9", g: "#d3d9e1", G: "#b8c1cd",
-  s: "#8d98a7", S: "#59616d",
-  b: "#c8d8f0", B: "#8ea5cb", D: "#6e88b6", A: "#536fa3", N: "#3f5687",
-  t: "#cfe3df", T: "#5e9990", Y: "#3a7a6c",
-  l: "#f9e4c4", f: "#f1d0a0", F: "#d9ac78", E: "#c0915f", m: "#c98673",
+  k: "#2a2433", w: "#ffffff", p: "#ffffff", g: "#d9ecfa", G: "#b9d6ec",
+  s: "#8fb3d1", S: "#4a5a6e",
+  b: "#cfe0ff", B: "#8fb0f5", D: "#5c84ec", A: "#2f5bd3", N: "#2446a6",
+  t: "#c6efe5", T: "#2fb39c", Y: "#17866f",
+  l: "#f9e4c4", f: "#f1d0a0", F: "#d9ac78", E: "#c0915f", m: "#e07a6a",
   h: "#2b2523", H: "#5a4a40",
 };
 
@@ -267,7 +267,7 @@ export function AppIcon({ app, className = "", size, variant = "large" }: { app:
   const grid = variant === "large" ? 32 : 16;
   return (
     <svg aria-hidden="true" className={`app-icon ${className}`.trim()} data-app={app} data-variant={variant} focusable="false" height={size} shapeRendering="crispEdges" viewBox={`0 0 ${grid} ${grid}`} width={size}>
-      {compiled[app][variant].map(({ d, fill }) => <path d={d} fill={fill} key={fill} />)}
+      {compiled[app][variant].map(({ colour, d, fill }) => <path d={d} fill={fill} key={colour} />)}
     </svg>
   );
 }
@@ -320,7 +320,7 @@ const compiledPortrait = compilePixels(ownerPortrait);
 export function OwnerMark({ className = "" }: { className?: string }) {
   return (
     <svg aria-hidden="true" className={`owner-mark ${className}`.trim()} focusable="false" shapeRendering="crispEdges" viewBox="0 0 32 32">
-      {compiledPortrait.map(({ d, fill }) => <path d={d} fill={fill} key={fill} />)}
+      {compiledPortrait.map(({ colour, d, fill }) => <path d={d} fill={fill} key={colour} />)}
     </svg>
   );
 }
