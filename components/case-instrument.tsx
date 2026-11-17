@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowIcon, PlayIcon, ResetIcon } from "./icons";
+import { PlayIcon, ResetIcon } from "./icons";
+import { RepoProof } from "./world-stage";
 import { answerDelayMs, DeviceDiagram, ServiceDiagram, walkPace, type WalkTempo } from "./sim-diagrams";
 import { PayWorld } from "./pay-world";
 import { useSound } from "./sound-provider";
@@ -21,7 +22,6 @@ import {
   type GateDecision,
 } from "../lib/device-risk";
 import { deviceProofFor, trustgateCodeLink } from "../lib/device-proof";
-import { type Proof } from "../lib/pay-rounds";
 import { comparisonName, type Conditions, type ProjectionMode, type Scenario } from "../lib/scenarios";
 import { type FlowTone } from "../lib/payment-flow";
 import { alertFor, alertSeverity, clockOf, DEGRADED_AFTER_MS, firing, naiveTally, naiveView, runUptime, STORY_CHECKS, toUptimeConditions, type Tick } from "../lib/uptime";
@@ -279,71 +279,6 @@ function ShadowLane({ last, name, says, tally }: { last: string; name: string; s
   );
 }
 
-const shortFile = (file: string) => file.split("/").at(-1) ?? file;
-
-/**
- * The engineer proof panel shared across simulators: what arrived, the exact repository lines that
- * decided it, architectural notes, the system's answer, and the tests that hold it.
- */
-function RepoProof({
-  answerLabel,
-  codeUrl,
-  compareNote,
-  inputLabel,
-  lead,
-  proof,
-  title,
-}: {
-  answerLabel: string;
-  codeUrl: (file: string, from: number, to?: number) => string;
-  compareNote: string;
-  inputLabel: string;
-  lead: string;
-  proof: Proof;
-  title: string;
-}) {
-  return (
-    <section aria-label={title} className="pw-proof">
-      <p className="pw-proof-lead">{lead}</p>
-      <p className="pw-proof-label">{inputLabel}</p>
-      <pre className="pw-proof-request">{proof.request.join("\n")}</pre>
-      <p className="pw-proof-label">The code that decided it</p>
-      {proof.code.map((excerpt) => (
-        <figure className="pw-code" key={`${excerpt.file}:${excerpt.from}`}>
-          <figcaption>
-            <a href={codeUrl(excerpt.file, excerpt.from, excerpt.from + excerpt.lines.length - 1)} rel="noreferrer" target="_blank">
-              {shortFile(excerpt.file)}:{excerpt.from}{excerpt.lines.length > 1 ? <>&ndash;{excerpt.from + excerpt.lines.length - 1}</> : null}
-              <span className="sr-only">, opens in a new tab</span>
-              <ArrowIcon />
-            </a>
-          </figcaption>
-          <pre>
-            <code>
-              {excerpt.lines.map((text, index) => (
-                <span className="pw-code-line" data-n={excerpt.from + index} key={index}>{text || " "}</span>
-              ))}
-            </code>
-          </pre>
-        </figure>
-      ))}
-      {proof.notes.map((note) => <p className="pw-proof-note" key={note}>{note}</p>)}
-      <p className="pw-proof-label">{answerLabel}</p>
-      <p className="pw-proof-result">{proof.result}</p>
-      <p className="pw-proof-label">The tests that hold it</p>
-      <ul className="pw-proof-tests">
-        {proof.tests.map((test) => (
-          <li key={test.name}>
-            <a href={codeUrl(test.file, test.line)} rel="noreferrer" target="_blank">
-              {shortFile(test.file)}:{test.line}<ArrowIcon />
-            </a>{" "}
-            <code>{test.name}</code>
-          </li>
-        ))}
-      </ul>
-      <p className="pw-proof-compare">{compareNote}</p>
-    </section>
-  );
-}
 
 /* ------------------------------------------------------------------ Service */
 

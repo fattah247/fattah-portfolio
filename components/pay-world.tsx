@@ -1,10 +1,32 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowIcon, ChevronIcon, ResetIcon, StartOverIcon } from "./icons";
 import { PixelObject, PixelSprite, type PixelObjectName } from "./pixel-objects";
-import { useSound } from "./sound-provider";
-import { LANDING, type CueId } from "../lib/sound/engine";
+import { type CueId } from "../lib/sound/engine";
+import {
+  after,
+  along,
+  AskBand,
+  away,
+  bubblePlacement,
+  Bubble,
+  centre,
+  conditionsKey,
+  fileName,
+  holdFor,
+  into,
+  MoveSprite,
+  PlayingBand,
+  reducedMotion,
+  TrickCards,
+  useStage,
+  type Box,
+  type Frame,
+  type Move as StageMove,
+  type Point,
+  type StageBeat,
+} from "./world-stage";
 import { comparisonName, scenarios } from "../lib/scenarios";
 import { PAYOUT_NET, type FlowEntry, type FlowOutcome, type FlowWorld } from "../lib/payment-flow";
 import {
@@ -35,8 +57,6 @@ import {
  */
 const W = 560;
 const H = 200;
-type Box = { x: number; y: number; w: number; h: number };
-type Point = { x: number; y: number };
 
 const place = {
   customerStart: { x: 4, y: 132, w: 32, h: 48 },
@@ -63,7 +83,6 @@ type LineName = "pay" | "messages" | "report" | "money" | "statements";
 const moneyLine: Point[] = [{ x: 240, y: 120 }, { x: 240, y: 190 }, { x: 512, y: 190 }, { x: 512, y: 136 }];
 /** The bank's statements to Payflow's server. */
 const statementLine: Point[] = [{ x: 480, y: 104 }, { x: 400, y: 104 }];
-const centre = (box: Box): Point => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 });
 
 type Person = Exclude<Speaker, "narrator">;
 /** Where each one's bubble points: just over their head. */
@@ -84,58 +103,7 @@ const trickIcon: Record<Round["id"], PixelObjectName> = { repeat: "receipt", "ol
  * line holds for about as long as it takes to read (a tap on the world moves on sooner).
  */
 export const pace = { walk: 1200, card: 700, pay: 1400, message: 1800, late: 2600, request: 1500, money: 2200, slip: 1500, gap: 450 } as const;
-export const holdFor = (text: string) => Math.min(3400, Math.max(1500, text.length * 52));
-/** A beat's timer: when it's due and what it does, so it can be held and resumed. */
-type Timer = { due: number; effect: () => void; id: number };
-
-/**
- * The round's clock: every beat waits on one of its timers, each remembering when it's due, so a
- * pause holds them all and a resume gives each the time it had left. One set while paused waits too.
- */
-function createBeatClock() {
-  let timers: Timer[] = [];
-  let pausedAt: number | null = null;
-  const arm = (timer: Timer, ms: number) => {
-    timer.id = window.setTimeout(() => {
-      timers = timers.filter((other) => other !== timer);
-      timer.effect();
-    }, ms);
-  };
-  return {
-    later(ms: number, effect: () => void) {
-      const timer: Timer = { due: performance.now() + ms, effect, id: 0 };
-      timers.push(timer);
-      if (pausedAt === null) arm(timer, ms);
-      return timer;
-    },
-    cancel(timer: Timer) {
-      window.clearTimeout(timer.id);
-      timers = timers.filter((other) => other !== timer);
-    },
-    clear() {
-      timers.forEach((timer) => window.clearTimeout(timer.id));
-      timers = [];
-      pausedAt = null;
-    },
-    pause() {
-      if (pausedAt !== null) return;
-      pausedAt = performance.now();
-      timers.forEach((timer) => window.clearTimeout(timer.id));
-    },
-    resume() {
-      if (pausedAt === null) return;
-      const now = performance.now();
-      for (const timer of timers) {
-        timer.due += now - pausedAt;
-        arm(timer, timer.due - now);
-      }
-      pausedAt = null;
-    },
-  };
-}
-
-/** How long the view takes to turn (the camera's transition in the stylesheet). */
-const TURN = 420;
+export { holdFor };
 
 /** Every outcome has its sound, landing as what was sent arrives. */
 const worldCue: Partial<Record<FlowOutcome, CueId>> = {
@@ -169,67 +137,7 @@ function inTheBank(flow: FlowWorld) {
 
 /* ----------------------------------------------------------------- Movement */
 
-type Frame = Point & { at: number; scale?: number; opacity?: number };
-/** Something crossing the world: what it is, its receipt number, and its path in world units at moments (ms). */
-type Move = { key: string; object: PixelObjectName; size: number; tag?: string; frames: Frame[] };
-
-/** Cubic ease-in-out: something already on screen speeds away, travels, and settles where it lands. */
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-
-/** Positions along a polyline from one moment to another, one per 60 ms, spaced by the ease and joined smoothly. */
-function along(points: Point[], from: number, to: number): Frame[] {
-  const lengths = points.slice(1).map((spot, index) => Math.hypot(spot.x - points[index].x, spot.y - points[index].y));
-  const total = lengths.reduce((sum, length) => sum + length, 0) || 1;
-  const pointAt = (distance: number): Point => {
-    let left = distance;
-    for (const [index, length] of lengths.entries()) {
-      if (left <= length || index === lengths.length - 1) {
-        const share = length ? Math.min(1, left / length) : 0;
-        return { x: points[index].x + (points[index + 1].x - points[index].x) * share, y: points[index].y + (points[index + 1].y - points[index].y) * share };
-      }
-      left -= length;
-    }
-    return points.at(-1)!;
-  };
-  const count = Math.max(2, Math.round((to - from) / 60));
-  return Array.from({ length: count + 1 }, (_, index) => ({ ...pointAt(easeInOut(index / count) * total), at: from + ((to - from) * index) / count }));
-}
-/** Taken in where it arrives: it rests a moment, then shrinks away. */
-const into = (spot: Point, at: number): Frame[] => [{ ...spot, at: at + 200 }, { ...spot, at: at + 500, scale: 0.4, opacity: 0 }];
-/** Turned away where it arrives: it rests, then hops back and fades. */
-const away = (spot: Point, at: number): Frame[] => [{ ...spot, at: at + 300 }, { x: spot.x, y: spot.y - 12, at: at + 700, opacity: 0 }];
-/** Sets off later than the others: hidden where it starts until its moment. */
-const after = (path: Point[], offset: number, ms: number): Frame[] => [...(offset ? [{ ...path[0], at: 0, opacity: 0 }, { ...path[0], at: offset - 1, opacity: 0 }] : []), ...along(path, offset, offset + ms)];
-
-/** Plays a move with the Web Animations API, scaled from world units to pixels. */
-function MoveSprite({ move, scale, technical }: { move: Move; scale: number; technical: boolean }) {
-  const ref = useCallback((element: HTMLDivElement | null) => {
-    if (!element || typeof element.animate !== "function") return;
-    const end = move.frames.at(-1)!.at;
-    element.animate(
-      move.frames.map((frame, index) => {
-        // Travel glides straight between frames (the ease is in how far apart they are); being taken
-        // in or turned away eases out, as everything leaving does.
-        const next = move.frames[index + 1];
-        const shrinks = next && ((next.scale ?? 1) !== (frame.scale ?? 1) || (next.opacity ?? 1) !== (frame.opacity ?? 1));
-        return {
-          offset: end ? frame.at / end : 0,
-          opacity: frame.opacity ?? 1,
-          transform: `translate(${frame.x * scale}px, ${frame.y * scale}px) translate(-50%, -50%) scale(${frame.scale ?? 1})`,
-          easing: shrinks ? "cubic-bezier(.32, .72, 0, 1)" : "linear",
-        };
-      }),
-      { duration: end, fill: "forwards" },
-    );
-  }, [move, scale]);
-  const first = move.frames[0];
-  return (
-    <div aria-hidden="true" className="pw-move" ref={ref} style={{ inlineSize: move.size * scale, transform: `translate(${first.x * scale}px, ${first.y * scale}px) translate(-50%, -50%)`, opacity: first.opacity ?? 1 }}>
-      <PixelSprite name={move.object} />
-      {move.tag ? <span className="pw-move-tag">{technical ? move.tag : receiptNo(move.tag)}</span> : null}
-    </div>
-  );
-}
+type Move = StageMove<PixelObjectName>;
 
 /* ------------------------------------------------------------------- Beats */
 
@@ -239,23 +147,14 @@ function MoveSprite({ move, scale, technical }: { move: Move; scale: number; tec
  * each holds for about as long as it takes to read. The scene stops at the question, and after the
  * answer it plays on to the result, where Payflow's last word stays.
  */
-type Beat =
-  | { kind: "say"; speaker: Speaker; text: string; entry?: FlowEntry; hold: number; stay?: boolean }
-  | { kind: "move"; moves: Move[]; focus: number; line?: LineName; lands?: Array<{ at: number; world: World; cue: CueId }> }
-  | { kind: "arrive" }
-  | { kind: "show"; world: World; cue?: CueId }
-  | { kind: "walk" }
-  | { kind: "pose"; pose: "tap" | "idle" }
-  | { kind: "wait"; ms: number }
-  | { kind: "ask" }
-  | { kind: "reveal" };
-
-type Line = { speaker: Speaker; text: string; entry?: FlowEntry; key: number; turn?: boolean };
+type Beat = StageBeat<Person, FlowEntry, World, PixelObjectName>;
+/** The world's own beats, bound to its scene: the customer's walk to the counter, already there, and the cashier's tap. */
+type Acts = { walk: Beat; arrive: Beat; pose: (pose: "tap" | "idle") => Beat };
 
 const turnedAway: FlowOutcome[] = ["DUPLICATE_IGNORED", "STALE_IGNORED", "PAYMENT_ON_HOLD"];
 
 /** The beats of a round's moments from a world, and the world they end in. */
-function beatsFor(moments: Moment[], start: World, decisive: boolean): { beats: Beat[]; end: World } {
+function beatsFor(moments: Moment[], start: World, decisive: boolean, acts: Acts): { beats: Beat[]; end: World } {
   const beats: Beat[] = [];
   let world = start;
   const latest = () => world.flow.entries.at(-1)!;
@@ -267,37 +166,37 @@ function beatsFor(moments: Moment[], start: World, decisive: boolean): { beats: 
   /** One thing along a line, taken in where it arrives; its sound lands with it when it changes the world. */
   const carry = (key: string, object: PixelObjectName, path: Point[], ms: number, focus: number, line: LineName, sound?: boolean): Beat => ({
     kind: "move", focus, line, moves: [{ key, object, size: object === "money-bag" ? 24 : 22, frames: [...along(path, 0, ms), ...into(path.at(-1)!, ms)] }],
-    lands: sound ? [{ at: ms, world, cue: cueFor(latest()) }] : undefined,
+    lands: sound ? [{ at: ms, state: world, cue: cueFor(latest()) }] : undefined,
   });
   moments.forEach((moment, index) => {
     const last = decisive && index === moments.length - 1;
-    if (moment.kind === "walk") beats.push({ kind: "walk" });
+    if (moment.kind === "walk") beats.push(acts.walk);
     else if (moment.kind === "card") {
       const from = centre(place.customer);
       const to = centre(place.machine);
       beats.push({ kind: "move", focus: 110, moves: [{ key: `card-${index}`, object: "note", size: 18, frames: [...along([from, to], 0, pace.card), { ...to, at: pace.card + 200, scale: 0.5, opacity: 0 }] }] });
-    } else if (moment.kind === "tap") beats.push({ kind: "pose", pose: "tap" }, { kind: "wait", ms: 340 }, { kind: "pose", pose: "idle" });
+    } else if (moment.kind === "tap") beats.push(acts.pose("tap"), { kind: "wait", ms: 340 }, acts.pose("idle"));
     else if (moment.kind === "pay") beats.push(carry(`pay-${index}`, "note", payLine, pace.pay, 170, "pay"));
     else if (moment.kind === "recap") {
       // The same sale, recalled in one line: the customer is at the counter, and its inputs land at once.
       for (const input of moment.inputs) world = step(world, input);
-      beats.push({ kind: "arrive" }, { kind: "show", world }, says("narrator", moment.text));
+      beats.push(acts.arrive, { kind: "show", state: world }, says("narrator", moment.text));
     }
     else if (moment.kind === "say") beats.push(says(moment.who, moment.text));
     else if (moment.kind === "receipts") {
       // The card company's messages go along their line to Payflow; one already in the notebook is turned away.
       const ms = moment.late ? pace.late : pace.message;
       const moves: Move[] = [];
-      const lands: Array<{ at: number; world: World; cue: CueId }> = [];
+      const lands: Array<{ at: number; state: World; cue: CueId }> = [];
       moment.inputs.forEach((input, n) => {
         world = step(world, input);
         const entry = latest();
         const offset = n * pace.gap;
         const arrive = messageLine.at(-1)!;
         moves.push({ key: `${entry.n}-message`, object: "receipt", size: 22, tag: entry.event?.id, frames: [...after(messageLine, offset, ms), ...(turnedAway.includes(entry.outcome) ? away : into)(arrive, offset + ms)] });
-        lands.push({ at: offset + ms, world, cue: cueFor(entry) });
+        lands.push({ at: offset + ms, state: world, cue: cueFor(entry) });
       });
-      beats.push({ kind: "move", moves, focus: 310, line: "messages", lands }, { kind: "show", world }, answers(last));
+      beats.push({ kind: "move", moves, focus: 310, line: "messages", lands }, { kind: "show", state: world }, answers(last));
     } else if (moment.kind === "payout") {
       // Payflow closes the day and asks the card company to pay the shop; the card company pays the bank.
       world = step(world, { kind: "settle" });
@@ -309,19 +208,19 @@ function beatsFor(moments: Moment[], start: World, decisive: boolean): { beats: 
       beats.push(
         { kind: "say", speaker: "server", text: request, entry: latest(), hold: holdFor(request) },
         carry(`request-${index}`, "slip", [...reportLine].reverse(), pace.request, 300, "report", true),
-        { kind: "show", world },
+        { kind: "show", state: world },
         says("provider", sending),
         { kind: "move", focus: 380, line: "money", moves: [{ key: `money-${index}`, object: "money-bag", size: 24, frames: money }] },
       );
     } else if (moment.kind === "report") {
       world = step(world, { kind: "report", matches: true });
-      beats.push(says("provider", `Today's report: ${amount(PAYOUT_NET)} sent to the shop's bank.`), carry(`report-${index}`, "report", reportLine, pace.message, 310, "report", true), { kind: "show", world }, answers(last));
+      beats.push(says("provider", `Today's report: ${amount(PAYOUT_NET)} sent to the shop's bank.`), carry(`report-${index}`, "report", reportLine, pace.message, 310, "report", true), { kind: "show", state: world }, answers(last));
     } else if (moment.kind === "statement") {
       world = step(world, moment.input);
-      beats.push(says("bank", moment.said), carry(`${latest().n}-statement`, latest().outcome === "MISSING_CREDIT" ? "cross" : "slip", statementLine, pace.slip, 440, "statements", true), { kind: "show", world }, answers(last));
+      beats.push(says("bank", moment.said), carry(`${latest().n}-statement`, latest().outcome === "MISSING_CREDIT" ? "cross" : "slip", statementLine, pace.slip, 440, "statements", true), { kind: "show", state: world }, answers(last));
     } else {
       world = step(world, { kind: "release" });
-      beats.push(says("operator", "I checked with the card company: their mistake. Releasing."), { kind: "show", world, cue: cueFor(latest()) }, answers(last));
+      beats.push(says("operator", "I checked with the card company: their mistake. Releasing."), { kind: "show", state: world, cue: cueFor(latest()) }, answers(last));
     }
   });
   return { beats, end: world };
@@ -329,9 +228,6 @@ function beatsFor(moments: Moment[], start: World, decisive: boolean): { beats: 
 
 /* -------------------------------------------------------------------- World */
 
-const reducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const conditionsKey = (conditions: Record<string, string>) => JSON.stringify(Object.entries(conditions).sort(([a], [b]) => a.localeCompare(b)));
-const fileName = (file: string) => file.split("/").at(-1) ?? file;
 
 type Phase = "pick" | "play" | "ask" | "result";
 
@@ -359,31 +255,39 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
   const [guess, setGuess] = useState<string | null>(null);
   const [tried, setTried] = useState<string[]>([]);
   const [proofOpen, setProofOpen] = useState<boolean | null>(null);
-  const [shown, setShown] = useState<World>(emptyWorld);
-  const [moves, setMoves] = useState<Move[]>([]);
-  const [line, setLine] = useState<Line | null>(null);
   const [pose, setPose] = useState<"idle" | "tap">("idle");
   const [walking, setWalking] = useState(false);
   const [atCounter, setAtCounter] = useState(false);
-  const [frame, setFrame] = useState({ width: 0, scale: 2 });
-  const [focusX, setFocusX] = useState(110);
   const frameBox = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const reveal = useRef(false);
-  const queue = useRef<Beat[]>([]);
-  const [clock] = useState(createBeatClock);
-  const hold = useRef<Timer | null>(null);
-  const [paused, setPaused] = useState(false);
-  const finishMove = useRef<(() => void) | null>(null);
   const openingSeen = useRef(false);
-  const [activeLine, setActiveLine] = useState<LineName | null>(null);
-  const lines = useRef(0);
   const middle = useRef<World>(emptyWorld);
   const verdict = useRef(false);
   const engaged = useRef(false);
-  const seen = useRef({ camera: 0, width: 0, scale: 2 });
-  const { play } = useSound();
+  const stage = useStage<Person, FlowEntry, World, PixelObjectName>({
+    empty: emptyWorld,
+    onAsk: () => { openingSeen.current = true; setPhase("ask"); },
+    onReveal: () => { setPhase("result"); stage.play(verdict.current ? "pay.check-on" : "pay.check-off"); },
+    speakerX: (speaker) => speakerAt[speaker].x,
+    startX: 110,
+    view,
+    worldWidth: W,
+  });
+  const { activeLine, camera, frame, later, line, moves, pause, paused, play, proceed, resume, run, setFocusX, shown, skip } = stage;
+  const acts: Acts = {
+    walk: { kind: "act", run: (still, next) => {
+      stage.setLine(null);
+      setFocusX(60);
+      setAtCounter(true);
+      if (still) { next(); return; }
+      setWalking(true);
+      later(pace.walk, () => { setWalking(false); next(); });
+    } },
+    arrive: { kind: "act", run: (_still, next) => { setAtCounter(true); setFocusX(240); next(); } },
+    pose: (value) => ({ kind: "act", run: (_still, next) => { setPose(value); next(); } }),
+  };
 
   const round = rounds[current];
   const end = roundEnd(round);
@@ -392,35 +296,12 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
   // The proof follows Technical details until the visitor opens or closes it themselves.
   const showProof = (phase === "result" || phase === "pick") && (proofOpen ?? technical);
 
-  const stopAll = () => {
-    clock.clear();
-    hold.current = null;
-    finishMove.current = null;
-  };
-  useEffect(() => () => clock.clear(), [clock]);
   // Back at the tricks, nothing of a round may still be playing.
   useEffect(() => {
-    if (phase !== "pick") return;
-    clock.clear();
-    hold.current = null;
-    finishMove.current = null;
-    queue.current = [];
-  }, [clock, phase]);
-
-  // The world fits its box when it can, up to 1.8 times its size (a wide box centres it, its ground
-  // running on to the edges); a phone shows part of it, and the view follows the action.
-  useLayoutEffect(() => {
-    const element = view.current;
-    if (!element) return;
-    const measure = () => {
-      const width = element.clientWidth;
-      if (width) setFrame({ width, scale: Math.min(Math.max(width / W, 1.4), 1.8) });
-    };
-    measure();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
-    observer?.observe(element);
-    return () => observer?.disconnect();
-  }, []);
+    if (phase === "pick") stage.stop();
+  // stop only clears the stage's own clock and queue.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   // The question's choices, the result's next trick, and the tricks take the keyboard's place when the button that had it goes.
   useEffect(() => {
@@ -453,170 +334,50 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
     if (signature !== ownSignature) {
       setPhase("pick");
       setCurrent(Math.max(0, roundFor(conditions)));
-      setShown(emptyWorld);
-      setLine(null);
-      setMoves([]);
+      stage.reset();
       setAtCounter(false);
     }
   }
-
-  const inSight = (x: number) => {
-    const { camera: offset, width: across, scale: size } = seen.current;
-    const spot = x * size + offset;
-    return across > 0 && spot > 48 && spot < across - 48;
-  };
-  const later = clock.later;
-  const cancel = clock.cancel;
-
-  /** Holds the round where it is: its lines, its timed sounds and whatever is crossing the world. */
-  const pause = () => {
-    if (paused) return;
-    clock.pause();
-    view.current?.getAnimations?.({ subtree: true }).forEach((animation) => animation.pause());
-    setPaused(true);
-  };
-  const resume = () => {
-    if (!paused) return;
-    clock.resume();
-    view.current?.getAnimations?.({ subtree: true }).forEach((animation) => animation.play());
-    setPaused(false);
-  };
-
-  /** Plays the next beat. The queue stops at the question, and at the result. */
-  const advance = () => {
-    const beat = queue.current.shift();
-    if (!beat) return;
-    const still = reducedMotion();
-    if (beat.kind === "say") {
-      lines.current += 1;
-      // The view turns only to someone out of sight, and then the line waits for it, so it never slides in.
-      const turn = beat.speaker !== "narrator" && !inSight(speakerAt[beat.speaker].x);
-      if (turn && beat.speaker !== "narrator") setFocusX(speakerAt[beat.speaker].x);
-      setLine({ speaker: beat.speaker, text: beat.text, entry: beat.entry, key: lines.current, turn: turn && !still });
-      if (beat.stay) { advance(); return; }
-      hold.current = later(beat.hold + (turn && !still ? TURN : 0), () => { hold.current = null; advance(); });
-    } else if (beat.kind === "move") {
-      setLine(null);
-      setFocusX(beat.focus);
-      const lands = beat.lands ?? [];
-      if (still) {
-        for (const land of lands) play(land.cue);
-        const landed = lands.at(-1);
-        if (landed) setShown(landed.world);
-        advance();
-        return;
-      }
-      setMoves(beat.moves);
-      setActiveLine(beat.line ?? null);
-      // Each landing is heard as it lands (the cue starts LANDING ahead of its knock) and shown then.
-      const heard = new Set<number>();
-      const own: Timer[] = lands.flatMap((land, index) => [
-        later(Math.max(0, land.at - LANDING * 1000), () => { heard.add(index); play(land.cue); }),
-        later(land.at, () => setShown(land.world)),
-      ]);
-      const done = () => { finishMove.current = null; setMoves([]); setActiveLine(null); advance(); };
-      own.push(later(Math.max(...beat.moves.map((move) => move.frames.at(-1)!.at)), done));
-      // A tap finishes it at once: everything lands, the last landing is heard if it wasn't yet.
-      finishMove.current = () => {
-        own.forEach(cancel);
-        const landed = lands.at(-1);
-        if (landed) {
-          if (!heard.has(lands.length - 1)) play(landed.cue);
-          setShown(landed.world);
-        }
-        done();
-      };
-    } else if (beat.kind === "show") {
-      setShown(beat.world);
-      if (beat.cue) play(beat.cue);
-      advance();
-    } else if (beat.kind === "walk") {
-      setLine(null);
-      setFocusX(60);
-      setAtCounter(true);
-      if (still) { advance(); return; }
-      setWalking(true);
-      later(pace.walk, () => { setWalking(false); advance(); });
-    } else if (beat.kind === "arrive") {
-      setAtCounter(true);
-      setFocusX(240);
-      advance();
-    } else if (beat.kind === "pose") {
-      setPose(beat.pose);
-      advance();
-    } else if (beat.kind === "wait") {
-      if (still) advance();
-      else later(beat.ms, advance);
-    } else if (beat.kind === "ask") {
-      setLine(null);
-      openingSeen.current = true;
-      setPhase("ask");
-    } else {
-      setPhase("result");
-      play(verdict.current ? "pay.check-on" : "pay.check-off");
-    }
-  };
-
-  /** A tap on the world, or Skip, moves past the line that's holding, or finishes what's moving (and ends a pause). */
-  const skip = () => {
-    if (!finishMove.current && hold.current === null) return;
-    resume();
-    if (finishMove.current) { finishMove.current(); return; }
-    if (hold.current === null) return;
-    cancel(hold.current);
-    hold.current = null;
-    advance();
-  };
 
   /** A trick: its conditions become the case's, the world starts fresh, and the scene plays to the question. */
   const begin = (index: number) => {
     engaged.current = true;
     reveal.current = true;
-    stopAll();
-    setPaused(false);
     const next = rounds[index];
     setOwnSignature(conditionsKey({ ...conditions, ...next.conditions }));
     for (const [key, value] of Object.entries(next.conditions)) if (conditions[key] !== value) onChange(key, value);
     // The opening plays in full once; later rounds recall the same sale in one line.
-    const { beats, end: asked } = beatsFor(openingFor(next, !openingSeen.current), emptyWorld, false);
+    const { beats, end: asked } = beatsFor(openingFor(next, !openingSeen.current), emptyWorld, false, acts);
     middle.current = asked;
-    queue.current = [...beats, { kind: "ask" }];
     setCurrent(index);
     setGuess(null);
     setProofOpen(null);
-    setShown(emptyWorld);
-    setLine(null);
-    setMoves([]);
-    setActiveLine(null);
+    stage.reset(60);
     setPose("idle");
     setWalking(false);
     setAtCounter(false);
-    setFocusX(60);
     setPhase("play");
     play("pay.start-over");
-    advance();
+    run([...beats, { kind: "ask" }]);
   };
 
   /** The visitor's answer: the scene plays on through Payflow's rules to the result. */
   const answer = (choice: string) => {
     if (phase !== "ask") return;
     engaged.current = true;
-    const { beats } = beatsFor(round.after, middle.current, true);
+    const { beats } = beatsFor(round.after, middle.current, true, acts);
     verdict.current = choice === answerId;
-    queue.current = [...beats, { kind: "reveal" }];
     setGuess(choice);
     setTried((list) => (list.includes(round.id) ? list : [...list, round.id]));
     setPhase("play");
-    advance();
+    proceed([...beats, { kind: "reveal" }]);
   };
 
-  const toTricks = () => { engaged.current = true; reveal.current = true; setPhase("pick"); setShown(emptyWorld); setLine(null); setMoves([]); setAtCounter(false); setPose("idle"); setFocusX(110); };
+  const toTricks = () => { engaged.current = true; reveal.current = true; setPhase("pick"); stage.reset(110); setAtCounter(false); setPose("idle"); };
 
   /* What the world shows. */
   const { width, scale } = frame;
   const worldWidth = W * scale;
-  const camera = worldWidth > width + 1 ? Math.min(0, Math.max(width - worldWidth, width / 2 - focusX * scale)) : Math.round((width - worldWidth) / 2);
-  useLayoutEffect(() => { seen.current = { camera, width, scale }; });
   const at = (box: Box): CSSProperties => ({ left: box.x * scale, top: box.y * scale, width: box.w * scale, height: box.h * scale });
   const stamp = line?.entry ? stampFor(line.entry) : null;
   const notes = notebook(shown);
@@ -640,17 +401,9 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
   const compare = round.compare(end);
   const rightLabel = round.choices.find((choice) => choice.id === answerId)?.label ?? "";
 
-  // A bubble stays inside the view: it centres over its speaker and slides in from the view's edges,
-  // its tail still pointing at whoever speaks.
-  const bubbleStyle = (() => {
-    if (!line || line.speaker === "narrator") return undefined;
-    const spot = line.speaker === "customer" && !atCounter ? { x: 20, y: 130 } : speakerAt[line.speaker];
-    const anchor = spot.x * scale;
-    if (!width) return { left: anchor, top: spot.y * scale } as CSSProperties;
-    const half = Math.min(150, width / 2 - 8);
-    const left = Math.min(Math.max(anchor, -camera + half + 8), -camera + width - half - 8);
-    return { left, top: spot.y * scale, "--tail": `${anchor - left}px`, "--most": `${half * 2}px` } as CSSProperties;
-  })();
+  const bubbleStyle = !line || line.speaker === "narrator"
+    ? undefined
+    : bubblePlacement(line.speaker === "customer" && !atCounter ? { x: 20, y: 130 } : speakerAt[line.speaker], scale, width, camera);
 
   const actor = (who: string, box: Box, sprite: ReactNode, extra?: ReactNode) => (
     <span aria-hidden="true" className="pw-actor" data-actor={who} key={who} style={at(box)}>{sprite}{extra}</span>
@@ -730,16 +483,10 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
               )) : <span className="pw-note" data-empty role="listitem">{technical ? "no rows" : "empty"}</span>}
             </div>
 
-            {moves.map((move) => <MoveSprite key={move.key} move={move} scale={scale} technical={technical} />)}
+            {moves.map((move) => <MoveSprite key={move.key} move={move} scale={scale} sprite={(name) => <PixelSprite name={name} />} tag={(tag) => (technical ? tag : receiptNo(tag))} />)}
 
             {line && line.speaker !== "narrator" ? (
-              <p className="pw-bubble" data-hit={stamp?.tone === "adverse" ? "bad" : undefined} data-speaker={line.speaker} data-turn={line.turn || undefined} key={`line-${line.key}`} style={bubbleStyle}>
-                <span className="pw-bubble-head">
-                  <b>{speakerName[line.speaker]}</b>
-                  {stamp ? <span className="pw-bubble-stamp" data-tone={stamp.tone}>{technical ? stamp.technical : stamp.word}</span> : null}
-                </span>
-                <span className="pw-bubble-text">{line.text}</span>
-              </p>
+              <Bubble hit={stamp?.tone === "adverse"} key={`line-${line.key}`} name={speakerName[line.speaker]} speaker={line.speaker} stamp={stamp ? { tone: stamp.tone, text: technical ? stamp.technical : stamp.word } : null} style={bubbleStyle} text={line.text} turn={line.turn} />
             ) : null}
           </div>
           {line?.speaker === "narrator" ? <p className="pw-narration" key={`line-${line.key}`}>{line.text}</p> : null}
@@ -747,23 +494,17 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
 
         <div className="pw-band" ref={band}>
           {phase === "pick" ? (
-            <div aria-label="Pick a trick" className="pw-tricks" role="group">
-              {rounds.map((option, index) => (
-                <button className="pw-trick" data-primary={index === suggested || undefined} data-suggested={index === suggested || undefined} data-tried={tried.includes(option.id) || undefined} key={option.id} onClick={() => begin(index)} type="button">
-                  <PixelObject name={trickIcon[option.id]} size={32} />
-                  <span><b>{option.trick}</b><small>{option.hint}</small></span>
-                  {tried.includes(option.id) ? <><PixelObject className="pw-trick-tick" name="tick" size={32} /><span className="sr-only">, tried</span></> : null}
-                  {index === suggested ? <><PixelObject className="pw-option-hand" name="hand-left" size={32} /><span className="sr-only">, suggested next</span></> : null}
-                </button>
-              ))}
-            </div>
+            <TrickCards
+              hand={<PixelObject className="pw-option-hand" name="hand-left" size={32} />}
+              label="Pick a trick"
+              onPick={begin}
+              options={rounds.map((option) => ({ id: option.id, title: option.trick, hint: option.hint, icon: <PixelObject name={trickIcon[option.id]} size={32} /> }))}
+              suggested={suggested}
+              tick={<PixelObject className="pw-trick-tick" name="tick" size={32} />}
+              tried={tried}
+            />
           ) : phase === "ask" ? (
-            <div className="pw-ask">
-              <p className="pw-question">{round.question}</p>
-              <div aria-label={round.question} className="pw-choices" role="group">
-                {round.choices.map((choice, index) => <button className="pw-choice" data-primary={index === 0 || undefined} key={choice.id} onClick={() => answer(choice.id)} type="button">{choice.label}</button>)}
-              </div>
-            </div>
+            <AskBand choices={round.choices} onAnswer={answer} question={round.question} />
           ) : phase === "result" ? (
             <div className="pw-result" data-right={right || undefined}>
               <p className="pw-verdict">{right ? "Right." : `Not quite: it's “${rightLabel}”.`}</p>
@@ -779,12 +520,7 @@ export function PayWorld({ conditions, isDefault, onChange, onReset, technical, 
               </div>
             </div>
           ) : (
-            <div className="pw-playing">
-              <p className="pw-band-note">{round.trick} · tap the scene to step ahead</p>
-              {/* Between beats Skip has nothing to skip, so it says so without losing the keyboard's place. */}
-              <button className="sim-secondary" onClick={paused ? resume : pause} type="button">{paused ? "Resume" : "Pause"}</button>
-              <button aria-disabled={(!line && !moves.length) || undefined} className="sim-secondary" onClick={skip} type="button">Skip ahead</button>
-            </div>
+            <PlayingBand idle={!line && !moves.length} note={round.trick} onPause={pause} onResume={resume} onSkip={skip} paused={paused} />
           )}
         </div>
 
