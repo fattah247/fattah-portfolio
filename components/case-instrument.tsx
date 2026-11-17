@@ -1,27 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlayIcon, ResetIcon } from "./icons";
 import { RepoProof } from "./world-stage";
-import { answerDelayMs, DeviceDiagram, ServiceDiagram, walkPace, type WalkTempo } from "./sim-diagrams";
+import { ServiceDiagram } from "./sim-diagrams";
+import { GateWorld } from "./gate-world";
 import { PayWorld } from "./pay-world";
 import { useSound } from "./sound-provider";
 import { type CueId } from "../lib/sound/engine";
-import {
-  assessDevice,
-  blockOnAnySignal,
-  cancelPayment,
-  confirmPayment,
-  deviceChecks,
-  deviceProfiles,
-  HIGH_SCORE_THRESHOLD,
-  MEDIUM_SCORE_THRESHOLD,
-  SCREEN_LOCK,
-  type ConfirmationResult,
-  type DeviceAssessment,
-  type GateDecision,
-} from "../lib/device-risk";
-import { deviceProofFor, trustgateCodeLink } from "../lib/device-proof";
+import { SCREEN_LOCK } from "../lib/device-risk";
 import { comparisonName, type Conditions, type ProjectionMode, type Scenario } from "../lib/scenarios";
 import { type FlowTone } from "../lib/payment-flow";
 import { alertFor, alertSeverity, clockOf, DEGRADED_AFTER_MS, firing, naiveTally, naiveView, runUptime, STORY_CHECKS, toUptimeConditions, type Tick } from "../lib/uptime";
@@ -51,12 +38,12 @@ const simName: Record<Scenario["slug"], string> = {
 };
 
 /** The cases whose "Try it" is a toy rather than a simulator panel. */
-const toys = new Set<Scenario["slug"]>(["payflow"]);
+const toys = new Set<Scenario["slug"]>(["payflow", "trustgate"]);
 
 const howTo: Record<Scenario["slug"], string> = {
   payflow: "Here are four ways real payments go wrong. Pick one, guess what happens, and watch Payflow handle it next to a system that trusts every message, the comparison.",
   iyup: "iYup watches a page from two regions, one check every 30 seconds; here a second is one check. Slow the page, break it in one region, or silence an agent, and see what iYup says and when it alerts.",
-  trustgate: "You're sending a payment. Switch on what the phone's checks find: each adds points by how serious it is. The server decides from the total, and the phone writes the decision to its log.",
+  trustgate: "Here are four ways to try to get a risky payment past the door. Pick one, guess what the bouncer does, and watch TrustGate decide next to a gate that blocks on any signal, the comparison.",
 };
 
 /**
@@ -175,7 +162,7 @@ export function CaseInstrument({
       )}
       {scenario.slug === "payflow" ? <PayWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
       {scenario.slug === "iyup" ? <ServiceSim {...shared} foreground={foreground} /> : null}
-      {scenario.slug === "trustgate" ? <DeviceSim {...shared} /> : null}
+      {scenario.slug === "trustgate" ? <GateWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onChanges={changeMany} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
     </section>
   );
 }
@@ -505,239 +492,3 @@ function ServiceSim({ conditions, foreground, isDefault, onChange, onChanges, on
   );
 }
 
-/* ------------------------------------------------------------- Device trust */
-
-const decisionTone = { ALLOW: "confirmed", "REQUIRE CONFIRMATION": "uncertain", BLOCK: "adverse" } as const satisfies Record<GateDecision, FlowTone>;
-const decisionCue = { ALLOW: "pol.let-through", "REQUIRE CONFIRMATION": "pol.ask-to-confirm", BLOCK: "pol.block" } as const satisfies Record<GateDecision, CueId>;
-/** The server's answer in everyday words, which depends on how a confirmation can be signed. */
-export function plainAnswer(run: DeviceAssessment) {
-  if (run.decision === "ALLOW") return "Sent";
-  if (run.decision === "BLOCK") return "Blocked";
-  return run.screenLock ? "Confirm with the screen lock" : "Confirm with a tap";
-}
-/** The repo's own log entry for a decision (`SecurityEventType`). */
-const logEvent: Record<GateDecision, string> = {
-  ALLOW: "SENSITIVE_ACTION_ALLOWED",
-  "REQUIRE CONFIRMATION": "SENSITIVE_ACTION_REQUIRES_CONFIRMATION",
-  BLOCK: "SENSITIVE_ACTION_BLOCKED",
-};
-
-const devicePresets: Array<{ label: string; value: string; checks: string[] }> = [
-  { label: "Clean phone", value: "LOW", checks: deviceProfiles.LOW },
-  { label: "A few weak signals", value: "MEDIUM", checks: deviceProfiles.MEDIUM },
-  { label: "Rooted, debugger on", value: "HIGH", checks: deviceProfiles.HIGH },
-  { label: "Five points of smaller checks", value: "SCORE_HIGH", checks: ["emulator_fingerprint", "app_debuggable", "installer_source_unknown"] },
-];
-
-type PaymentRecord = { n: number; key: string; run: DeviceAssessment; naive: GateDecision; hood: string };
-
-const pointsText = (run: DeviceAssessment) => `${run.score} ${run.score === 1 ? "point" : "points"}`;
-/** A check's everyday name mid-sentence: only its first letter lowered, so "Android" keeps its capital. */
-const midSentence = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
-const foundText = (run: DeviceAssessment) => run.found.map((check) => `${midSentence(plainCheck[check.id])} +${check.points}`).join(", ");
-
-/** Why the server answered as it did, in everyday words. */
-function plainReason(run: DeviceAssessment) {
-  if (run.reason.kind === "severe") {
-    const strong = run.found.filter((check) => check.severity === "HIGH").map((check) => plainCheck[check.id].toLowerCase());
-    const named = strong.join(" and ");
-    return `${named.charAt(0).toUpperCase()}${named.slice(1)}: a high-severity check blocks on its own, whatever the total. The server issues no challenge, so nothing can be signed.`;
-  }
-  if (run.level === "HIGH") return `${pointsText(run)} reach the block mark of ${HIGH_SCORE_THRESHOLD}. The server issues no challenge, so nothing can be signed.`;
-  if (run.level === "MEDIUM") {
-    return `${pointsText(run)}: past the confirm mark of ${MEDIUM_SCORE_THRESHOLD}, under the block mark of ${HIGH_SCORE_THRESHOLD}. ${run.screenLock
-      ? "The payment is signed only after the screen lock or biometrics unlock the step-up key."
-      : "With no screen lock there's no step-up key, so a tap confirmation is signed into the request."}`;
-  }
-  return run.score
-    ? `${pointsText(run)}: under the confirm mark of ${MEDIUM_SCORE_THRESHOLD}, so it's sent. The check stays in the log.`
-    : "No check found anything, so the payment is signed and sent.";
-}
-
-function plainResolution(result: ConfirmationResult): { title: string; detail: string; tone: FlowTone } {
-  if (result.outcome === "SENT") {
-    return {
-      title: "Confirmed and sent",
-      detail: result.signing === "STEP-UP KEY"
-        ? "Unlocked with the screen lock: the hardware step-up key signed the challenge and the payment went through."
-        : "Confirmed with a tap: the device key signed the tap confirmation and the payment went through.",
-      tone: "confirmed",
-    };
-  }
-  if (result.outcome === "BLOCKED") {
-    return {
-      title: "Stopped by the app before signing",
-      detail: "Before signing, the phone checked itself again, found a debugger attached (high risk), and blocked the payment itself.",
-      tone: "adverse",
-    };
-  }
-  return {
-    title: "Cancelled at confirmation",
-    detail: "You backed out at the confirmation prompt, so nothing was signed.",
-    tone: "neutral",
-  };
-}
-
-function DeviceSim({ conditions, isDefault, onChange, onChanges, onReset, scenario, selectedConditions, technical }: SimProps) {
-  const run = useMemo(() => assessDevice(conditions), [conditions]);
-  const [sends, setSends] = useState(0);
-  const [history, setHistory] = useState<PaymentRecord[]>([]);
-  const [confirmations, setConfirmations] = useState<Record<number, ConfirmationResult>>({});
-  const [proofOpen, setProofOpen] = useState<boolean | null>(null);
-  const requestKey = `${JSON.stringify(conditions)}:${sends}`;
-  // The walk teaches at full pace on the first payment and on "Send again"; a check toggled after
-  // that answers quickly, since the visitor has seen how the points add up.
-  const [tempo, setTempo] = useState<WalkTempo>("teach");
-  const conditionsKey = JSON.stringify(conditions);
-  const [seenConditions, setSeenConditions] = useState(conditionsKey);
-  if (conditionsKey !== seenConditions) {
-    setSeenConditions(conditionsKey);
-    setTempo("quick");
-  }
-  const lastKey = useRef<string | null>(null);
-  const { play } = useSound();
-  const walk = useRef<number[]>([]);
-  useEffect(() => () => walk.current.forEach(window.clearTimeout), []);
-  // Each payment is heard as the drawing shows it: a quiet tick as each found check adds its
-  // points, in order, then the server's answer landing.
-  useOnChange(requestKey, () => {
-    walk.current.forEach(window.clearTimeout);
-    // A quick answer is heard as its answer alone, not a burst of ticks.
-    const pace = walkPace[tempo];
-    const steps: Array<[number, CueId]> = tempo === "teach" ? run.found.map((_, index) => [pace.to + index * pace.step, `pol.rule-${Math.min(4, index + 1)}` as CueId]) : [];
-    steps.push([answerDelayMs(run.found.length, tempo) + pace.step, decisionCue[run.decision]]);
-    walk.current = steps.map(([at, id]) => window.setTimeout(() => play(id), at));
-  });
-  const reasonId = run.reason.kind === "severe" ? `SevereSignal(${run.reason.checks.join(", ")})` : run.reason.kind === "score" ? `ScoreThreshold(${run.reason.score}, ${run.reason.threshold})` : `BelowThresholds(${run.reason.score})`;
-  const hood = `${run.found.length ? run.found.map((check) => `${check.id} ${check.severity}(${check.points})`).join(" + ") : "no signals"} = ${run.score} → ${reasonId} → ${run.level} → beginPayment: ${run.decision.replace(" ", "_")} · ${run.signing.toLowerCase()} · ${logEvent[run.decision]}`;
-
-  // Every new payment (a changed check, the screen lock, or "Send again") is logged once, as the phone does.
-  useEffect(() => {
-    if (lastKey.current === requestKey) return;
-    lastKey.current = requestKey;
-    setHistory((current) => [{ n: (current[0]?.n ?? 0) + 1, key: requestKey, run, naive: blockOnAnySignal(conditions), hood }, ...current].slice(0, 5));
-  }, [conditions, hood, requestKey, run]);
-
-  const reason = plainReason(run);
-  const naive = blockOnAnySignal(conditions);
-  const overBlocked = (record: PaymentRecord) => record.naive === "BLOCK" && record.run.decision !== "BLOCK";
-  const profile = devicePresets.find((preset) => deviceChecks.every((check) => (selectedConditions[check.id] === "found") === preset.checks.includes(check.id)))?.value ?? "";
-  const applyProfile = (value: string) => {
-    const preset = devicePresets.find((item) => item.value === value);
-    if (!preset) return;
-    onChanges(Object.fromEntries(deviceChecks.map((check) => [check.id, preset.checks.includes(check.id) ? "found" : "clear"])));
-  };
-
-  // Answers belong to a payment, not to its checks: the same checks sent again ask again.
-  const currentPayment = history[0]?.key === requestKey ? history[0].n : null;
-  const currentConfirmation = currentPayment === null ? null : confirmations[currentPayment] ?? null;
-  const resolveConfirmation = (result: ConfirmationResult) => {
-    if (currentPayment === null) return;
-    play(result.outcome === "SENT" ? "pol.let-through" : result.outcome === "BLOCKED" ? "pol.block" : "ui.key-off");
-    setConfirmations((current) => ({ ...current, [currentPayment]: result }));
-  };
-
-  const showProof = proofOpen ?? technical;
-  const proof = showProof ? deviceProofFor(run, currentConfirmation) : null;
-  const resolutionView = currentConfirmation ? plainResolution(currentConfirmation) : null;
-
-  return (
-    <div className="sim" data-sim="trustgate">
-      <DeviceDiagram requestKey={requestKey} run={run} technical={technical} tempo={tempo} />
-      <Wire technical={technical}>{currentConfirmation ? `${hood} → confirm(${currentConfirmation.method}): ${currentConfirmation.outcome} · ${currentConfirmation.signing.toLowerCase()} · ${currentConfirmation.event}` : hood}</Wire>
-
-      <div className="sim-controls">
-        <Keys hint="four test phones to compare" label="Try a phone" onSelect={applyProfile} options={devicePresets.map(({ label, value }) => ({ label, value }))} selected={profile} />
-        <fieldset className="instrument-control dev-checks">
-          <legend>What the phone&rsquo;s checks find<small>each adds 1, 2, or 3 points by how serious it is</small></legend>
-          <div className="dev-check-keys">
-            {deviceChecks.map((check) => {
-              const found = selectedConditions[check.id] === "found";
-              return (
-                <button aria-pressed={found} className="instrument-option dev-check" data-severity={check.severity.toLowerCase()} key={check.id} onClick={() => onChange(check.id, found ? "clear" : "found")} type="button">
-                  <span>{technical ? <code>{check.id}</code> : plainCheck[check.id]}</span>
-                  <b>+{check.severity === "HIGH" ? 3 : check.severity === "MEDIUM" ? 2 : 1}</b>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-        <Keys hint={plainControls[SCREEN_LOCK].hint} label={plainControls[SCREEN_LOCK].label} onSelect={(value) => onChange(SCREEN_LOCK, value)} options={[{ label: "Set", value: "set" }, { label: "None", value: "none" }]} selected={selectedConditions[SCREEN_LOCK]} />
-      </div>
-
-      <div className="pol-decision" data-tone={decisionTone[run.decision]}>
-        <span>Payment #{history[0]?.n ?? 1}: {run.level.toLowerCase()} risk, {pointsText(run)}. The server&rsquo;s answer</span>
-        <strong>{plainAnswer(run)}</strong>
-        <p>{reason}</p>
-        {run.decision === "REQUIRE CONFIRMATION" ? (
-          resolutionView ? (
-            <div className="pol-resolution" data-tone={resolutionView.tone}>
-              <span className="pol-resolution-badge"><i aria-hidden="true" />{resolutionView.title}</span>
-              <p>{resolutionView.detail}</p>
-            </div>
-          ) : (
-            <div aria-label="Confirm or cancel this payment" className="pol-confirm-actions" role="group">
-              <button className="sim-primary" onClick={() => resolveConfirmation(confirmPayment(run, run))} type="button">
-                {run.screenLock ? "Confirm with the screen lock" : "Confirm with a tap"}
-              </button>
-              <button className="sim-secondary" onClick={() => resolveConfirmation(confirmPayment(run, assessDevice({ ...conditions, debugger_connected: "found" })))} type="button">
-                Attach a debugger, then confirm
-              </button>
-              <button className="sim-secondary" onClick={() => resolveConfirmation(cancelPayment(run))} type="button">
-                Cancel payment
-              </button>
-            </div>
-          )
-        ) : null}
-      </div>
-
-      {proof ? (
-        <RepoProof
-          answerLabel="What TrustGate answered"
-          codeUrl={trustgateCodeLink}
-          compareNote={`“${comparisonName(scenario)}” is the site’s comparison, not code from the repo: it treats a single weak signal the same as a rooted phone.`}
-          inputLabel="What the phone collected"
-          lead="How TrustGate decided, from the TrustGate Android repo:"
-          proof={proof}
-          title="How TrustGate decided"
-        />
-      ) : null}
-
-      <ShadowLane
-        last={naive === "BLOCK" ? (run.decision === "BLOCK" ? "It blocks this one too." : run.decision === "REQUIRE CONFIRMATION" ? "It blocks a payment that only needed a confirmation." : "It blocks a low-risk payment over one weak signal.") : "Nothing was found, so it lets the payment through."}
-        name={scenario.baselineLabel ?? ""}
-        says={naive === "BLOCK" ? "Blocked." : "Sent."}
-        tally={[
-          { label: "Blocked, though a confirmation was enough", value: history.filter((record) => overBlocked(record) && record.run.decision === "REQUIRE CONFIRMATION").length },
-          { label: "Blocked, though it was low risk", value: history.filter((record) => overBlocked(record) && record.run.decision === "ALLOW").length },
-        ]}
-      />
-
-      <div className="sim-actions">
-        <button className="sim-primary" onClick={() => { setTempo("teach"); setSends((value) => value + 1); }} type="button"><PlayIcon />Send the payment again</button>
-        <button aria-expanded={showProof} className="sim-secondary" onClick={() => setProofOpen(!showProof)} type="button">How TrustGate decided</button>
-        <StoryReset isDefault={isDefault} onReset={onReset} />
-        <p className="sim-compare">Confirm from {MEDIUM_SCORE_THRESHOLD} points, block from {HIGH_SCORE_THRESHOLD} or on any high-severity check.</p>
-      </div>
-
-      <Journal
-        empty="Each payment you make is listed here, as the phone logs it."
-        entries={history.map((record) => {
-          const confirmed = confirmations[record.n];
-          const confirmedSummary = confirmed ? ` → ${plainResolution(confirmed).title.toLowerCase()}` : "";
-          const confirmedHood = confirmed ? ` → confirm(${confirmed.method}): ${confirmed.outcome} · ${confirmed.signing.toLowerCase()} · ${confirmed.event}` : "";
-          return {
-            key: String(record.n),
-            badge: `#${record.n}`,
-            tone: confirmed ? plainResolution(confirmed).tone : decisionTone[record.run.decision],
-            plain: `${record.run.found.length ? foundText(record.run) : "Nothing found"} = ${pointsText(record.run)}: ${plainAnswer(record.run).toLowerCase()}${confirmedSummary}.`,
-            contrast: overBlocked(record) ? `The comparison, ${comparisonName(scenario).toLowerCase()}, would have blocked this payment.` : undefined,
-            hood: `${record.hood}${confirmedHood}`,
-          };
-        })}
-        technical={technical}
-      />
-      <p aria-live="polite" className="sr-only">{`${plainAnswer(run)}. ${reason}${resolutionView ? ` ${resolutionView.title}. ${resolutionView.detail}` : ""}`}</p>
-    </div>
-  );
-}

@@ -141,30 +141,23 @@ describe("sound", () => {
     expect(cues().filter((cue) => cue === "svc.alarm")).toHaveLength(1);
   });
 
-  it("answers a toggled check at once, and ticks each found check in time with the drawing when the payment is sent again", () => {
+  it("ticks each check the scanner finds as the phone's report crosses, then lands the bouncer's answer", () => {
     const { cues } = withSound(caseOf(2));
-    expect(cues()).toEqual(["sys.file-open"]);
-    fireEvent.click(within(screen.getByRole("group", { name: /^What the phone/ })).getByRole("button", { name: /^Root app installed/ }));
-    // A toggled check answers quickly: the answer alone, a quarter of a second later (three checks found).
-    act(() => vi.advanceTimersByTime(230));
-    expect(cues().slice(1)).toEqual([]);
-    act(() => vi.advanceTimersByTime(20));
-    expect(cues().slice(1)).toEqual(["pol.block"]);
-    // "Send again" teaches the walk at its full pace: root app, test build, installer, then the answer.
-    fireEvent.click(screen.getByRole("button", { name: /Send the payment again/ }));
-    const sent = () => cues().slice(2);
-    act(() => vi.advanceTimersByTime(310));
-    expect(sent()).toEqual([]);
-    act(() => vi.advanceTimersByTime(20));
-    expect(sent()).toEqual(["pol.rule-1"]);
-    act(() => vi.advanceTimersByTime(280));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2"]);
-    act(() => vi.advanceTimersByTime(280));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3"]);
-    act(() => vi.advanceTimersByTime(540));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3"]);
-    act(() => vi.advanceTimersByTime(20));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3", "pol.block"]);
+    const gate = () => document.querySelector('[data-world="gate"]')?.getAttribute("data-phase");
+    const until = (phase: string) => {
+      for (let turn = 0; turn < 400 && gate() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
+      act(() => vi.advanceTimersByTime(0));
+    };
+    const start = cues().length;
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Pile up small checks/ }));
+    until("ask");
+    const heard = cues().slice(start);
+    // The first visit's clean phone walks in (no ticks), then the pile's three checks tick in order.
+    expect(heard.filter((id) => id.startsWith("pol.rule-"))).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3"]);
+    expect(heard).toContain("pol.let-through");
+    fireEvent.click(screen.getByRole("button", { name: "Turn it away" }));
+    until("result");
+    expect(cues().slice(start + heard.length)).toContain("pol.block");
   });
 
   it("hears every way of opening and closing an app the same, from the workspace's own state", () => {

@@ -358,56 +358,62 @@ describe("DebuggerWorkspace", () => {
     expect(proof.getByRole("link", { name: /^alert\.rules\.yml:/ }).getAttribute("href")).toContain("config/alert.rules.yml");
   });
 
-  it("walks through TrustGate step-up confirmation, re-checks before signing, and opens repo proof", () => {
+  it("plays the TrustGate club door, keeps the address on its round, and opens its repo proof", () => {
     render(
       <WorkspaceManagerProvider>
         <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-
-    expect(document.querySelector(".pol-decision strong")?.textContent).toBe("Confirm with the screen lock");
-    fireEvent.click(screen.getByRole("button", { name: "Confirm with the screen lock" }));
-    expect(document.querySelector(".pol-resolution-badge")?.textContent).toBe("Confirmed and sent");
-
-    fireEvent.click(screen.getByRole("button", { name: /Send the payment again/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Attach a debugger, then confirm" }));
-    expect(document.querySelector(".pol-resolution-badge")?.textContent).toBe("Stopped by the app before signing");
-
-    fireEvent.click(screen.getByRole("button", { name: /Send the payment again/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel payment" }));
-    expect(document.querySelector(".pol-resolution-badge")?.textContent).toBe("Cancelled at confirmation");
-
-    fireEvent.click(key("Try a phone", "Five points of smaller checks"));
-    act(() => vi.advanceTimersByTime(500));
-    expect(document.querySelector(".pol-decision span")?.textContent).toMatch(/high risk, 5 points/);
-    expect(document.querySelector(".pol-decision strong")?.textContent).toBe("Blocked");
-
+    window.history.replaceState(null, "", "/case/trustgate");
+    const gate = () => document.querySelector('[data-world="gate"]')?.getAttribute("data-phase");
+    const until = (phase: string) => {
+      for (let turn = 0; turn < 400 && gate() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
+      act(() => vi.advanceTimersByTime(0));
+    };
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Pile up small checks/ }));
+    act(() => vi.advanceTimersByTime(0));
+    // The round's phone is now the case's, so the address names its checks.
+    expect(window.location.search).toContain("emulator_fingerprint=found");
+    until("ask");
+    fireEvent.click(screen.getByRole("button", { name: "Turn it away" }));
+    until("result");
+    expect(document.querySelector('[data-world="gate"] .pw-verdict')?.textContent).toBe("Right.");
     fireEvent.click(screen.getByRole("button", { name: "How TrustGate decided" }));
     const proof = within(screen.getByRole("region", { name: "How TrustGate decided" }));
     expect(proof.getByRole("link", { name: /RiskScorer\.kt/ }).getAttribute("href")).toContain("RiskScorer.kt");
     expect(proof.getByRole("link", { name: /SensitiveActionGate\.kt/ }).getAttribute("href")).toContain("SensitiveActionGate.kt");
   });
 
-  it("announces a single change by the name its key shows, in either voice", () => {
-    const status = () => document.querySelector('.sr-only[role="status"]')?.textContent;
+  it("suggests the round a TrustGate link names", () => {
     render(
+      <WorkspaceManagerProvider>
+        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={{ ...scenarios[2].defaults, test_keys: "clear", installer_source_unknown: "clear", root_package: "found" }} onClose={vi.fn()} />
+      </WorkspaceManagerProvider>,
+    );
+    expect(document.querySelector('[data-world="gate"] .pw-trick[data-suggested] b')?.textContent).toBe("One serious check");
+  });
+
+  it("gives the waiting phone its own address, and a link to it suggests that round", () => {
+    window.history.replaceState(null, "", "/case/trustgate");
+    const first = render(
       <WorkspaceManagerProvider>
         <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    const check = (name: RegExp) => within(screen.getByRole("group", { name: /^What the phone/ })).getByRole("button", { name });
-
-    fireEvent.click(check(/^Looks like an emulator/));
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Change the phone while it waits/ }));
     act(() => vi.advanceTimersByTime(0));
-    expect(status()).toMatch(/^Looks like an emulator changed\. Result: /);
+    expect(new URLSearchParams(window.location.search).get("while_waiting")).toBe("debugger");
+    first.unmount();
+    render(
+      <WorkspaceManagerProvider>
+        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={{ ...scenarios[2].defaults, while_waiting: "debugger" }} onClose={vi.fn()} />
+      </WorkspaceManagerProvider>,
+    );
+    expect(document.querySelector('[data-world="gate"] .pw-trick[data-suggested] b')?.textContent).toBe("Change the phone while it waits");
+  });
 
-    // With Technical details the key shows the repo's signal id, and the announcement follows it.
-    fireEvent.click(screen.getByRole("button", { name: "Technical details" }));
-    fireEvent.click(check(/^emulator_fingerprint/));
-    act(() => vi.advanceTimersByTime(0));
-    expect(status()).toMatch(/^emulator_fingerprint changed\. Result: /);
-    cleanup();
-
+  it("announces a single change by the name its key shows", () => {
+    const status = () => document.querySelector('.sr-only[role="status"]')?.textContent;
     // iYup's keys keep their plain labels in both voices.
     render(
       <WorkspaceManagerProvider>
@@ -417,85 +423,22 @@ describe("DebuggerWorkspace", () => {
     fireEvent.click(key("The page", "Answers 503"));
     act(() => vi.advanceTimersByTime(0));
     expect(status()).toMatch(/^The page changed\. Result: /);
-  });
-
-  it("announces a phone preset's changes together, not just the last check it set", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    // From the story's phone (test build, outside the store) to a rooted phone with a debugger: four checks change.
-    fireEvent.click(key("Try a phone", "Rooted, debugger on"));
+    fireEvent.click(screen.getByRole("button", { name: "Technical details" }));
+    fireEvent.click(key("The page", "Quick"));
     act(() => vi.advanceTimersByTime(0));
-    expect(document.querySelector('.sr-only[role="status"]')?.textContent).toMatch(/^4 settings changed\. Result: /);
+    expect(status()).toMatch(/^The page changed\. Result: /);
   });
 
-  it("asks again for a later payment with the same checks as one already confirmed", () => {
+  it("announces a trick's changes together, not just the last check it set", () => {
     render(
       <WorkspaceManagerProvider>
         <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    const check = (name: RegExp) => within(screen.getByRole("group", { name: /^What the phone/ })).getByRole("button", { name });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm with the screen lock" }));
-    expect(document.querySelector(".pol-resolution-badge")?.textContent).toBe("Confirmed and sent");
-
-    fireEvent.click(check(/^Root app installed/));
-    act(() => vi.advanceTimersByTime(500));
-    fireEvent.click(check(/^Root app installed/));
-    act(() => vi.advanceTimersByTime(500));
-
-    expect(document.querySelector(".pol-decision span")?.textContent).toMatch(/^Payment #3: medium risk/);
-    expect(document.querySelector(".pol-resolution-badge")).toBeNull();
-    expect(screen.getByRole("button", { name: "Confirm with the screen lock" })).toBeTruthy();
-    const journal = Array.from(document.querySelectorAll(".sim-journal li"), (item) => item.textContent ?? "");
-    expect(journal[0]).not.toMatch(/confirmed and sent/);
-    expect(journal[2]).toMatch(/confirmed and sent/);
-  });
-
-  it("scores the story's phone as the repo does, with no old-rules toggle, and returns to the story on request", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    const check = (name: RegExp) => within(screen.getByRole("group", { name: /^What the phone/ })).getByRole("button", { name });
-    expect(document.querySelector(".pol-decision span")?.textContent).toBe("Payment #1: medium risk, 3 points. The server\u2019s answer");
-    expect(document.querySelector(".pol-decision strong")?.textContent).toBe("Confirm with the screen lock");
-    expect(screen.queryByRole("group", { name: /^Bank/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Reset" })).toBeNull();
-
-    // A root app is a high-severity check: it blocks on its own.
-    fireEvent.click(check(/^Root app installed/));
-    act(() => vi.advanceTimersByTime(500));
-    expect(document.querySelector(".pol-decision strong")?.textContent).toBe("Blocked");
-    expect(document.querySelectorAll(".sim-journal li")).toHaveLength(2);
-
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
-    act(() => vi.advanceTimersByTime(500));
-    expect(check(/^Root app installed/).getAttribute("aria-pressed")).toBe("false");
-    expect(check(/^Test build of Android/).getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("confirms with a tap without a screen lock, and reaches high risk on points alone", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    const check = (name: RegExp) => within(screen.getByRole("group", { name: /^What the phone/ })).getByRole("button", { name });
-    fireEvent.click(key("Screen lock", "None"));
-    act(() => vi.advanceTimersByTime(500));
-    expect(document.querySelector(".pol-decision strong")?.textContent).toBe("Confirm with a tap");
-
-    // Emulator +2, debug build +2, outside the store +1: 5 points, with no high-severity check.
-    fireEvent.click(check(/^Test build of Android/));
-    fireEvent.click(check(/^Looks like an emulator/));
-    fireEvent.click(check(/^App is a debug build/));
-    act(() => vi.advanceTimersByTime(500));
-    expect(document.querySelector(".pol-decision span")?.textContent).toMatch(/high risk, 5 points/);
-    expect(document.querySelector(".pol-decision strong")?.textContent).toBe("Blocked");
+    // From the story's phone (test build, outside the store) to a root app alone: three checks change.
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^One serious check/ }));
+    act(() => vi.advanceTimersByTime(0));
+    expect(document.querySelector('.sr-only[role="status"]')?.textContent).toMatch(/^3 settings changed\. Result: /);
   });
 
   it("lets evidence switch between fit and actual pixels once the image has loaded", async () => {

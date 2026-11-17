@@ -1,4 +1,4 @@
-import { assessDevice, blockOnAnySignal, deviceChecks, deviceProfiles, HIGH_SCORE_THRESHOLD, MEDIUM_SCORE_THRESHOLD, SCREEN_LOCK } from "./device-risk";
+import { assessDevice, blockOnAnySignal, deviceChecks, deviceProfiles, HIGH_SCORE_THRESHOLD, MEDIUM_SCORE_THRESHOLD, SCREEN_LOCK, WHILE_WAITING } from "./device-risk";
 import { PAYOUT_NET, paymentStory, playBoth } from "./payment-flow";
 import { alertSeverity, DEGRADED_AFTER_MS, firing, naiveTally, naiveView, runUptime, STORY_CHECKS, toUptimeConditions } from "./uptime";
 
@@ -249,10 +249,12 @@ export const scenarios: Scenario[] = [
     dependencies: Object.fromEntries([
       ...deviceChecks.map((check) => [check.id, ["checks", "score", "level", "decision", "signing", "event"]]),
       [SCREEN_LOCK, ["signing", "event"]],
+      [WHILE_WAITING, ["signing", "event"]],
     ]),
     defaults: {
       ...Object.fromEntries(deviceChecks.map((check) => [check.id, deviceProfiles.MEDIUM.includes(check.id) ? "found" : "clear"])),
       [SCREEN_LOCK]: "set",
+      [WHILE_WAITING]: "none",
     },
     controls: [
       ...deviceChecks.map((check) => ({
@@ -269,6 +271,14 @@ export const scenarios: Scenario[] = [
         options: [
           { label: "Set", value: "set" },
           { label: "None", value: "none" },
+        ],
+      },
+      {
+        key: WHILE_WAITING,
+        label: "While it waits",
+        options: [
+          { label: "Nothing changes", value: "none" },
+          { label: "A debugger attaches", value: "debugger" },
         ],
       },
     ],
