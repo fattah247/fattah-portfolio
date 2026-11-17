@@ -2738,19 +2738,6 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
 .instrument-plate-name span { color: var(--ink); font: var(--type-mono); }
 .instrument-plate-name small { font: var(--type-caption); }
 
-.instrument-instruction {
-  color: var(--ink-secondary);
-  font: var(--type-body);
-  font-size: .92rem;
-  margin: 0;
-  max-inline-size: 76ch;
-  padding: 12px var(--instrument-pad) 0;
-}
-
-/* The instruction shares a row with the "Technical details" key, which swaps the everyday labels
- * for the engineering ones (IDs, raw states, milliseconds, rule names) and shows the mechanism. */
-.instrument-intro { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; padding: 12px var(--instrument-pad) 0; }
-.instrument-intro .instrument-instruction { flex: 1 1 22rem; padding: 0; }
 .instrument-technical {
   align-items: center;
   background: var(--raised);
@@ -2773,219 +2760,8 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
 .instrument-technical:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .instrument-technical { min-block-size: 44px; }
 
-/* Inputs: selector keys joined into one object per group. Two options read as a switch side by
- * side; three stack as a short column. The pressed key is set in, tinted, and its marker filled,
- * so the selection never depends on colour alone. */
-.instrument-control { border: 0; margin: 0; min-inline-size: 0; padding: 0; }
-.instrument-control legend { color: var(--ink-secondary); font: var(--type-label); margin-bottom: 5px; padding: 0; }
-
-.instrument-keys { display: grid; grid-template-columns: minmax(0, 1fr); }
-.instrument-keys[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-.instrument-option {
-  align-items: center;
-  background: var(--raised);
-  border: 1px solid var(--line-ink);
-  border-radius: 0;
-  box-shadow: var(--bevel-raised);
-  color: var(--ink);
-  cursor: pointer;
-  display: flex;
-  font: var(--type-label);
-  gap: 8px;
-  line-height: 1.25;
-  min-block-size: 34px;
-  padding: 5px 10px;
-  position: relative;
-  text-align: start;
-}
-
-.instrument-keys > .instrument-option + .instrument-option { margin-block-start: -1px; }
-.instrument-keys[data-count="2"] > .instrument-option + .instrument-option { margin-block-start: 0; margin-inline-start: -1px; }
-
-.instrument-option::before {
-  background: #ffffff;
-  block-size: 8px;
-  border: 1px solid var(--line-ink);
-  content: "";
-  flex: none;
-  inline-size: 8px;
-}
-
-.instrument-option:hover { background: #ffffff; }
-
-.instrument-option[aria-pressed="true"] {
-  background: var(--accent-soft);
-  box-shadow: var(--bevel-inset);
-  color: var(--accent-deep);
-  font-weight: 600;
-  z-index: 1;
-}
-
-.instrument-option[aria-pressed="true"]::before { background: var(--accent); }
-.instrument-option:active { background: var(--recessed); box-shadow: var(--bevel-inset); }
-.instrument-option:focus-visible { outline: 2px solid var(--focus); outline-offset: -5px; z-index: 2; }
-
-/* Touch modes keep 44 px keys; the switch stays one joined object. */
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .instrument-option { min-block-size: 44px; }
-
-@keyframes instrument-mark-odd { 0%, 45% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
-@keyframes instrument-mark-even { 0%, 45% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
-
-
-@media (prefers-reduced-motion: reduce) {
-  [data-changed] { animation: none !important; transition: none; }
-}
-
-/* ------------------------------------------------------------- Simulators */
-
-/* The view is the case's cover schematic drawn large and driven live (components/sim-diagrams):
- * the same white ground, small mono labels, ink and meaning colours, dashed amber for a repeat and
- * a red bar where it stops. Controls sit in one compact strip beneath; the journal says what
- * happened in plain words with the mechanism underneath. */
-.instrument-control legend small { color: var(--ink-secondary); display: block; font: var(--type-caption); font-weight: 400; margin-top: 1px; }
-
-.sim { display: grid; gap: 16px; min-inline-size: 0; padding: 14px var(--instrument-pad) var(--instrument-pad); transition: opacity 160ms ease; }
-
-/* ---- Diagram */
-.sd { background: #ffffff; border: 1px solid var(--line-ink); box-shadow: var(--object-shadow); container: sd / inline-size; }
-/* The drawing reads like a figure: centred, and capped so its mono text stays near reading size. */
-.sd, .svc-screen { box-sizing: border-box; inline-size: 100%; justify-self: center; max-inline-size: 50rem; }
-/* Preset bars (Try a situation / Try a phone) span across the full control strip above the individual knobs. */
-.sim-controls > .instrument-control:has(.instrument-keys[data-count="4"]) { grid-column: 1 / -1; }
-.sim-controls .instrument-keys[data-count="4"] { gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); }
-.sim-controls .instrument-keys[data-count="4"] > .instrument-option + .instrument-option { margin-block-start: 0; }
-/* Case 03's checks: eight keys, each found or not, with the points it adds in its severity's colour
- * (red for a high-severity check, which blocks on its own; amber otherwise). */
-.sim-controls > .dev-checks { grid-column: 1 / -1; }
-.dev-check-keys { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
-.dev-check > span { flex: 1; min-inline-size: 0; }
-.dev-check > b { flex: none; font: 700 12px var(--font-mono), monospace; }
-.dev-check[data-severity="high"] > b { color: var(--adverse-ink); }
-.dev-check:is([data-severity="medium"], [data-severity="low"]) > b { color: var(--uncertain); }
-.dev-check code { font: 500 12px var(--font-mono), monospace; overflow-wrap: anywhere; }
-/* Three compositions, picked by the drawing's own width: wide (640 units) from 640px, medium (320)
- * from 320px, compact (200) below. None is ever drawn smaller than its units, so diagram text (12px
- * and up) never renders under 12px; each is capped so it never grows past about 1.35x either. */
-.sd-svg { block-size: auto; display: none; inline-size: 100%; margin-inline: auto; }
-.sd-compact { display: block; max-inline-size: 270px; }
-@container sd (min-width: 320px) {
-  .sd-compact { display: none; }
-  .sd-medium { display: block; max-inline-size: 432px; }
-}
-@container sd (min-width: 640px) {
-  .sd-medium { display: none; }
-  .sd-wide { display: block; }
-}
-/* With technical details on, the raw machine state sits under the drawing as one mono line. */
-.sim-wire { background: var(--doc-sunken); border: 1px dashed #8fb3d1; box-sizing: border-box; color: var(--ink-secondary); font: 500 .75rem/1.45 var(--font-mono), monospace; inline-size: 100%; justify-self: center; max-inline-size: 50rem; overflow-wrap: anywhere; padding: 6px 10px; }
-.sd-ground { fill: #ffffff; }
-.sd-label { fill: var(--language); font: 500 12px var(--font-mono), monospace; letter-spacing: .04em; }
-.sd-rule { stroke: #d6e6f3; stroke-width: 1; }
-.sd-note { fill: var(--ink); font: 600 13px var(--font-mono), monospace; }
-.sd-compact .sd-note { font-size: 12px; }
-.sd-note-bad { fill: var(--adverse-ink); }
-.sd-note-arrow { fill: var(--language); }
-.sd-flow { fill: none; stroke: #5d7189; stroke-width: 1.8; }
-
-/* Service */
-.sd-clock { fill: var(--ink); font: 700 15px var(--font-mono), monospace; }
-.sd-axis { fill: var(--ink-secondary); font: 500 12px var(--font-mono), monospace; }
-.sd-baseline-axis { fill: none; stroke: #b9d6ec; stroke-width: 1; }
-.sd-hatch-ground { fill: #ffffff; }
-.sd-hatch-line { stroke: var(--uncertain); stroke-opacity: .55; stroke-width: 3; }
-.sd-gap { stroke: var(--uncertain); stroke-dasharray: 3 3; stroke-width: 1; }
-.sd-ghost { fill: none; stroke: #7f9ab4; stroke-dasharray: 5 5; stroke-width: 1.8; }
-.sd-trace { fill: none; stroke: var(--adverse); stroke-linejoin: round; stroke-width: 2.8; }
-.sd-point { fill: #ffffff; stroke: #5d7189; stroke-width: 1.4; }
-.sd-point[data-over] { fill: var(--adverse-wash); stroke: var(--adverse); }
-.sd-threshold { stroke: var(--uncertain); stroke-dasharray: 6 4; stroke-width: 1.5; }
-.sd-threshold-label { fill: var(--uncertain); font: 600 12px var(--font-mono), monospace; }
-/* A white halo keeps the label legible where the trace crosses it in a narrow drawing. */
-.sd-threshold-label { paint-order: stroke; stroke: #ffffff; stroke-linejoin: round; stroke-width: 4px; }
-.sd-health-text[data-state="fail"] { fill: var(--adverse-ink); }
-.sd-pager rect { fill: var(--confirmed); stroke: var(--line-ink); }
-.sd-pager text { fill: var(--ink); font: 600 12px var(--font-mono), monospace; }
-/* The pager pulses three times when it starts paging, then stays lit: an alarm, not a loop. */
-.sd-pager[data-state="paging"] rect { animation: sd-blink 1100ms ease-in-out 3; fill: var(--adverse); }
-.sd-pager[data-state="paging"] text { fill: var(--adverse-ink); }
-.sd-pager:is([data-state="nodata"], [data-state="silent"]) rect { fill: var(--uncertain); }
-.sd-pager:is([data-state="nodata"], [data-state="silent"]) text { fill: var(--uncertain); }
-.sd-pager[data-state="off"] rect { fill: #b9d6ec; }
-.sd-pager[data-state="off"] text { fill: var(--ink-secondary); }
-/* Two lines, two meanings: what the dashboard measured and what visitors actually waited. */
-.sd-legend text { fill: var(--ink-secondary); font: 500 12px var(--font-mono), monospace; }
-.sd-legend-measured { stroke: var(--adverse); stroke-width: 2.8; }
-.sd-legend-actual { stroke: #7f9ab4; stroke-dasharray: 5 5; stroke-width: 1.8; }
-/* Each minute the chart moves one slot to the left in a single step, as a ticker does: time is
- * seen to pass without anything gliding on its own. */
-@keyframes sd-blink { 50% { fill: #ffffff; } }
-
-/* Device trust (TrustGate's scorer): each found check lights in turn and drops its points onto the
- * track, whose marks are the two thresholds; then the risk level and the server's answer land. A
- * check is amber for a medium or low severity and red for a high one, which blocks on its own. */
-.sd-check rect { fill: #ffffff; stroke: #b9d6ec; stroke-width: 1.2; }
-.sd-check text { fill: var(--language); font: 600 12px var(--font-mono), monospace; }
-.sd-check .sd-check-status { font-weight: 500; }
-.sd-check[data-found] { animation: sd-reveal 1ms linear var(--d) backwards; }
-.sd-check[data-found][data-tone="uncertain"] rect { fill: var(--uncertain-wash); stroke: var(--uncertain); }
-.sd-check[data-found][data-tone="adverse"] rect { fill: var(--adverse-wash); stroke: var(--adverse); }
-.sd-check[data-found] text { fill: var(--ink); }
-.sd-check[data-found][data-tone="adverse"] text { fill: var(--adverse-ink); }
-.sd-cell rect { fill: #ffffff; stroke: #8fb3d1; stroke-width: 1.2; }
-.sd-cell[data-tone] { animation: sd-reveal 1ms linear var(--d) backwards; }
-.sd-cell[data-tone="uncertain"] rect { fill: var(--uncertain); stroke: var(--line-ink); }
-.sd-cell[data-tone="adverse"] rect { fill: var(--adverse); stroke: var(--line-ink); }
-.sd-cell-more { fill: var(--adverse-ink); font: 700 12px var(--font-mono), monospace; }
-.sd-mark path { fill: none; stroke: var(--ink); stroke-dasharray: 3 2; stroke-width: 1.5; }
-.sd-mark text { fill: var(--ink-secondary); font: 600 12px var(--font-mono), monospace; }
-.sd-decision rect { fill: #ffffff; stroke: #8fb3d1; stroke-width: 1.8; }
-.sd-decision text { font: 700 16px var(--font-mono), monospace; }
-.sd-svg:not([data-technical]) .sd-decision text { font-size: 13px; }
-.sd-decision[data-tone="confirmed"] rect { fill: var(--confirmed-wash); stroke: var(--confirmed); }
-.sd-decision[data-tone="confirmed"] text { fill: var(--confirmed); }
-.sd-decision[data-tone="uncertain"] rect { fill: var(--uncertain-wash); stroke: var(--uncertain); }
-.sd-decision[data-tone="uncertain"] text { fill: var(--uncertain); }
-.sd-decision[data-tone="adverse"] rect { fill: var(--adverse-wash); stroke: var(--adverse); }
-.sd-decision[data-tone="adverse"] text { fill: var(--adverse-ink); }
-.sd-decision { animation: sd-stamp var(--spring-pop-duration) var(--spring-pop) var(--d) backwards; transform-box: fill-box; transform-origin: center; }
-.sd-walk .sd-flow-out { animation: sd-reveal 1ms linear var(--d) backwards; stroke: var(--designed); }
-@keyframes sd-reveal { from { opacity: .25; } }
-@keyframes sd-stamp { from { opacity: 0; transform: scale(1.15); } }
-
-/* ---- Controls: one compact strip of key groups beneath the view. */
-.sim-controls { align-items: start; display: grid; gap: 14px 18px; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); }
-.sim-group { display: grid; gap: 5px; min-inline-size: 0; }
-.sim-group-label { color: var(--ink-secondary); font: var(--type-label); margin: 0; }
-.sim-buttons { display: grid; gap: 6px; }
-.sim-buttons-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sim-send {
-  align-content: center;
-  background: var(--raised);
-  border: 1px solid var(--line-ink);
-  box-shadow: var(--bevel-raised);
-  color: var(--ink);
-  cursor: pointer;
-  display: grid;
-  font: var(--type-button);
-  gap: 1px;
-  justify-items: start;
-  min-block-size: 40px;
-  padding: 5px 10px;
-  text-align: start;
-}
-.sim-send small { color: var(--ink-secondary); font: var(--type-caption); }
-.sim-send small code { font: 500 .75rem/1.2 var(--font-mono), monospace; }
-.sim-send:hover:not(:disabled) { background: #ffffff; }
-.sim-send:active:not(:disabled) { background: var(--recessed); box-shadow: var(--bevel-inset); transform: translate(1px, 1px); }
-.sim-send:disabled { cursor: not-allowed; opacity: .5; }
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sim-send { min-block-size: 44px; }
-.sim-send:focus-visible, .sim-primary:focus-visible, .sim-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-
-/* ---- Readout: the same state as text, on one line. */
-.sim-readout { align-items: center; border-block: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 0; }
-
-.sim-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+/* The worlds' action keys: the next trick is primary, the repo proof secondary. */
+.sim-primary:focus-visible, .sim-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sim-primary, .sim-secondary {
   align-items: center;
   border: 1px solid var(--line-ink);
@@ -3005,97 +2781,13 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sim-send { min
 .sim-primary:disabled, .sim-secondary:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .55; }
 .sim-primary svg, .sim-secondary svg { block-size: 14px; inline-size: 14px; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.sim-primary, .sim-secondary) { min-block-size: 44px; }
-.sim-compare { color: var(--ink-secondary); font: var(--type-body); font-size: .9rem; margin: 0; }
-.sim-compare b { color: var(--ink); }
-.sim-compare[data-tone="adverse"] b { color: var(--adverse-ink); }
-
-/* ---- Journal: newest first; the newest entry arrives once. */
-.sim-journal { display: grid; gap: 8px; }
-.sim-journal > h3 { border-bottom: 1px solid #d6e6f3; color: var(--language); font: 500 .75rem/1.2 var(--font-mono), monospace; letter-spacing: .04em; margin: 0; padding-bottom: 6px; }
-.sim-journal > h3 small { font: inherit; letter-spacing: 0; margin-inline-start: 8px; }
-.sim-journal ol { display: grid; list-style: none; margin: 0; padding: 0; }
-.sim-journal li { border-bottom: 1px solid var(--rule); column-gap: 12px; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); padding: 7px 0; row-gap: 2px; }
-.sim-journal li:first-child { animation: sim-arrive var(--spring-sheet-duration) var(--spring-sheet) backwards; }
-.sim-journal-badge { align-items: center; color: var(--ink-secondary); display: inline-flex; font: 600 .75rem var(--font-mono), monospace; gap: 6px; grid-row: span 2; }
-.sim-journal-badge i { background: var(--border); block-size: 10px; border: 1px solid var(--line-ink); flex: none; inline-size: 10px; }
-.sim-journal li[data-tone="confirmed"] .sim-journal-badge i { background: var(--confirmed); }
-.sim-journal li[data-tone="designed"] .sim-journal-badge i { background: var(--designed); }
-.sim-journal li[data-tone="uncertain"] .sim-journal-badge i { background: var(--uncertain); }
-.sim-journal li[data-tone="adverse"] .sim-journal-badge i { background: var(--adverse); }
-.sim-journal p { color: var(--ink); font: var(--type-body); font-size: .92rem; margin: 0; }
-.sim-journal code { color: var(--ink-secondary); font: 500 .76rem/1.45 var(--font-mono), monospace; overflow-wrap: anywhere; }
-.sim-journal-empty { color: var(--ink-secondary); font: var(--type-caption); margin: 0; }
-@keyframes sim-arrive { from { opacity: 0; transform: translateY(-4px); } }
-
-/* ---- Service: the on-call screen beside the truth, above the chart. */
-.svc-screen { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(9rem, auto); }
-.svc-status { background: #ffffff; border: 1px solid var(--line-ink); display: grid; gap: 3px; outline: 2px solid transparent; outline-offset: 1px; padding: 10px 12px; }
-.svc-status > span { align-items: center; color: var(--ink-secondary); display: flex; font: var(--type-caption); gap: 7px; }
-.svc-status > span i { background: var(--border); block-size: 10px; border: 1px solid var(--line-ink); flex: none; inline-size: 10px; }
-.svc-status[data-tone="confirmed"] > span i { background: var(--confirmed); }
-.svc-status[data-tone="uncertain"] > span i { background: var(--uncertain); }
-.svc-status[data-tone="adverse"] > span i { background: var(--adverse); }
-.svc-status > strong { color: var(--ink); font: var(--type-app-heading); font-size: 1.2rem; }
-.svc-status[data-tone="adverse"] > strong { color: var(--adverse-ink); }
-.svc-status[data-tone="uncertain"] > strong { color: var(--uncertain); }
-.svc-status[data-tone="confirmed"] > strong { color: var(--confirmed); }
-.svc-status > p { color: var(--ink-secondary); font: var(--type-body); font-size: .9rem; margin: 0; }
-.svc-users { align-content: center; background: var(--doc-sunken); border: 1px solid var(--line-ink); display: grid; gap: 2px; justify-items: center; padding: 8px 12px; text-align: center; }
-.svc-users span { color: var(--ink-secondary); font: var(--type-label); }
-.svc-users strong { color: var(--ink); font: 700 1.6rem/1.1 var(--font-mono), monospace; font-variant-numeric: tabular-nums; }
-.svc-users[data-over] strong { color: var(--adverse-ink); }
-.svc-users small { color: var(--ink-secondary); font: var(--type-caption); }
-.svc-lamps { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.svc-clock { align-items: baseline; display: flex; gap: 8px; margin: 0; }
-.svc-clock time { color: var(--ink); font: 700 1.1rem/1 var(--font-mono), monospace; font-variant-numeric: tabular-nums; }
-.svc-clock small { color: var(--ink-secondary); font: var(--type-caption); }
-.svc-transport { display: flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }
-
-/* ---- Device trust: the decision as text under the drawing. */
-.pol-decision { border: 1.5px solid var(--border); display: grid; gap: 2px; padding: 10px 12px; }
-.pol-decision > span { color: var(--ink-secondary); font: var(--type-caption); }
-.pol-decision > strong { font: var(--type-app-heading); font-size: 1.15rem; }
-.pol-decision > p { color: var(--ink-secondary); font: var(--type-body); font-size: .9rem; margin: 0; }
-.pol-decision[data-tone="confirmed"] { background: var(--confirmed-wash); border-color: var(--confirmed); }
-.pol-decision[data-tone="confirmed"] > strong { color: var(--confirmed); }
-.pol-decision[data-tone="uncertain"] { background: var(--uncertain-wash); border-color: var(--uncertain); }
-.pol-decision[data-tone="uncertain"] > strong { color: var(--uncertain); }
-.pol-decision[data-tone="adverse"] { background: var(--adverse-wash); border-color: var(--adverse); }
-.pol-decision[data-tone="adverse"] > strong { color: var(--adverse-ink); }
-.pol-confirm-actions { align-items: center; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; padding-top: 8px; }
-.pol-resolution { background: #ffffff; border: 1px solid var(--line-ink); display: grid; gap: 3px; margin-top: 6px; padding: 8px 10px; }
-.pol-resolution > span { align-items: center; color: var(--ink); display: flex; font: var(--type-app-heading); font-size: 1rem; gap: 7px; }
-.pol-resolution > span i { background: var(--border); block-size: 10px; border: 1px solid var(--line-ink); flex: none; inline-size: 10px; }
-.pol-resolution > p { color: var(--ink-secondary); font: var(--type-body); font-size: .88rem; margin: 0; }
-.pol-resolution[data-tone="confirmed"] > span { color: var(--confirmed); }
-.pol-resolution[data-tone="confirmed"] > span i { background: var(--confirmed); }
-.pol-resolution[data-tone="adverse"] > span { color: var(--adverse-ink); }
-.pol-resolution[data-tone="adverse"] > span i { background: var(--adverse); }
-.pol-resolution[data-tone="designed"] > span i { background: var(--designed); }
-
-@container instrument (max-width: 36rem) {
-  .svc-screen { grid-template-columns: minmax(0, 1fr); }
-  .svc-transport { margin-inline-start: 0; }
-  .sim-journal li { grid-template-columns: minmax(0, 1fr); }
-  .sim-journal-badge { grid-row: auto; }
-}
-
-/* Cause and effect: whatever changed in the last update is outlined in the accent once. */
-.svc-status[data-changed="odd"] { animation: instrument-mark-odd 1100ms ease-out; }
-.svc-status[data-changed="even"] { animation: instrument-mark-even 1100ms ease-out; }
 
 /* Reduced motion keeps what a jolt means: where something would shake because it went wrong, it
  * flashes red twice instead, without moving (as an old game still shakes when you take a hit with
  * its animations off). */
 @keyframes still-alert { 0%, 100% { outline-color: var(--adverse); } 50% { outline-color: transparent; } }
-@keyframes still-alert-fill { 0%, 100% { stroke: var(--adverse); stroke-width: 3.2; } 50% { stroke-width: 1.8; } }
 @media (prefers-reduced-motion: reduce) {
-  .svc-status[data-jolt], .pw-bubble[data-hit="bad"] { animation: still-alert 400ms steps(2, end) 2 !important; outline: 2px solid transparent; outline-offset: 2px; }
-  .sd .sd-decision[data-tone="adverse"] rect { animation: still-alert-fill 400ms steps(2, end) 2 !important; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sd *, .sim-journal li:first-child { animation: none !important; }
+  .pw-bubble[data-hit="bad"] { animation: still-alert 400ms steps(2, end) 2 !important; outline: 2px solid transparent; outline-offset: 2px; }
 }
 
 /* On a phone the sticky chapter bar spans the case at every width, so the chapters scrolling under
@@ -4520,21 +4212,6 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-
   html[data-system-mode="phone"] .system-recents .sound-control-recents { display: block; margin-inline-start: auto; }
 }
 
-/* Knock and jolt: the film's landings and its vibration, at 2 px. The payment knocks when a
- * message lands on it and jolts with the buzz when one is handled twice; an answer knocks once it
- * is stamped, and a Block jolts; the monitor jolts when the site goes down; a dropped desktop icon
- * knocks into place. Timings come from the drawing (--hit-delay, --d), so they meet the sound. */
-/* What went wrong shakes the way a Mac password field does: side to side a few times, each swing
- * smaller, over 420 ms. What lands presses down from a touch larger and settles with a small bounce
- * (the stamp's own pop spring); nothing knocks. */
-@keyframes sd-jolt { 0%, 100% { transform: translate(0, 0); } 12% { transform: translate(-6px, 0); } 27% { transform: translate(5px, 0); } 42% { transform: translate(-4px, 0); } 57% { transform: translate(3px, 0); } 72% { transform: translate(-1.5px, 0); } 86% { transform: translate(.5px, 0); } }
-@keyframes fx-jolt-odd { 0%, 100% { translate: 0 0; } 12% { translate: -6px 0; } 27% { translate: 5px 0; } 42% { translate: -4px 0; } 57% { translate: 3px 0; } 72% { translate: -1.5px 0; } 86% { translate: .5px 0; } }
-@keyframes fx-jolt-even { 0%, 100% { translate: 0 0; } 12% { translate: -6px 0; } 27% { translate: 5px 0; } 42% { translate: -4px 0; } 57% { translate: 3px 0; } 72% { translate: -1.5px 0; } 86% { translate: .5px 0; } }
-
-.sd-decision[data-tone="adverse"] { animation: sd-stamp var(--spring-pop-duration) var(--spring-pop) var(--d) backwards, sd-jolt 420ms ease-out calc(var(--d) + 240ms); }
-.svc-status[data-changed="odd"][data-jolt="odd"] { animation: instrument-mark-odd 1100ms ease-out, fx-jolt-odd 420ms ease-out; }
-.svc-status[data-changed="even"][data-jolt="even"] { animation: instrument-mark-even 1100ms ease-out, fx-jolt-even 420ms ease-out; }
-
 /* Lift: what is held casts a longer, lighter hard shadow down-right and rises a little up-left,
  * by the film's light rule (one key light from the upper left). It returns to rest on release. */
 :root { --lift-shadow: 7px 10px 0 rgb(42 36 51 / 20%); --lift-shadow-small: 5px 7px 0 rgb(42 36 51 / 20%); }
@@ -4568,51 +4245,6 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.phone-syst
 
 /* A glyph may step sideways on hover, but never turns: a rotation would smear it off the grid. */
 :is(.inline-link, .solid-link, .evidence-original):is(:hover, :focus-visible) svg.pixel-glyph { transform: translateX(2px) !important; }
-
-/* ------------------------------------------------- Repo-faithful simulators */
-
-/* The comparison beside each simulator: the same inputs through a simpler system. It is drawn
- * quieter than the repo's own system (a dashed edge, the sunken ground, secondary ink) so it reads
- * as a reference, and its tally turns adverse only when it counts something the repo prevented. */
-.sim-shadow { background: var(--doc-sunken); border: 1px dashed var(--doc-edge); display: grid; gap: 6px; padding: 10px 12px; }
-.sim-shadow-label { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
-.sim-shadow-label span { color: var(--ink-secondary); font: var(--type-caption); }
-.sim-shadow-label strong { color: var(--ink); font: var(--type-label); font-weight: 600; }
-.sim-shadow-now { color: var(--ink-secondary); font: var(--type-body); font-size: .9rem; margin: 0; }
-.sim-shadow-now b { color: var(--ink); margin-inline-end: 4px; }
-.sim-shadow-tally { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
-.sim-shadow-tally div { align-items: baseline; display: flex; gap: 8px; }
-.sim-shadow-tally dt { color: var(--ink-secondary); font: var(--type-caption); }
-.sim-shadow-tally dd { color: var(--ink); font: 700 .9rem var(--font-mono), monospace; margin: 0; }
-.sim-shadow-tally div[data-bad] dd { background: var(--adverse-wash); border: 1px solid var(--adverse); color: var(--adverse-ink); padding: 0 6px; }
-
-/* Each outcome says what it prevented, as a quieter second line. */
-.sim-journal li .sim-journal-contrast { color: var(--ink-secondary); font-size: .88rem; margin: 0; }
-/* With a contrast line a row has three parts beside its badge; keep them all in the text column. */
-.sim-journal li > :not(.sim-journal-badge) { grid-column: 2; }
-.sim-journal li > .sim-journal-badge { grid-row: 1 / span 3; }
-@container instrument (max-width: 36rem) {
-  .sim-journal li > :not(.sim-journal-badge) { grid-column: auto; }
-  .sim-journal li > .sim-journal-badge { grid-row: auto; }
-}
-.sim-journal-contrast span { color: var(--ink-secondary); font: var(--type-caption); font-weight: 600; margin-inline-end: 6px; }
-
-/* The monitor's chart: lab-a solid, lab-b dashed, a slow check red, a failed check a cross. */
-.sd-svc .sd-trace { stroke: var(--designed); stroke-width: 2.4; }
-.sd-svc .sd-legend-measured { stroke: var(--designed); stroke-width: 2.4; }
-.sd-svc .sd-point[data-region="lab-b"] { fill: var(--doc); }
-.sd-fail { fill: none; stroke: var(--adverse); stroke-width: 2.2; }
-.sd-region text { fill: var(--ink-secondary); font: 500 12px var(--font-mono), monospace; }
-.sd-region[data-state="down"] text { fill: var(--adverse-ink); }
-.sd-region[data-state="unknown"] text, .sd-region[data-slow] text { fill: var(--uncertain); }
-.sd-verdict { font-weight: 700; }
-.sd-verdict[data-verdict="up"] { fill: var(--confirmed); }
-.sd-verdict:is([data-verdict="slow"], [data-verdict="unknown"]) { fill: var(--uncertain); }
-.sd-verdict[data-verdict="down"] { fill: var(--adverse-ink); }
-.sd-pager[data-state="warning"] rect { fill: var(--uncertain); }
-.sd-pager[data-state="warning"] text { fill: var(--uncertain); }
-.sd-pager[data-state="pending"] rect { fill: var(--doc); }
-.sd-pager[data-state="pending"] text { fill: var(--ink-secondary); }
 
 /* Case 02's cover: the verdict is slow, so its line is amber. */
 .case-cover-iyup .case-cover-health { stroke: var(--uncertain); }
@@ -4790,7 +4422,6 @@ html[data-system-mode="phone"] .pw-band { scroll-margin-bottom: var(--os-phone-n
 
 /* How Payflow decided: the proof for engineers, read from the repo. */
 .pw-proof { border-block-start: 1px solid var(--line-ink); display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; padding: 10px; }
-.sim > .pw-proof { padding-inline: 0; }
 .pw-proof p { margin: 0; }
 .pw-proof-lead { color: var(--ink); font: var(--type-label); font-weight: 700; }
 .pw-proof-label { color: var(--ink-secondary); font: 700 .75rem/1.3 var(--font-body), system-ui, sans-serif; margin-block-start: 4px !important; }
