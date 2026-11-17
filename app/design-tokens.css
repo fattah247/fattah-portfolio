@@ -6,33 +6,33 @@
   --font-mono: "IBM Plex Mono";
 
   /* Surfaces and ink */
-  --paper: #f1f3f5;
-  --paper-raised: #f7f8f9;
-  --paper-recessed: #d3d9e1;
-  --paper-cool: #e3e7ec;
-  --paper-warm: #e3e7ec;
+  --paper: #f4f9fd;
+  --paper-raised: #ffffff;
+  --paper-recessed: #d9ecfa;
+  --paper-cool: #eaf5fd;
+  --paper-warm: #eaf5fd;
   --surface: var(--paper-raised);
-  --ink: #252b34;
-  --ink-secondary: #555d69;
-  --ink-tertiary: #5f6773;
-  --rule: #c4ccd6;
-  --rule-strong: #8d98a7;
-  --baseline: #59616d;
-  --baseline-wash: #e3e7ec;
+  --ink: #2a2433;
+  --ink-secondary: #4a5a6e;
+  --ink-tertiary: #556578;
+  --rule: #d6e6f3;
+  --rule-strong: #8fb3d1;
+  --baseline: #4a5a6e;
+  --baseline-wash: #e8f1f8;
 
   /* Causal and semantic state */
-  --designed: #3a5f9f;
-  --designed-bright: #536fa3;
-  --designed-wash: #dbe4f3;
-  --confirmed: #336d60;
-  --confirmed-wash: #d6e9e4;
-  --uncertain: #76571a;
-  --uncertain-wash: #efe6d3;
-  --adverse: #b84f55;
-  --adverse-ink: #a3434a;
-  --adverse-wash: #f2dcdd;
-  --focus: #536fa3;
-  --selection: #c8d8f0;
+  --designed: #2f5bd3;
+  --designed-bright: #5c84ec;
+  --designed-wash: #dbe6ff;
+  --confirmed: #17703c;
+  --confirmed-wash: #d4f2dc;
+  --uncertain: #8a5300;
+  --uncertain-wash: #ffe8b3;
+  --adverse: #c4372f;
+  --adverse-ink: #b3261e;
+  --adverse-wash: #ffdcd6;
+  --focus: #2f5bd3;
+  --selection: #cfe0ff;
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -65,10 +65,10 @@
   --radius-window: 0;
 
   /* Depth */
-  --window-shadow: 3px 3px 0 rgb(37 43 52 / 18%);
-  --window-shadow-active: 4px 4px 0 rgb(37 43 52 / 28%);
-  --control-shadow-raised: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #8d98a7;
-  --control-shadow-pressed: inset 1px 1px 0 #8d98a7, inset -1px -1px 0 #ffffff;
+  --window-shadow: 3px 3px 0 rgb(42 36 51 / 18%);
+  --window-shadow-active: 4px 4px 0 rgb(42 36 51 / 28%);
+  --control-shadow-raised: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #8fb3d1;
+  --control-shadow-pressed: inset 1px 1px 0 #8fb3d1, inset -1px -1px 0 #ffffff;
   --icon-shadow: none;
 
   /* Motion: everything eases out (most of the travel at the start), so it reads as quick. */

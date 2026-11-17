@@ -16,8 +16,8 @@ The interface serves two audiences at once:
 - Projects are explained through a payment journal, forensic comparison, and causal system projection.
 - IBM Plex Sans is the reading face. IBM Plex Mono is used for state, sequence, identifiers, evidence, and system feedback.
 - The world is a retro personal computer: solid colours, one- and two-pixel borders, bevels, hard offset shadows, square corners, solid title bars, and pressed states that move one pixel or go inset. It is subtly cute and gender-neutral through the pixel icon family and the stepped wallpaper, never through decoration. There is no glass, blur, gradient, glow, or soft shadow anywhere.
-- Steel blue (`#536fa3`) is the environment's own light: focus, selection, the running and focused app, primary actions, and the current chapter. The active title bar is `#455d83`. Sea green (`#5e9990`) is a secondary shell accent only. The warm palette and the earlier periwinkle glass identity are retired.
-- Inside documents, instrument colours keep their meaning: designed blue for the intentional path, teal for verified or healthy, amber for uncertain or degraded, red for failure, adverse state, and the close control's hover.
+- The palette is "Sunny toybox" (owner's choice, 2026-11-17): cute but never washed out or generic. White paper and sky-tinted surfaces sit on a sky-blue desktop, with a sunny wallpaper of green terraces under blue volcanoes. Cobalt (`#2f5bd3`) is the environment's own light: focus, selection, the running and focused app, primary actions, the current chapter, and the active title bar. Mint (`#0e7a72`) is a secondary shell accent only. The neutrals are cool "Sky tint" (the owner found cream too generic). The washed blue-grey of 2026-10-08, the cream of the first Sunny toybox draft, and the earlier periwinkle glass identity are retired.
+- Inside documents, instrument colours keep their meaning: designed cobalt for the intentional path, green for verified or healthy, amber for uncertain or degraded, red for failure, adverse state, and the close control's hover. The case worlds' pixel sprites and scene tiles use the same palette, so they never look grey inside the shell.
 - Window chrome is functional application UI. Do not add fake browser, IDE, terminal, or phone chrome, fake system features (Wi-Fi, battery, calculators), or fake data. The clock shows the visitor's own local time and offset.
 
 ## Information hierarchy
@@ -154,16 +154,18 @@ The window frame is the single scroll owner of a document: it records the scroll
 
 | Role | Value |
 |---|---|
-| Desktop ground | `#dce3ea` |
-| Surfaces | surface `#f1f3f5`, secondary `#e3e7ec`, raised `#f7f8f9`, recessed `#d3d9e1` |
-| Lines | border `#8d98a7`, ink line `#252b34` |
-| Ink | `#252b34`, secondary `#555d69` (4.5:1 or better on every surface it sits on, recessed grey included) |
-| Title bars | active `#455d83` with white text; inactive `#d3d9e1` with `#555d69` |
-| Accent | `#536fa3`; deep `#3f5687`; selection `#c8d8f0`; sea green `#5e9990` (shell only) |
-| Document | `#f7f8f9`, sunken `#e9edf1`, edge `#b8c1cd` |
-| Instruments | designed `#3a5f9f`, verified `#336d60`, uncertain `#76571a`, adverse `#b84f55`; schematic labels `#5f6d82`. Status text on its wash (a stamp, a verdict) keeps 4.5:1 |
+| Desktop ground | `#7cc6ef`, deep `#5fb4e4` |
+| Surfaces | raised, windows and documents `#ffffff`; surface `#f4f9fd`; secondary (tab strips, panel heads) `#eaf5fd`; recessed `#d9ecfa`; baseline wash `#e8f1f8` |
+| Lines | border and dark bevel `#8fb3d1`, rule `#d6e6f3`, diagram lines `#5d7189`, dashed and ghost `#7f9ab4`, ink line `#2a2433` |
+| Ink | `#2a2433`, secondary `#4a5a6e` (7.05:1 on white, 5.82:1 on recessed), tertiary `#556578` (4.5:1 or better on every surface it sits on) |
+| Title bars | active `#2f5bd3` with white text (5.90:1; the breadcrumb at 0.9 opacity keeps 5.13:1); inactive `#d9ecfa` with `#4a5a6e` |
+| Accent | cobalt `#2f5bd3`; bright `#5c84ec`; deep `#2446a6`; soft `#d6e3ff`; selection `#cfe0ff`; mint `#0e7a72` on `#c6efe5` (shell only) |
+| Document | `#ffffff`, sunken `#eef6fc`, edge `#b9d6ec` |
+| Instruments | confirmed `#17703c` on `#d4f2dc`, uncertain `#8a5300` on `#ffe8b3`, adverse `#c4372f` (white on it) and adverse ink `#b3261e` on `#ffdcd6`. Status text on its wash (a stamp, a verdict) keeps 4.5:1 |
+| Wallpaper | sky `#7cc6ef`; clouds white with `#d4ecfb` shade; far range `#a9d9f2`; volcanoes `#6aa7dc`/`#86bbe6` and `#5b93cf`/`#77a8dc`; terraces `#93d26e`/`#addf89` and `#77c455`/`#93d26e`; bank `#5fae46`, edge `#6ab84f`. Ink labels keep 4.5:1 on every fill |
+| Shadows | ink `rgb(42 36 51)` at the existing alphas, hard offsets only |
 
-- Material: every surface is a solid colour. Raised controls use a one-pixel bevel (white top-left, `#8d98a7` bottom-right); pressed and recessed surfaces invert it. Primary controls are solid accent with an accent bevel. Shadows are hard offsets only (2–4px, no blur) and mark objects that sit above the desktop: windows, panels, case files. An object being dragged lifts: its hard shadow grows longer and lighter (7 × 10px for a window, 5 × 7px for a case file) and it rises 1–2px up-left, by the one key light from the upper left, then returns on release.
+- Material: every surface is a solid colour. Raised controls use a one-pixel bevel (white top-left, `#8fb3d1` bottom-right); pressed and recessed surfaces invert it. Primary controls are solid accent with an accent bevel. Shadows are hard offsets only (2–4px, no blur) and mark objects that sit above the desktop: windows, panels, case files. An object being dragged lifts: its hard shadow grows longer and lighter (7 × 10px for a window, 5 × 7px for a case file) and it rises 1–2px up-left, by the one key light from the upper left, then returns on release.
 - Radii: 0 for windows and title bars, 2px at most anywhere else.
 - Buttons: one family. Secondary is raised light with an ink border; primary is solid accent with white text. Both press in by one pixel, show a 2px focus ring, and have a disabled state; touch modes keep 44px targets while the visual stays compact. No pill, gloss, or gradient button exists.
 - Icon family: authored pixel art stored as pixel maps (`components/app-icons.tsx`), so every edge lands on the grid and nothing is anti-aliased. One-unit ink outline, flat fills, lit from the top left; no tile behind the object. A 32 × 32 drawing for 32–96px and a separate simplified 16 × 16 drawing for 16px (taskbar, window menus, Recents). Projects is an open folder with a sea-green tab, a thumb notch in its front cover, and a tiny state diagram on its front sheet; Experience is a clipboard carrying a CV; Contact is an envelope with a perforated stamp whose picture is the wallpaper's terraces; Product Links is a card file with tabbed index cards. Icons are shown only at whole multiples of their grid (16, 32, 48, 64, 96); the same artwork appears on the desktop (48), taskbar (16), title-bar menu (16), shelf (32), launcher (32), Continue (32), and Recents (16).
@@ -263,7 +265,7 @@ Every visual and interaction choice needs a reason tied to the work or the works
 - **Headings are statements, not slogans,** without a closing full stop.
 - **One response per control.** Hover lightens a control; pressing moves it 1px and sets its bevel inset. Nothing reveals content that is hidden at rest, and touch never depends on hover.
 - **No generated-interface tells.** No glass, frosted surfaces, backdrop blur, gradients, gloss, pills, glows, neon, blobs, blurred or decorative shadows, card-in-card layouts, generic three-column feature grids, uppercase eyebrows, or slogans. The rejected "Run sequence" look (gradient, glossy highlight, large radius, soft shadow) must not return in any colour. The contract test and the computed-style audit check these.
-- **Colour has meaning.** Steel blue marks focus, selection, running and current state, and primary actions. Red is reserved for adverse states and the close control's hover; it is never a resting window ring, a file marker, or a decorative stripe. Missing telemetry is amber, never red. Meaning is carried by lamps and markers (small ink-outlined squares), never by a coloured side stripe; the contract test rejects left borders of 2px or more.
+- **Colour has meaning.** Cobalt marks focus, selection, running and current state, and primary actions. Red is reserved for adverse states and the close control's hover; it is never a resting window ring, a file marker, or a decorative stripe. Missing telemetry is amber, never red. Meaning is carried by lamps and markers (small ink-outlined squares), never by a coloured side stripe; the contract test rejects left borders of 2px or more.
 - **Schematics are labelled as schematics.** Case covers draw the shape of each problem and are captioned as not measured data.
 - **No editorial scaffolding.** No eyebrow labels above ordinary headings, no window subtitles, and no lines that narrate the interface. Markers label only the case position ("Case n of 3"), the Decision, and the Limits.
 - **The three cases are public cases.** Copy never calls them production or employer systems; simulated instrument values are labelled as simulated. One name for each thing: the app is Projects; the three are cases (never labs); case 02 is Service observability; each case's simulator keeps its own name under the "Try it" heading; the products app is Product Links, Products where the label is short.
