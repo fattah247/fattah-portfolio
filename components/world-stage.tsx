@@ -201,19 +201,40 @@ export function useWorldFrame(view: RefObject<HTMLElement | null>, worldWidth: n
 }
 
 /** Where the world sits in its view: centred when it fits, otherwise following the focus without running off either edge. */
-export const cameraFor = (width: number, scale: number, worldWidth: number, focusX: number) => {
+export const cameraFor = (width: number, scale: number, worldWidth: number, focusX: number, keepWhole: Array<[number, number]> = []) => {
   const drawn = worldWidth * scale;
-  return drawn > width + 1 ? Math.min(0, Math.max(width - drawn, width / 2 - focusX * scale)) : Math.round((width - drawn) / 2);
+  if (drawn <= width + 1) return Math.round((width - drawn) / 2);
+  // A figure the view would cut in half is shown whole or left out, whichever is the smaller turn.
+  const half = width / 2 / scale;
+  // The view stops at the world's edges, so a figure is judged from where the view will really rest.
+  const lowest = half;
+  const highest = worldWidth - half;
+  const resting = Math.min(Math.max(focusX, lowest), highest);
+  let focus = resting;
+  for (const [from, to] of keepWhole) {
+    const left = focus - half;
+    const right = focus + half;
+    if (!((left > from && left < to) || (right > from && right < to))) continue;
+    // Out to either side, or, when it fits, whole: the nearest of these the view can rest at.
+    const options = [from - half, to + half];
+    if (to - from <= 2 * half) options.push(Math.min(Math.max(focus, to - half), from + half));
+    const reachable = options.filter((option) => option >= lowest - 0.01 && option <= highest + 0.01);
+    if (reachable.length) focus = reachable.reduce((best, option) => (Math.abs(option - focus) < Math.abs(best - focus) ? option : best));
+  }
+  // Unmoved, the edges themselves stop the view exactly.
+  if (focus === resting) focus = focusX;
+  return Math.min(0, Math.max(width - drawn, width / 2 - focus * scale));
 };
 
 /**
  * A bubble stays inside the view: it centres over its speaker and slides in from the view's edges,
  * its tail still pointing at whoever speaks.
  */
-export function bubblePlacement(spot: Point, scale: number, width: number, camera: number): CSSProperties {
+export function bubblePlacement(spot: Point, scale: number, width: number, camera: number, clearOf?: number): CSSProperties {
   const anchor = spot.x * scale;
   if (!width) return { left: anchor, top: spot.y * scale };
-  const half = Math.min(150, width / 2 - 8);
+  // `clearOf` is a world x the bubble keeps to the right of, so it doesn't cover what stands there.
+  const half = Math.min(150, width / 2 - 8, clearOf === undefined ? Infinity : Math.max(64, anchor - clearOf * scale));
   const left = Math.min(Math.max(anchor, -camera + half + 8), -camera + width - half - 8);
   return { left, top: spot.y * scale, "--tail": `${anchor - left}px`, "--most": `${half * 2}px` } as CSSProperties;
 }
@@ -238,8 +259,10 @@ export type StageBeat<Speaker extends string, Entry, State, Name extends string>
 export type StageLine<Speaker extends string, Entry> = { speaker: Speaker | "narrator"; text: string; entry?: Entry; key: number; turn?: boolean };
 
 /** Runs a world's beats and keeps time; the world draws its line, what's crossing and its readings. */
-export function useStage<Speaker extends string, Entry, State, Name extends string>({ empty, onAsk, onReveal, speakerX, startX, view, worldWidth }: {
+export function useStage<Speaker extends string, Entry, State, Name extends string>({ empty, keepWhole, onAsk, onReveal, speakerX, startX, view, worldWidth }: {
   empty: State;
+  /** Spans (world x from, to) the camera never cuts in half, such as a figure at the view's edge. */
+  keepWhole?: Array<[number, number]>;
   onAsk: () => void;
   onReveal: () => void;
   speakerX: (speaker: Speaker) => number;
@@ -264,7 +287,7 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
   const seen = useRef({ camera: 0, width: 0, scale: 2 });
   const { play } = useSound();
   const frame = useWorldFrame(view, worldWidth);
-  const camera = cameraFor(frame.width, frame.scale, worldWidth, focusX);
+  const camera = cameraFor(frame.width, frame.scale, worldWidth, focusX, keepWhole);
   useLayoutEffect(() => { seen.current = { camera, width: frame.width, scale: frame.scale }; });
   useEffect(() => () => clock.clear(), [clock]);
 
@@ -504,10 +527,24 @@ export function PlayingBand({ idle, note, onPause, onResume, onSkip, paused }: {
   );
 }
 
+/** A bubble stands this far above its spot (its CSS lift) and keeps this far from the view's top. */
+const BUBBLE_GAP = 10;
+const BUBBLE_EDGE = 4;
+
 /** The one line on screen when it's said by someone in the world, pinned over them. */
 export function Bubble({ hit, name, speaker, stamp, style, text, turn }: { hit?: boolean; name: string; speaker: string; stamp?: { tone: string; text: string } | null; style?: CSSProperties; text: string; turn?: boolean }) {
+  // A bubble sits over its speaker's head. For someone high in a short scene a long line would
+  // cross the top of the view, so it comes down just enough to be read whole, its tail still on them.
+  const own = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const bubble = own.current;
+    if (!bubble) return;
+    bubble.style.marginTop = "";
+    const top = bubble.offsetTop - bubble.offsetHeight - BUBBLE_GAP;
+    if (top < BUBBLE_EDGE) bubble.style.marginTop = `${BUBBLE_EDGE - top}px`;
+  });
   return (
-    <p className="pw-bubble" data-hit={hit ? "bad" : undefined} data-speaker={speaker} data-turn={turn || undefined} style={style}>
+    <p className="pw-bubble" data-hit={hit ? "bad" : undefined} data-speaker={speaker} data-turn={turn || undefined} ref={own} style={style}>
       <span className="pw-bubble-head">
         <b>{name}</b>
         {stamp ? <span className="pw-bubble-stamp" data-tone={stamp.tone}>{stamp.text}</span> : null}

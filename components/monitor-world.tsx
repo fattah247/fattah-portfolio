@@ -44,35 +44,35 @@ import { iyupCodeLink } from "../lib/uptime-proof";
  * The lanes never cross. A sprite pixel is two world units.
  */
 const W = 520;
-const H = 200;
+const H = 168;
 
 const place = {
-  shop: { x: 8, y: 100, w: 64, h: 96 },
-  "lab-a": { x: 150, y: 96, w: 32, h: 48 },
-  "lab-b": { x: 150, y: 148, w: 32, h: 48 },
-  board: { x: 300, y: 92, w: 64, h: 96 },
-  pager: { x: 410, y: 136, w: 32, h: 32 },
+  shop: { x: 8, y: 68, w: 64, h: 96 },
+  "lab-a": { x: 150, y: 64, w: 32, h: 48 },
+  "lab-b": { x: 150, y: 116, w: 32, h: 48 },
+  board: { x: 300, y: 60, w: 64, h: 96 },
+  pager: { x: 440, y: 104, w: 32, h: 32 },
 } satisfies Record<string, Box>;
 
 /** A knock goes from the inspector to its lane's hatch, and the shop's answer comes back along it. */
-const knockLine: Record<Region, Point[]> = { "lab-a": [{ x: 150, y: 126 }, { x: 74, y: 126 }], "lab-b": [{ x: 150, y: 176 }, { x: 74, y: 176 }] };
+const knockLine: Record<Region, Point[]> = { "lab-a": [{ x: 150, y: 94 }, { x: 74, y: 94 }], "lab-b": [{ x: 150, y: 144 }, { x: 74, y: 144 }] };
 /** Each inspector radios the board along its own line: lab-a's straight in, lab-b's up under it. */
 const radioLine: Record<Region, Point[]> = {
-  "lab-a": [{ x: 184, y: 116 }, { x: 304, y: 116 }],
-  "lab-b": [{ x: 184, y: 172 }, { x: 280, y: 172 }, { x: 280, y: 148 }, { x: 304, y: 148 }],
+  "lab-a": [{ x: 184, y: 84 }, { x: 304, y: 84 }],
+  "lab-b": [{ x: 184, y: 140 }, { x: 280, y: 140 }, { x: 280, y: 116 }, { x: 304, y: 116 }],
 };
 /** The board tells the pager. */
-const pagerLine: Point[] = [{ x: 362, y: 152 }, { x: 412, y: 152 }];
+const pagerLine: Point[] = [{ x: 362, y: 120 }, { x: 442, y: 120 }];
 
 type Person = Region | "board" | "pager";
 const speakerAt: Record<Person, Point> = {
-  "lab-a": { x: 166, y: 94 },
-  "lab-b": { x: 166, y: 146 },
-  board: { x: 332, y: 90 },
-  pager: { x: 426, y: 132 },
+  "lab-a": { x: 166, y: 62 },
+  "lab-b": { x: 166, y: 114 },
+  board: { x: 332, y: 58 },
+  pager: { x: 456, y: 100 },
 };
 const speakerName: Record<Person, string> = { "lab-a": "lab-a's inspector", "lab-b": "lab-b's inspector", board: "iYup's board", pager: "The pager" };
-const readingX: Record<Reading, number> = { board: 332, pager: 426 };
+const readingX: Record<Reading, number> = { board: 332, pager: 456 };
 
 const trickIcon: Record<RoundId, ReactNode> = {
   slow: <MonitorObject name="icon-watch" size={32} />,
@@ -189,7 +189,7 @@ function scriptOf(moments: Moment[], from: Script, options: { hide: Reading[]; r
     }
     const rings = pager?.rings ?? false;
     if (pager || shown.pager) {
-      if (rings && pager) beats.push({ kind: "move", focus: 380, line: "pager", moves: [{ key: `ring-${tick.n}`, object: "wave", size: 14, frames: [...along(pagerLine, 0, monitorPace.ring), ...into(pagerLine[1], monitorPace.ring)] }] });
+      if (rings && pager) beats.push({ kind: "move", focus: 400, line: "pager", moves: [{ key: `ring-${tick.n}`, object: "wave", size: 14, frames: [...along(pagerLine, 0, monitorPace.ring), ...into(pagerLine[1], monitorPace.ring)] }] });
       shown = { ...shown, pager };
       beats.push({ kind: "show", state: shown, cue: rings ? (pager?.severity === "critical" ? "svc.alarm" : "svc.blind") : undefined });
     }
@@ -272,6 +272,8 @@ export function MonitorWorld({ conditions, isDefault, onChange, onChanges, onRes
       stage.setFocusX(readingX[rounds[currentRef.current].asks[0]]);
     },
     onReveal: () => { setPhase("result"); setSkippable(false); stage.play(verdict.current ? "ui.key-on" : "ui.key-off"); },
+    // The board is read whole or not at all; half a board shows half its rows.
+    keepWhole: [[place.board.x, place.board.x + place.board.w]],
     speakerX: (speaker) => speakerAt[speaker].x,
     startX: 200,
     view,
@@ -300,14 +302,15 @@ export function MonitorWorld({ conditions, isDefault, onChange, onChanges, onRes
     band.current?.querySelector<HTMLButtonElement>("[data-primary]")?.focus({ preventScroll: true });
   }, [phase]);
 
-  // A trick starts where it can be seen, and its result is read where it lands.
+  // A trick starts where it can be seen; the question and the result are read where they land, the
+  // band scrolling just into view above a phone's bottom bar, and only if part of it is hidden.
   useEffect(() => {
     const behavior = reducedMotion() ? "auto" : "smooth";
     if (reveal.current) {
       reveal.current = false;
       const box = frameBox.current;
       if (box && typeof box.scrollIntoView === "function") box.scrollIntoView({ block: "nearest", behavior });
-    } else if (phase === "result" && engaged.current && band.current && typeof band.current.scrollIntoView === "function") {
+    } else if ((phase === "ask" || phase === "result") && engaged.current && band.current && typeof band.current.scrollIntoView === "function") {
       band.current.scrollIntoView({ block: "nearest", behavior });
     }
   }, [phase, current]);
@@ -449,12 +452,12 @@ export function MonitorWorld({ conditions, isDefault, onChange, onChanges, onRes
                 <GroundTiles prefix="mw" />
               </defs>
               {/* The sky, the street the shop and the inspectors stand on, and iYup's room with the board and the pager. */}
-              <rect fill={pixelPalette.w} height="96" width={W + 800} x="-400" />
-              <rect fill={pixelPalette.g} height="4" width="676" x="-400" y="92" />
-              <rect fill="url(#mw-stone)" height="104" width="676" x="-400" y="96" />
-              <rect fill={pixelPalette.b} fillOpacity="0.35" height="56" width="644" x="276" y="40" />
-              <rect fill={pixelPalette.B} height="4" width="644" x="276" y="92" />
-              <rect fill="url(#mw-tiles)" height="104" width="644" x="276" y="96" />
+              <rect fill={pixelPalette.w} height="64" width={W + 800} x="-400" />
+              <rect fill={pixelPalette.g} height="4" width="676" x="-400" y="60" />
+              <rect fill="url(#mw-stone)" height="104" width="676" x="-400" y="64" />
+              <rect fill={pixelPalette.b} fillOpacity="0.35" height="56" width="644" x="276" y="8" />
+              <rect fill={pixelPalette.B} height="4" width="644" x="276" y="60" />
+              <rect fill="url(#mw-tiles)" height="104" width="644" x="276" y="64" />
               {(["lab-a", "lab-b"] as const).flatMap((region) => [
                 <polyline className="pw-line" data-active={activeLine === "knock" || undefined} data-line="knock" data-lane={region} fill="none" key={`knock-${region}`} points={knockLine[region].map((spot) => `${spot.x},${spot.y}`).join(" ")} />,
                 <polyline className="pw-line" data-active={(activeLine === "radio" && !shown.asleep.includes(region)) || undefined} data-line="radio" data-lane={region} data-silent={shown.asleep.includes(region) || undefined} fill="none" key={`radio-${region}`} points={radioLine[region].map((spot) => `${spot.x},${spot.y}`).join(" ")} />,
@@ -495,7 +498,7 @@ export function MonitorWorld({ conditions, isDefault, onChange, onChanges, onRes
             {moves.map((move) => <MoveSprite key={move.key} move={move} scale={scale} sprite={(name) => <MonitorSprite name={name} />} />)}
 
             {line && line.speaker !== "narrator" ? (
-              <Bubble hit={line.entry?.tone === "adverse"} key={`line-${line.key}`} name={speakerName[line.speaker]} speaker={line.speaker} stamp={stamp?.text ? { tone: stamp.tone, text: stamp.text } : null} style={bubblePlacement(speakerAt[line.speaker], scale, width, camera)} text={lineText} turn={line.turn} />
+              <Bubble hit={line.entry?.tone === "adverse"} key={`line-${line.key}`} name={speakerName[line.speaker]} speaker={line.speaker} stamp={stamp?.text ? { tone: stamp.tone, text: stamp.text } : null} style={bubblePlacement(speakerAt[line.speaker], scale, width, camera, line.speaker === "pager" ? place.board.x + place.board.w + 4 : undefined)} text={lineText} turn={line.turn} />
             ) : null}
           </div>
           {line?.speaker === "narrator" ? <p className="pw-narration" key={`line-${line.key}`}>{line.text}</p> : null}

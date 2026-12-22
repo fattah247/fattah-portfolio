@@ -62,9 +62,10 @@ const envelopeLine: Point[] = [{ x: 288, y: 136 }, { x: 360, y: 136 }, { x: 396,
 
 type Person = "customer" | "bouncer" | "phone";
 const speakerAt: Record<Person, Point> = {
-  customer: { x: 144, y: 96 },
+  // Above the scanner's reading, which sits left of the arch, so a bubble here never covers it.
+  customer: { x: 144, y: 62 },
   bouncer: { x: 272, y: 94 },
-  phone: { x: 144, y: 96 },
+  phone: { x: 144, y: 62 },
 };
 const speakerName: Record<Person, string> = { customer: "Customer", bouncer: "Bouncer (the server)", phone: "The phone" };
 const trickIcon: Record<GateRoundId, ReactNode> = {
@@ -202,6 +203,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
     onReveal: () => { setPhase("result"); stage.play(verdict.current ? "ui.key-on" : "ui.key-off"); },
     speakerX: (speaker) => speakerAt[speaker].x,
     startX: 140,
+    keepWhole: [[place.bouncer.x, place.bouncer.x + place.bouncer.w]],
     view,
     worldWidth: W,
   });
@@ -356,7 +358,9 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
   const proof = deviceProofFor(round.run, round.meanwhile?.confirmation ?? null);
   const bubbleStyle = !line || line.speaker === "narrator"
     ? undefined
-    : bubblePlacement(line.speaker === "customer" && !atScanner ? { x: 24, y: 98 } : speakerAt[line.speaker], scale, width, camera);
+    : bubblePlacement(line.speaker === "customer" && !atScanner ? { x: 24, y: 62 } : speakerAt[line.speaker], scale, width, camera);
+  // The reading sits left of the arch and is held inside the view, so the camera never clips it.
+  const readingWidth = 160;
   const actor = (who: string, box: Box, sprite: ReactNode, extra?: ReactNode) => (
     <span aria-hidden="true" className="pw-actor" data-actor={who} key={who} style={at(box)}>{sprite}{extra}</span>
   );
@@ -406,7 +410,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
             {actor("door", place.door, <GateSprite name="door" />)}
 
             {/* The scanner's reading: each of the phone's checks it found, with the points it adds. */}
-            <div aria-label={technical ? "signals" : "What the scanner found"} className="pw-notebook" role="list" style={{ right: worldWidth - (place.scanner.x - 4) * scale, top: 64 * scale }}>
+            <div aria-label={technical ? "signals" : "What the scanner found"} className="pw-notebook" role="list" style={{ left: Math.max((place.scanner.x - 4) * scale - readingWidth, -camera + 8), maxWidth: readingWidth, right: "auto", top: 64 * scale }}>
               <span aria-hidden="true" className="pw-notebook-title">{technical ? "signals" : "Scanner"}</span>
               {shown.lit.length ? shown.lit.map((id) => {
                 const check = deviceChecks.find((item) => item.id === id)!;

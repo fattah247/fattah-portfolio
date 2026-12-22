@@ -61,43 +61,43 @@ import {
  * and the money goes from the card company to the bank without passing through Payflow.
  */
 const W = 560;
-const H = 200;
+const H = 168;
 
 const place = {
-  customerStart: { x: 4, y: 132, w: 32, h: 48 },
-  customer: { x: 58, y: 128, w: 32, h: 48 },
-  machine: { x: 106, y: 116, w: 16, h: 16 },
-  cashier: { x: 138, y: 124, w: 32, h: 48 },
-  antenna: { x: 160, y: 42, w: 20, h: 20 },
-  provider: { x: 208, y: 56, w: 64, h: 64 },
-  server: { x: 352, y: 76, w: 48, h: 64 },
-  operator: { x: 404, y: 128, w: 32, h: 48 },
-  bank: { x: 480, y: 72, w: 64, h: 64 },
+  customerStart: { x: 4, y: 100, w: 32, h: 48 },
+  customer: { x: 58, y: 96, w: 32, h: 48 },
+  machine: { x: 106, y: 84, w: 16, h: 16 },
+  cashier: { x: 138, y: 92, w: 32, h: 48 },
+  antenna: { x: 160, y: 10, w: 20, h: 20 },
+  provider: { x: 208, y: 24, w: 64, h: 64 },
+  server: { x: 352, y: 44, w: 48, h: 64 },
+  operator: { x: 404, y: 96, w: 32, h: 48 },
+  bank: { x: 480, y: 40, w: 64, h: 64 },
 } satisfies Record<string, Box>;
 /** Payflow's notebook hangs by the server, its right edge here. */
-const notebookAt: Point = { x: 348, y: 96 };
+const notebookAt: Point = { x: 348, y: 64 };
 
 /** The card payment: from the shop's machine, up its antenna, to the card company. */
-const payLine: Point[] = [{ x: 114, y: 116 }, { x: 114, y: 86 }, { x: 170, y: 86 }, { x: 170, y: 50 }, { x: 240, y: 50 }, { x: 240, y: 56 }];
+const payLine: Point[] = [{ x: 114, y: 84 }, { x: 114, y: 54 }, { x: 170, y: 54 }, { x: 170, y: 18 }, { x: 240, y: 18 }, { x: 240, y: 24 }];
 /** The card company's messages to Payflow: they land in its notebook, where each number is looked up. */
-const messageLine: Point[] = [{ x: 272, y: 88 }, { x: 292, y: 88 }, { x: 292, y: 44 }, { x: 326, y: 44 }, { x: 326, y: 94 }];
+const messageLine: Point[] = [{ x: 272, y: 56 }, { x: 292, y: 56 }, { x: 292, y: 12 }, { x: 326, y: 12 }, { x: 326, y: 62 }];
 /** The card company's daily report to Payflow's server, and Payflow's payout request back. */
-const reportLine: Point[] = [{ x: 272, y: 88 }, { x: 292, y: 88 }, { x: 292, y: 44 }, { x: 376, y: 44 }, { x: 376, y: 76 }];
+const reportLine: Point[] = [{ x: 272, y: 56 }, { x: 292, y: 56 }, { x: 292, y: 12 }, { x: 376, y: 12 }, { x: 376, y: 44 }];
 type LineName = "pay" | "messages" | "report" | "money" | "statements";
 /** The money: from the card company along the ground to the bank, never through Payflow. */
-const moneyLine: Point[] = [{ x: 240, y: 120 }, { x: 240, y: 190 }, { x: 512, y: 190 }, { x: 512, y: 136 }];
+const moneyLine: Point[] = [{ x: 240, y: 88 }, { x: 240, y: 158 }, { x: 512, y: 158 }, { x: 512, y: 104 }];
 /** The bank's statements to Payflow's server. */
-const statementLine: Point[] = [{ x: 480, y: 104 }, { x: 400, y: 104 }];
+const statementLine: Point[] = [{ x: 480, y: 72 }, { x: 400, y: 72 }];
 
 type Person = Exclude<Speaker, "narrator">;
 /** Where each one's bubble points: just over their head. */
 const speakerAt: Record<Person, Point> = {
-  customer: { x: 74, y: 126 },
-  cashier: { x: 154, y: 122 },
-  provider: { x: 240, y: 64 },
-  server: { x: 376, y: 74 },
-  operator: { x: 420, y: 126 },
-  bank: { x: 512, y: 70 },
+  customer: { x: 74, y: 94 },
+  cashier: { x: 154, y: 90 },
+  provider: { x: 240, y: 32 },
+  server: { x: 376, y: 42 },
+  operator: { x: 420, y: 94 },
+  bank: { x: 512, y: 38 },
 };
 const speakerName: Record<Person, string> = { customer: "Customer", cashier: "Cashier", provider: "Card company", server: "Payflow", operator: "Payflow's checker", bank: "Bank" };
 const trickIcon: Record<Round["id"], PixelObjectName> = { repeat: "receipt", "old-news": "antenna", short: "report", lost: "money-bag" };
@@ -208,7 +208,7 @@ function beatsFor(moments: Moment[], start: World, decisive: boolean, acts: Acts
       const request = payflowSays(world);
       const sending = `Sending ${amount(PAYOUT_NET)} to the shop's bank.`;
       const money: Frame[] = moment.lost
-        ? [...along(moneyLine.slice(0, 2).concat({ x: 380, y: 190 }), 0, pace.money * 0.6), { x: 380, y: 190, at: pace.money * 0.6 + 300, scale: 0.6, opacity: 0 }]
+        ? [...along(moneyLine.slice(0, 2).concat({ x: 380, y: 158 }), 0, pace.money * 0.6), { x: 380, y: 158, at: pace.money * 0.6 + 300, scale: 0.6, opacity: 0 }]
         : [...along(moneyLine, 0, pace.money), ...into(moneyLine.at(-1)!, pace.money)];
       beats.push(
         { kind: "say", speaker: "server", text: request, entry: latest(), hold: holdFor(request) },
@@ -407,7 +407,7 @@ export function PayWorld({ conditions, isDefault, onChange, onChanges, onReset, 
 
   const bubbleStyle = !line || line.speaker === "narrator"
     ? undefined
-    : bubblePlacement(line.speaker === "customer" && !atCounter ? { x: 20, y: 130 } : speakerAt[line.speaker], scale, width, camera);
+    : bubblePlacement(line.speaker === "customer" && !atCounter ? { x: 20, y: 98 } : speakerAt[line.speaker], scale, width, camera);
 
   const actor = (who: string, box: Box, sprite: ReactNode, extra?: ReactNode) => (
     <span aria-hidden="true" className="pw-actor" data-actor={who} key={who} style={at(box)}>{sprite}{extra}</span>
@@ -436,29 +436,29 @@ export function PayWorld({ conditions, isDefault, onChange, onChanges, onReset, 
               </defs>
               <rect fill="#ffffff" height="40" width={W + 800} x="-400" />
               {/* The shop: a wall with its window, a checked floor, the counter. */}
-              <rect fill="#d9ecfa" height="56" width="584" x="-400" y="40" />
-              <rect fill="#b9d6ec" height="4" width="584" x="-400" y="92" />
-              <rect fill="#ffffff" height="26" stroke="#2a2433" width="44" x="24" y="54" />
-              <rect fill="#c9dcff" height="10" width="18" x="28" y="58" />
-              <rect fill="#c9dcff" height="10" width="18" x="48" y="58" />
-              <rect fill="url(#pw-floor)" height="104" width="584" x="-400" y="96" />
-              <rect fill="#d9ecfa" height="8" stroke="#2a2433" width="36" x="96" y="132" />
-              <rect fill="#8fb0f5" height="36" stroke="#2a2433" width="36" x="96" y="140" />
-              <rect fill="#5c84ec" height="4" width="34" x="97" y="171" />
+              <rect fill="#d9ecfa" height="56" width="584" x="-400" y="8" />
+              <rect fill="#b9d6ec" height="4" width="584" x="-400" y="60" />
+              <rect fill="#ffffff" height="26" stroke="#2a2433" width="44" x="24" y="22" />
+              <rect fill="#c9dcff" height="10" width="18" x="28" y="26" />
+              <rect fill="#c9dcff" height="10" width="18" x="48" y="26" />
+              <rect fill="url(#pw-floor)" height="104" width="584" x="-400" y="64" />
+              <rect fill="#d9ecfa" height="8" stroke="#2a2433" width="36" x="96" y="100" />
+              <rect fill="#8fb0f5" height="36" stroke="#2a2433" width="36" x="96" y="108" />
+              <rect fill="#5c84ec" height="4" width="34" x="97" y="139" />
               {/* Outside, the card company's plot, outside again, Payflow's room with its notebook, outside, and the bank's square. */}
-              <rect fill="#ffffff" height="56" width="12" x="184" y="40" />
-              <rect fill="url(#pw-grass)" height="104" width="12" x="184" y="96" />
-              <rect fill="#ffffff" height="56" width="88" x="196" y="40" />
-              <rect fill="url(#pw-floor)" height="104" width="88" x="196" y="96" />
-              <rect fill="#ffffff" height="56" width="16" x="284" y="40" />
-              <rect fill="url(#pw-grass)" height="104" width="16" x="284" y="96" />
-              <rect fill="#c9dcff" height="56" width="136" x="300" y="40" />
-              <rect fill="#8fb0f5" height="4" width="136" x="300" y="92" />
-              <rect fill="url(#pw-tiles)" height="104" width="136" x="300" y="96" />
-              <rect fill="#ffffff" height="56" width="32" x="436" y="40" />
-              <rect fill="url(#pw-grass)" height="104" width="32" x="436" y="96" />
-              <rect fill="#ffffff" height="56" width="492" x="468" y="40" />
-              <rect fill="url(#pw-stone)" height="104" width="492" x="468" y="96" />
+              <rect fill="#ffffff" height="56" width="12" x="184" y="8" />
+              <rect fill="url(#pw-grass)" height="104" width="12" x="184" y="64" />
+              <rect fill="#ffffff" height="56" width="88" x="196" y="8" />
+              <rect fill="url(#pw-floor)" height="104" width="88" x="196" y="64" />
+              <rect fill="#ffffff" height="56" width="16" x="284" y="8" />
+              <rect fill="url(#pw-grass)" height="104" width="16" x="284" y="64" />
+              <rect fill="#c9dcff" height="56" width="136" x="300" y="8" />
+              <rect fill="#8fb0f5" height="4" width="136" x="300" y="60" />
+              <rect fill="url(#pw-tiles)" height="104" width="136" x="300" y="64" />
+              <rect fill="#ffffff" height="56" width="32" x="436" y="8" />
+              <rect fill="url(#pw-grass)" height="104" width="32" x="436" y="64" />
+              <rect fill="#ffffff" height="56" width="492" x="468" y="8" />
+              <rect fill="url(#pw-stone)" height="104" width="492" x="468" y="64" />
               {/* The lines: the card payment to the card company, its messages into Payflow's notebook, its report to Payflow's server, the money to the bank, the bank's statements to Payflow. Only the one in use lights up. */}
               {([["pay", payLine], ["messages", messageLine], ["report", reportLine], ["money", moneyLine], ["statements", statementLine]] as const).map(([name, path]) => (
                 <polyline className="pw-line" data-active={activeLine === name || undefined} data-line={name} fill="none" key={name} points={path.map((spot) => `${spot.x},${spot.y}`).join(" ")} />
