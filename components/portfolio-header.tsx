@@ -111,7 +111,7 @@ function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }
             <OwnerMark className="contact-card-mark" />
             <div>
               <h2>{portfolioIdentity.name}</h2>
-              <p>{portfolioIdentity.location} · UTC+7</p>
+              <p>{portfolioIdentity.availability}</p>
             </div>
           </header>
           <ul className="contact-directory">
@@ -137,7 +137,7 @@ function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }
             <li data-channel="whatsapp">
               <div className="contact-channel">
                 <span>WhatsApp</span>
-                <span>{portfolioIdentity.whatsappDisplay}</span>
+                <span>Send a message</span>
               </div>
               <a className="contact-directory-action" href={portfolioIdentity.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Open WhatsApp conversation, opens in a new tab">
                 <span className="contact-action-label">Open</span> <ArrowIcon />

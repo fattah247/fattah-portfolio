@@ -5,7 +5,7 @@ import type { GithubProject } from "../lib/github-projects";
 import { GithubProjectPreview, GithubProjectsIndex } from "./github-projects";
 
 const site: GithubProject = {
-  description: "Website for Canoe, the independent studio I founded in 2019.",
+  description: "Website for Canoe, the independent studio I founded in 2021.",
   displayName: "canoe.quest",
   homepageUrl: "https://canoe.quest",
   id: "canoe",
@@ -14,7 +14,7 @@ const site: GithubProject = {
   previewImageUrl: "/projects/canoe/home.webp",
   readmeExcerpt: "A bilingual site, in English and Indonesian, built with Astro.",
   repositoryUrl: null,
-  since: "2019",
+  since: "2021",
   topics: ["astro"],
   updatedAt: "",
   updatedLabel: "",
@@ -42,7 +42,7 @@ describe("side projects", () => {
 
     const siteRow = screen.getByRole("link", { name: "Open canoe.quest project preview" });
     expect(siteRow.getAttribute("data-language")).toBe("Live site");
-    expect(within(siteRow).getByText("Since 2019")).toBeTruthy();
+    expect(within(siteRow).getByText("Since 2021")).toBeTruthy();
     expect(within(screen.getByRole("link", { name: "Open Stock Triage project preview" })).getByText("Updated May 2026")).toBeTruthy();
     expect(screen.getByRole("link", { name: "1 public repo on GitHub, opens in a new tab" }).textContent).toContain("1 public repo");
   });

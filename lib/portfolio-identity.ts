@@ -2,14 +2,15 @@
 export const portfolioIdentity = {
   name: "Muhammad A. Fattah",
   role: "Software Engineer",
-  location: "Indonesia",
-  focus: "Android POS and merchant payment systems",
+  location: "Tangerang, Indonesia",
+  availability: "Based in Tangerang, Indonesia. Open to remote work and relocation.",
+  focus: "Payment systems across Java backend, Android and iOS",
   github: "https://github.com/fattah247",
   cv: "/cv/muhammad-abdul-fattah-general-software-engineer-cv.pdf",
   email: "fattahmuhammad17@gmail.com",
   linkedin: "https://www.linkedin.com/in/muhammad24fattah",
-  whatsapp: "https://wa.me/6281944242422",
-  whatsappDisplay: "+6281944242422",
+  /** The WhatsApp Business short link, so the site never carries the phone number. */
+  whatsapp: "https://wa.me/message/EA335LJUAVRSN1",
 } as const;
 
 /** A link's host and path without the protocol, for showing a profile handle once. */

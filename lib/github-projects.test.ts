@@ -121,7 +121,7 @@ describe("getGithubProjects", () => {
     const fallback = await getGithubProjects();
 
     for (const result of [live, fallback]) {
-      expect(result.projects[0]).toMatchObject({ id: "canoe", kind: "site", homepageUrl: "https://canoe.quest", repositoryUrl: null, since: "2019" });
+      expect(result.projects[0]).toMatchObject({ id: "canoe", kind: "site", homepageUrl: "https://canoe.quest", repositoryUrl: null, since: "2021" });
     }
     const site = live.projects[0];
     const images = [site.previewImageUrl, ...(site.showcase?.samples.map((sample) => sample.src) ?? [])];
