@@ -70,11 +70,6 @@ export function ExperienceBriefContent({
               <div className="experience-main">
                 <h3>{item.role}</h3>
                 <p className="experience-scope">{item.scope}</p>
-                {item.figures ? (
-                  <ul aria-label={`${item.company} in numbers`} className="experience-figures">
-                    {item.figures.map((figure) => <li key={figure}>{figure}</li>)}
-                  </ul>
-                ) : null}
                 {item.details ? (
                   <ul className="experience-details">
                     {item.details.map((detail) => <li key={typeof detail === "string" ? detail : detail.text}><DetailText detail={detail} /></li>)}
