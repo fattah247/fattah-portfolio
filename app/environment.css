@@ -4023,6 +4023,7 @@ html[data-system-mode="tablet"] .window-compact-back-action {
   flex: 0 0 auto;
   font: var(--type-button) !important;
   gap: 2px;
+  inline-size: auto;
   min-block-size: 44px;
   padding: 0 12px 0 6px !important;
 }
