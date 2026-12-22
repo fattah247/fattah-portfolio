@@ -113,6 +113,7 @@ export function useWindowFrame({
     if (appId) writeDocumentState?.(appId, "frame", { data: next });
   };
   const compactModeRef = useRef(usesCompactWindowModel());
+  const modeRef = useRef(workspace?.mode);
   const manipulationFrameRef = useRef<number | null>(null);
   const pendingManipulationRef = useRef<{ rect: FrameRect; snapCandidate: SnapEdge } | null>(null);
   const sessionRef = useRef<{
@@ -178,6 +179,17 @@ export function useWindowFrame({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The mode is published by the time this runs, so the desktop's own bars are the ones measured.
+  // It stays above the effect that records the desktop rect, which would replace the one kept here.
+  useEffect(() => {
+    const before = modeRef.current;
+    modeRef.current = workspace?.mode;
+    if (workspace?.mode !== "computer" || before === "computer") return;
+    setRect(returnToDesktop());
+  // Only a change of mode brings a window back; its seat is read as it is then.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace?.mode]);
+
   useEffect(() => {
     if (usesCompactWindowModel() || maximized || snap) return;
     desktopRectRef.current = rect;
@@ -194,10 +206,14 @@ export function useWindowFrame({
       const compact = capabilitiesForWindow().compactWindows;
       const returningToDesktop = compactModeRef.current && !compact;
       compactModeRef.current = compact;
+      if (returningToDesktop) {
+        // The bars on screen are still the tablet's or phone's; the mode effect places the window.
+        if (!workspace) setRect(returnToDesktop());
+        return;
+      }
       setRect((current) => {
         if (maximized) return clamp(maximizedRect(), { respectMinimums: false });
         if (snap) return clamp(snapRect(snap), { respectMinimums: false });
-        if (returningToDesktop) return clamp(desktopReturnRect(desktopRectRef.current, defaultRect(), placedRef.current));
         return clamp(current);
       });
     };
@@ -230,6 +246,12 @@ export function useWindowFrame({
       top: Math.max(46, Math.round(headerBottom + 10)),
       bottom: taskbarTop && taskbarTop > headerBottom ? Math.round(taskbarTop - 10) : window.innerHeight - 12,
     };
+  }
+
+  function returnToDesktop() {
+    if (maximized) return clamp(maximizedRect(), { respectMinimums: false });
+    if (snap) return clamp(snapRect(snap), { respectMinimums: false });
+    return clamp(desktopReturnRect(desktopRectRef.current, defaultRect(), placedRef.current));
   }
 
   function resetFrame() {
@@ -494,6 +516,7 @@ export function useWindowFrame({
     if (edge.includes("top")) {
       bounded = clamp({ ...bounded, y: session.rect.y + session.rect.height - bounded.height }, resizeOptions);
     }
+    sessionRef.current.moved = bounded.width !== session.rect.width || bounded.height !== session.rect.height;
     scheduleManipulation(bounded);
   }
 
@@ -506,7 +529,7 @@ export function useWindowFrame({
     if (manipulationFrameRef.current) window.cancelAnimationFrame(manipulationFrameRef.current);
     manipulationFrameRef.current = null;
     pendingManipulationRef.current = null;
-    if (completedKind === "resize" && pendingRect) notePlaced({ sized: true });
+    if (completedKind === "resize" && completedMove) notePlaced({ sized: true });
     if (completedKind === "drag" && completedMove && !completedSnap) notePlaced({ moved: true });
     if (completedKind === "drag" && completedSnap) {
       restoreRectRef.current = sessionRef.current.rect;
