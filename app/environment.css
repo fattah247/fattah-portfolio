@@ -1231,6 +1231,12 @@ html[data-system-mode="tablet"] .case-close-action {
 
 .experience-brief-actions { gap: 8px !important; }
 
+/* On the narrowest phones "Download CV" takes the width its label needs, and the other two share the rest. */
+@container experience-brief (max-width: 340px) {
+  .experience-brief-actions { grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); }
+  .experience-brief-action { gap: 6px !important; padding-inline: 10px !important; }
+}
+
 /* Experience actions use the shared control family (see "Control family"). */
 
 /* Header: who, in one block. The mark, the name, then three facts on a single line of columns. */
@@ -1687,6 +1693,7 @@ html[data-system-mode="phone"] .contact-window > .window-chrome:not(:has(.window
   color: var(--ink-secondary);
   font-size: .9rem;
   margin: 3px 0 0;
+  text-wrap: balance;
 }
 
 .contact-directory {
@@ -3716,6 +3723,7 @@ html[data-system-mode="tablet"] .window-compact-back-action {
   flex: 0 0 auto;
   font: var(--type-button) !important;
   gap: 2px;
+  inline-size: auto;
   min-block-size: 44px;
   padding: 0 12px 0 6px !important;
 }
