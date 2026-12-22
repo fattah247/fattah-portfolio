@@ -32,7 +32,7 @@ import {
 import { type CueId } from "../lib/sound/engine";
 import { deviceProofFor, trustgateCodeLink } from "../lib/device-proof";
 import { deviceChecks, type DeviceAssessment, type GateDecision, type Signing } from "../lib/device-risk";
-import { doorWord, gateRoundFor, gateRounds, logEntry, openingPhone, type GateRoundId } from "../lib/gate-rounds";
+import { doorWord, gateRoundFor, gateRounds, logEntry, openingPhone, questionFor, type GateRoundId } from "../lib/gate-rounds";
 import { comparisonName, scenarios } from "../lib/scenarios";
 
 /* ------------------------------------------------------------------ The map */
@@ -182,6 +182,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
   const [current, setCurrent] = useState(() => Math.max(0, gateRoundFor(conditions)));
   const [guess, setGuess] = useState<string | null>(null);
   const [tried, setTried] = useState<string[]>([]);
+  const [heldLog, setHeldLog] = useState<Gate["log"] | null>(null);
   const [proofOpen, setProofOpen] = useState<boolean | null>(null);
   const [walking, setWalking] = useState(false);
   const [atScanner, setAtScanner] = useState(false);
@@ -221,6 +222,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
 
   const round = gateRounds[current];
   const right = guess === round.answer;
+  const question = questionFor(round, tried);
   const showProof = (phase === "result" || phase === "pick") && (proofOpen ?? technical);
 
   useEffect(() => {
@@ -298,6 +300,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
     middle.current = came.state;
     setCurrent(index);
     setGuess(null);
+    setHeldLog(null);
     setProofOpen(null);
     stage.reset(140);
     setWalking(false);
@@ -315,6 +318,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
     engaged.current = true;
     verdict.current = choice === round.answer;
     setGuess(choice);
+    setHeldLog(shown.log);
     setTried((list) => (list.includes(round.id) ? list : [...list, round.id]));
     setPhase("play");
     proceed([...pending.current, { kind: "reveal" }]);
@@ -328,7 +332,8 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
   const at = (box: Box): CSSProperties => ({ left: box.x * scale, top: box.y * scale, width: box.w * scale, height: box.h * scale });
   const score = scoreOf(shown.lit);
   const level = score === 0 && !shown.lit.length ? null : shown.lit.some((id) => deviceChecks.find((check) => check.id === id)?.severity === "HIGH") || score >= 5 ? "HIGH" : score >= 2 ? "MEDIUM" : "LOW";
-  const lastLog = shown.log.at(-1);
+  // What the logbook said when the guess was made, until the play reaches the result.
+  const lastLog = (phase === "play" && heldLog ? heldLog : shown.log).at(-1);
   const stamp = line?.entry ? { tone: doorWord[line.entry].tone, text: technical ? doorWord[line.entry].technical : doorWord[line.entry].plain } : null;
   const suggested = (() => {
     const from = Math.max(0, gateRoundFor(conditions));
@@ -431,7 +436,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
               tried={tried}
             />
           ) : phase === "ask" ? (
-            <AskBand choices={round.choices} onAnswer={answer} question={round.question} />
+            <AskBand choices={round.choices} onAnswer={answer} question={question} />
           ) : phase === "result" ? (
             <div className="pw-result" data-right={right || undefined}>
               <p className="pw-verdict">{right ? "Right." : notQuite(rightLabel)}</p>
@@ -453,7 +458,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
               choices={round.choices}
               chosen={guess}
               onAnswer={answer}
-              question={round.question}
+              question={question}
             />
           ) : (
             <PlayingBand idle={!line && !moves.length} note={round.trick} onPause={pause} onResume={resume} onSkip={skip} paused={paused} />
@@ -481,7 +486,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {phase === "ask" ? round.question : phase === "result" ? `${right ? "Right." : notQuite(rightLabel)} ${round.why}${echoed ? ` ${echoNote(comparison)}` : ""} ${comparison}: ${round.comparison}` : guess !== null && !line ? guessNote(guessLabel) : line ? `${line.speaker === "narrator" ? "" : `${speakerName[line.speaker]}: `}${line.text}` : ""}
+        {phase === "ask" ? question : phase === "result" ? `${right ? "Right." : notQuite(rightLabel)} ${round.why}${echoed ? ` ${echoNote(comparison)}` : ""} ${comparison}: ${round.comparison}` : guess !== null && !line ? guessNote(guessLabel) : line ? `${line.speaker === "narrator" ? "" : `${speakerName[line.speaker]}: `}${line.text}` : ""}
       </p>
     </div>
   );

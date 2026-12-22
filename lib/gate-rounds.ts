@@ -113,7 +113,7 @@ export const gateRounds: GateRound[] = rounds0.map(({ id, trick, hint, found, me
   }
   return {
     id, trick, hint, conditions, run,
-    question: id === "serious" ? `Also ${points(run.score)}. What now?` : `${points(run.score)}. What does the bouncer do?`,
+    question: `${points(run.score)}. What does the bouncer do?`,
     choices: doorChoices,
     answer: run.decision,
     why: doorReason(run),
@@ -121,6 +121,16 @@ export const gateRounds: GateRound[] = rounds0.map(({ id, trick, hint, found, me
     basicAnswer: blockOnAnySignal(conditions),
   };
 });
+
+/**
+ * A round's question as asked now: after a phone with the same points was already played, the
+ * question points out the match, which is the round's lesson.
+ */
+export function questionFor(round: GateRound, tried: string[]) {
+  const earlier = gateRounds.find((other) => other.id !== round.id && tried.includes(other.id) && !other.meanwhile && other.run.score === round.run.score);
+  if (round.meanwhile || !earlier || gateRounds.indexOf(earlier) > gateRounds.indexOf(round)) return round.question;
+  return `This one has ${points(round.run.score)} too. What now?`;
+}
 
 /** The first visit opens on a clean phone walking in, so normal is seen before the trick. */
 export const openingPhone = assessDevice(phoneWith([]));

@@ -48,7 +48,10 @@ describe("GateWorld", () => {
     expect(document.querySelector(".pw-verdict")?.textContent).toBe("Right.");
     expect(document.querySelector(".pw-why")?.textContent).toBe(gateRounds[0].why);
     expect(document.querySelector('.pw-compare-side[data-side="basic"]')?.textContent).toBe("Block on any signal (comparison)Turned away");
-    expect(screen.getByRole("button", { name: /^Next trick: one serious check/ })).toBeTruthy();
+    // After a weak phone with 3 points, the serious one's question points out the match.
+    fireEvent.click(screen.getByRole("button", { name: /^Next trick: one serious check/ }));
+    until("ask");
+    expect(document.querySelector(".pw-question")?.textContent).toBe("This one has 3 points too. What now?");
   });
 
   it("hides the risk while asking, keeps the guess pressed, and names the comparison when the guess is its answer", () => {
@@ -56,14 +59,21 @@ describe("GateWorld", () => {
     fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^A few weak signs/ }));
     until("ask");
     expect(document.querySelector('[data-chip="points"] b')?.textContent).toBe("3 points, ?");
+    const logAtAsk = document.querySelector('[data-chip="log"] b')?.textContent;
     fireEvent.click(screen.getByRole("button", { name: "Turn it away" }));
     act(() => vi.advanceTimersByTime(100));
     expect(screen.getByRole("button", { name: "Turn it away" }).getAttribute("aria-pressed")).toBe("true");
     expect(document.querySelector(".pw-band-note")?.textContent).toBe("Your guess: “Turn it away”. Watch.");
+    // The logbook keeps what it said at the question until the play reaches the result.
+    for (let turn = 0; turn < 120 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== "result"; turn += 1) {
+      expect(document.querySelector('[data-chip="log"] b')?.textContent).toBe(logAtAsk);
+      act(() => vi.advanceTimersByTime(250));
+    }
     until("result");
     expect(document.querySelector(".pw-verdict")?.textContent).toBe("Not quite: it's “Ask for the screen lock”.");
     expect(document.querySelector(".pw-echo")?.textContent).toBe("That's what the comparison, block on any signal, would do.");
     expect(document.querySelector('[data-chip="points"] b')?.textContent).toBe("3 points, medium risk");
+    expect(document.querySelector('[data-chip="log"] b')?.textContent).not.toBe(logAtAsk);
   });
 
   it("sets a round's phone as the case's conditions in one change, and skips the opening after the first visit", () => {
@@ -73,6 +83,8 @@ describe("GateWorld", () => {
     expect(onChanges).toHaveBeenCalledTimes(1);
     expect(onChanges.mock.calls[0][0]).toMatchObject({ root_package: "found", test_keys: "clear", installer_source_unknown: "clear" });
     until("ask");
+    // Played first, the serious phone gets round 1's plain question.
+    expect(document.querySelector(".pw-question")?.textContent).toBe("3 points. What does the bouncer do?");
     fireEvent.click(screen.getByRole("button", { name: "Ask for the screen lock" }));
     until("result");
     expect(document.querySelector(".pw-verdict")?.textContent).toBe("Not quite: it's “Turn it away”.");
