@@ -6,8 +6,15 @@ import { ArrowIcon, ChevronIcon, DownloadIcon } from "./icons";
 import { OwnerMark } from "./app-icons";
 import { SiteShowcase } from "./site-showcase";
 import { useSound } from "./sound-provider";
-import { experience, principles, systemScope } from "../lib/content";
+import { credentials, experience, experienceLead, principles, systemScope, type RoleDetail } from "../lib/content";
 import { portfolioIdentity } from "../lib/portfolio-identity";
+
+function DetailText({ detail }: { detail: RoleDetail }) {
+  if (typeof detail === "string") return detail;
+  const { href, label } = detail.link;
+  const [before, after] = detail.text.split(label, 2);
+  return <>{before}<a href={href} rel="noopener noreferrer" target="_blank">{label}<span className="sr-only">, opens in a new tab</span></a>{after}</>;
+}
 
 export function ExperienceBriefContent({
   onOpenWork,
@@ -51,6 +58,7 @@ export function ExperienceBriefContent({
         <header className="experience-brief-section-heading">
           <h2 id="experience-heading">Role history</h2>
         </header>
+        <p className="experience-lead">{experienceLead}</p>
         <div className="experience-list">
           {experience.map((item) => (
             <article className="experience-entry" data-current={item.period.endsWith("Present") ? "true" : undefined} key={item.company}>
@@ -62,10 +70,17 @@ export function ExperienceBriefContent({
               <div className="experience-main">
                 <h3>{item.role}</h3>
                 <p className="experience-scope">{item.scope}</p>
-                <ul className="experience-details">
-                  {item.details.map((detail) => <li key={detail}>{detail}</li>)}
-                </ul>
-                {"site" in item ? (
+                {item.figures ? (
+                  <ul aria-label={`${item.company} in numbers`} className="experience-figures">
+                    {item.figures.map((figure) => <li key={figure}>{figure}</li>)}
+                  </ul>
+                ) : null}
+                {item.details ? (
+                  <ul className="experience-details">
+                    {item.details.map((detail) => <li key={typeof detail === "string" ? detail : detail.text}><DetailText detail={detail} /></li>)}
+                  </ul>
+                ) : null}
+                {item.site ? (
                   // A role with a public site shows a glimpse of the work on it, linked out.
                   <div className="experience-glimpse">
                     <SiteShowcase compact showcase={item.site} />
@@ -78,6 +93,15 @@ export function ExperienceBriefContent({
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="experience-brief-section credentials-section" aria-labelledby="credentials-heading">
+        <header className="experience-brief-section-heading">
+          <h2 id="credentials-heading">Education, certification and languages</h2>
+        </header>
+        <ul className="credentials-list">
+          {credentials.map((credential) => <li key={credential}>{credential}</li>)}
+        </ul>
       </section>
 
       <section className="experience-brief-section brief-scope-section" aria-labelledby="system-scope-heading">
