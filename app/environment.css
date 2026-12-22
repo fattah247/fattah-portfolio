@@ -1387,22 +1387,6 @@ html[data-system-mode="tablet"] .case-close-action {
   line-height: 1.5 !important;
 }
 
-/* A role's figures: plain lines of ink, level with the scope above them and darker than the details below. */
-.workspace-experience-window .experience-figures {
-  color: var(--ink);
-  display: grid;
-  font: 600 .95rem/1.4 var(--font-body), sans-serif;
-  font-variant-numeric: tabular-nums;
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  max-inline-size: 62ch;
-  padding: 0;
-  text-wrap: balance;
-}
-
-.workspace-experience-window .experience-figures + .experience-details { margin-block-start: 0; }
-
 /* A public name inside a line reads as a link; it stays whole, so its touch target is one piece. */
 .workspace-experience-window .experience-details a {
   color: var(--accent-deep);
@@ -1610,7 +1594,6 @@ html[data-system-mode="tablet"] .workspace-experience-window .experience-glimpse
    * dates and stage, the timeline running down the whole role with its node beside the title. */
   .workspace-experience-window .experience-entry { border-inline-start: 1px solid var(--border) !important; padding-inline-start: 16px !important; row-gap: 4px !important; }
   .workspace-experience-window .experience-main { display: contents; }
-  .workspace-experience-window .experience-figures { margin-block: 10px; }
   .workspace-experience-window .experience-main h3 { order: -1; position: relative; }
   .workspace-experience-window .experience-main h3::before {
     background: #ffffff;
