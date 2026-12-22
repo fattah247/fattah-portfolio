@@ -4364,6 +4364,11 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.phone-syst
 .pw-band { border-block-start: 1px solid var(--line-ink); display: grid; min-block-size: 64px; padding: 10px; }
 .pw-band-note { color: var(--ink-secondary); font: var(--type-label); margin: 0; }
 .pw-playing { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+/* A phone always gives the note its own row and Pause and Skip ahead equal halves of the next, so the
+ * band's shape never depends on how long the note or the key labels run. */
+html[data-system-mode="phone"] .pw-playing { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-system-mode="phone"] .pw-playing > .pw-band-note { grid-column: 1 / -1; }
+html[data-system-mode="phone"] .pw-playing > .sim-secondary { justify-content: center; }
 
 .pw-tricks { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .pw-trick, .pw-choice {
@@ -4400,6 +4405,10 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.phone-syst
  * keeps 5.5rem and 44 px, and a long answer wraps inside its key instead of pushing the last one under the bar. */
 html[data-system-mode="phone"] .pw-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); }
 html[data-system-mode="phone"] .pw-choice { min-block-size: 44px; padding-inline: 8px; }
+/* A phone's strip gives each reading its own full-width row, label above value, so a value that grows
+ * after the guess stays on its line and never pushes the scene under the finger. */
+html[data-system-mode="phone"] .pw-hud { align-items: stretch; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+
 /* Scrolling a question into view stops with the band above the phone's bottom bar, not under it. */
 html[data-system-mode="phone"] .pw-band { scroll-margin-bottom: var(--os-phone-nav); }
 
