@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resizeFrame, windowResizeEdges, type FrameRect } from "./use-window-frame";
+import { desktopReturnRect, resizeFrame, windowResizeEdges, type FrameRect } from "./use-window-frame";
 
 describe("window frame resize contract", () => {
   it("exposes every edge and corner exactly once", () => {
@@ -35,5 +35,15 @@ describe("window frame resize contract", () => {
 
     expect(topLeft).toEqual({ x: 200, y: 156, width: 680, height: 460 });
     expect(bottomRight).toEqual({ x: 120, y: 96, width: 680, height: 460 });
+  });
+
+  it("gives a window back its default size on the desktop unless the visitor sized it", () => {
+    const kept: FrameRect = { x: 40, y: 90, width: 600, height: 420 };
+    const fresh: FrameRect = { x: 160, y: 100, width: 1080, height: 720 };
+    expect(desktopReturnRect(kept, fresh, { moved: false, sized: false })).toEqual(fresh);
+    expect(desktopReturnRect(null, fresh, { moved: true, sized: true })).toEqual(fresh);
+    // Moved but never sized: it stays where it was put, at the default size.
+    expect(desktopReturnRect(kept, fresh, { moved: true, sized: false })).toEqual({ x: 40, y: 90, width: 1080, height: 720 });
+    expect(desktopReturnRect(kept, fresh, { moved: false, sized: true })).toEqual(kept);
   });
 });

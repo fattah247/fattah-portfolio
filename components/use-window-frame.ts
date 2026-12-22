@@ -51,6 +51,19 @@ export function resizeFrame(rect: FrameRect, edge: ResizeEdge, dx: number, dy: n
   return next;
 }
 
+/** What the visitor has done to a window by hand: moved it, resized it. */
+export type Placement = { moved: boolean; sized: boolean };
+
+/**
+ * A window back on the desktop keeps a size the visitor chose; otherwise it takes the default size,
+ * at the place they moved it to if they did.
+ */
+export function desktopReturnRect(kept: FrameRect | null, fresh: FrameRect, placed: Placement): FrameRect {
+  if (!kept || (!placed.moved && !placed.sized)) return fresh;
+  if (!placed.sized) return { ...kept, height: fresh.height, width: fresh.width };
+  return kept;
+}
+
 export function useWindowFrame({
   defaultHeight,
   defaultWidth,
@@ -91,6 +104,14 @@ export function useWindowFrame({
   const restoreSnapRef = useRef<SnapEdge>(null);
   const committedSnapRef = useRef<SnapEdge>(null);
   const desktopRectRef = useRef<FrameRect | null>(null);
+  const placedRef = useRef<Placement>({ moved: false, sized: false });
+  const keyboardPlaced = useRef<Placement | null>(null);
+  const notePlaced = (change: Partial<Placement>) => {
+    const next = { ...placedRef.current, ...change };
+    if (next.moved === placedRef.current.moved && next.sized === placedRef.current.sized) return;
+    placedRef.current = next;
+    if (appId) writeDocumentState?.(appId, "frame", { data: next });
+  };
   const compactModeRef = useRef(usesCompactWindowModel());
   const manipulationFrameRef = useRef<number | null>(null);
   const pendingManipulationRef = useRef<{ rect: FrameRect; snapCandidate: SnapEdge } | null>(null);
@@ -146,7 +167,9 @@ export function useWindowFrame({
 
   useEffect(() => {
     compactModeRef.current = usesCompactWindowModel();
-    const saved = appId ? workspace?.readDocumentState(appId, "frame")?.geometry : undefined;
+    const record = appId ? workspace?.readDocumentState(appId, "frame") : undefined;
+    const saved = record?.geometry;
+    if (record?.data) placedRef.current = { moved: record.data.moved === true, sized: record.data.sized === true };
     // Hydration restores the client-only session geometry after the deterministic server frame.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) setRect(clamp(saved));
@@ -174,7 +197,7 @@ export function useWindowFrame({
       setRect((current) => {
         if (maximized) return clamp(maximizedRect(), { respectMinimums: false });
         if (snap) return clamp(snapRect(snap), { respectMinimums: false });
-        if (returningToDesktop) return clamp(desktopRectRef.current ?? defaultRect());
+        if (returningToDesktop) return clamp(desktopReturnRect(desktopRectRef.current, defaultRect(), placedRef.current));
         return clamp(current);
       });
     };
@@ -483,6 +506,8 @@ export function useWindowFrame({
     if (manipulationFrameRef.current) window.cancelAnimationFrame(manipulationFrameRef.current);
     manipulationFrameRef.current = null;
     pendingManipulationRef.current = null;
+    if (completedKind === "resize" && pendingRect) notePlaced({ sized: true });
+    if (completedKind === "drag" && completedMove && !completedSnap) notePlaced({ moved: true });
     if (completedKind === "drag" && completedSnap) {
       restoreRectRef.current = sessionRef.current.rect;
       // Dropped on an edge, it springs from where it was let go into the zone, as on a Mac.
@@ -510,12 +535,17 @@ export function useWindowFrame({
   }
 
   const windowManagement = {
-    begin: () => { keyboardRect.current = rect; },
-    cancel: () => { if (keyboardRect.current) setRect(keyboardRect.current); keyboardRect.current = null; },
-    commit: () => { keyboardRect.current = null; },
-    move: (dx: number, dy: number) => { setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, x: current.x + dx, y: current.y + dy })); },
-    resize: (dx: number, dy: number) => { setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, width: current.width + dx, height: current.height + dy })); },
-    reset: () => { noteSeat(); resetFrame(); },
+    begin: () => { keyboardRect.current = rect; keyboardPlaced.current = placedRef.current; },
+    cancel: () => {
+      if (keyboardRect.current) setRect(keyboardRect.current);
+      if (keyboardPlaced.current) notePlaced(keyboardPlaced.current);
+      keyboardRect.current = null;
+      keyboardPlaced.current = null;
+    },
+    commit: () => { keyboardRect.current = null; keyboardPlaced.current = null; },
+    move: (dx: number, dy: number) => { notePlaced({ moved: true }); setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, x: current.x + dx, y: current.y + dy })); },
+    resize: (dx: number, dy: number) => { notePlaced({ sized: true }); setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, width: current.width + dx, height: current.height + dy })); },
+    reset: () => { noteSeat(); notePlaced({ moved: false, sized: false }); resetFrame(); },
     snap: snapTo,
   };
 
