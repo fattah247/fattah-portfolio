@@ -212,6 +212,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
       if (still) { next(); return; }
       setWalking(true);
       later(gatePace.walk, () => { setWalking(false); next(); });
+      return () => setWalking(false);
     } },
     leave: { kind: "act", run: (_still, next) => { setAtScanner(false); setPadLit(false); stage.setShown(emptyGate); setFocusX(140); next(); } },
     padOn: { kind: "act", run: (still, next) => { setPadLit(true); setFocusX(360); if (still) next(); else later(gatePace.pad, next); } },

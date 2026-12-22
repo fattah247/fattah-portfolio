@@ -278,6 +278,7 @@ export function PayWorld({ conditions, isDefault, onChange, onChanges, onReset, 
       if (still) { next(); return; }
       setWalking(true);
       later(pace.walk, () => { setWalking(false); next(); });
+      return () => setWalking(false);
     } },
     arrive: { kind: "act", run: (_still, next) => { setAtCounter(true); setFocusX(240); next(); } },
     pose: (value) => ({ kind: "act", run: (_still, next) => { setPose(value); next(); } }),

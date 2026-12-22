@@ -196,6 +196,28 @@ describe("DebuggerWorkspace", () => {
     expect(text(".pw-echo")).toBe("That's what the comparison, trusting every message, would do.");
   });
 
+  it("plays on after a guess made while paused, and ignores a tap that lands on Skip ahead as it appears", () => {
+    renderPayflow();
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
+    act(() => vi.advanceTimersByTime(100));
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    // Paused, Skip ahead steps a beat at a time up to the question.
+    for (let turn = 0; turn < 60 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== "ask"; turn += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }));
+      act(() => vi.advanceTimersByTime(10));
+    }
+    expect(document.querySelector(".pw-view")?.hasAttribute("data-paused")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "750,000" }));
+    expect(document.querySelector(".pw-view")?.hasAttribute("data-paused")).toBe(false);
+    const beat = () => document.querySelector(".pw-view")?.getAttribute("data-beat");
+    const before = beat();
+    // A second tap of the same finger, a moment later, on what's now under it.
+    fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }), { detail: 1 });
+    expect(beat()).toBe(before);
+    act(() => vi.advanceTimersByTime(500));
+    expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+  });
+
   it("finishes a moving message with Skip ahead, while a tap on the scene does nothing", () => {
     renderPayflow();
     fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));

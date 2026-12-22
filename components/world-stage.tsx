@@ -229,7 +229,8 @@ export type StageBeat<Speaker extends string, Entry, State, Name extends string>
   | { kind: "move"; moves: Move<Name>[]; focus: number; line?: string; lands?: Array<{ at: number; state: State; cue: CueId }> }
   | { kind: "show"; state: State; cue?: CueId }
   | { kind: "wait"; ms: number }
-  | { kind: "act"; run: (still: boolean, next: () => void) => void }
+  /** A timed act may return what finishing it early looks like, so Skip ahead can end it. */
+  | { kind: "act"; run: (still: boolean, next: () => void) => void | (() => void) }
   /** The question: the camera turns to what it asks about (`focus`), so the subject is on screen. */
   | { kind: "ask"; focus?: number }
   | { kind: "reveal" };
@@ -350,10 +351,20 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
       if (beat.cue) play(beat.cue);
       advance();
     } else if (beat.kind === "act") {
-      beat.run(still, advance);
+      // Until it calls next, Skip ahead ends it: its own finish first, then the next beat, once.
+      let done = false;
+      const next = () => {
+        if (done) return;
+        done = true;
+        if (finishMove.current === finish) finishMove.current = null;
+        advance();
+      };
+      const finish = () => { ended?.(); next(); };
+      const ended = beat.run(still, next);
+      if (!done) finishMove.current = finish;
     } else if (beat.kind === "wait") {
       if (still) advance();
-      else later(beat.ms, advance);
+      else hold.current = later(beat.ms, () => { hold.current = null; advance(); });
     } else if (beat.kind === "ask") {
       setLine(null);
       if (beat.focus !== undefined) setFocusX(beat.focus);
@@ -363,7 +374,6 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
     }
   };
 
-  /** A tap on the world, or Skip, moves past the line that's holding, or finishes what's moving (and ends a pause). */
   /**
    * Skip ahead finishes the beat on screen and starts the next. While paused it steps exactly one
    * beat and stays paused, so the round can be read a beat at a time.
@@ -384,8 +394,9 @@ export function useStage<Speaker extends string, Entry, State, Name extends stri
     queue.current = beats;
     advance();
   };
-  /** Plays more beats after the question, from where the scene stopped. */
+  /** Plays more beats after the question, from where the scene stopped. A guess made while paused plays on. */
   const proceed = (beats: Beat[]) => {
+    resume();
     queue.current = beats;
     advance();
   };
@@ -462,14 +473,27 @@ export const guessNote = (label: string) => `Your guess: ${label}. Watch.`;
  */
 export const echoNote = (comparison: string) => `That's what the comparison, ${comparison.charAt(0).toLowerCase()}${comparison.slice(1)}, would do.`;
 
+const BAND_SETTLE_MS = 500;
+
 /** While a round plays: what's on, a pause, and a skip that says when there's nothing to skip. */
 export function PlayingBand({ idle, note, onPause, onResume, onSkip, paused }: { idle: boolean; note: string; onPause: () => void; onResume: () => void; onSkip: () => void; paused: boolean }) {
+  // The band appears where a choice was just tapped; a pointer tap in its first moments was meant
+  // for the choice, so it is ignored. Keyboard presses (detail 0) always count.
+  const settled = useRef(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { settled.current = true; }, BAND_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const tap = (run: () => void) => (event: { detail: number }) => {
+    if (event.detail > 0 && !settled.current) return;
+    run();
+  };
   return (
     <div className="pw-playing">
       <p className="pw-band-note">{note}</p>
       {/* Between beats Skip has nothing to skip, so it says so without losing the keyboard's place. */}
-      <button className="sim-secondary" onClick={paused ? onResume : onPause} type="button">{paused ? "Resume" : "Pause"}</button>
-      <button aria-disabled={idle || undefined} className="sim-secondary" onClick={onSkip} type="button">Skip ahead</button>
+      <button className="sim-secondary" onClick={tap(paused ? onResume : onPause)} type="button">{paused ? "Resume" : "Pause"}</button>
+      <button aria-disabled={idle || undefined} className="sim-secondary" onClick={tap(onSkip)} type="button">Skip ahead</button>
     </div>
   );
 }
