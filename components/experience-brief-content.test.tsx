@@ -31,10 +31,12 @@ describe("Experience role history", () => {
     for (const text of [site.description, site.readmeExcerpt]) expect(text).not.toMatch(/CITA|client/i);
   });
 
-  it("shows the four figures under Bank Central Asia, and no empty list for a role without details", () => {
+  it("describes the bank role without figures, and shows no empty list for a role without details", () => {
     render(<ExperienceBriefContent onOpenContact={vi.fn()} onOpenWork={vi.fn()} />);
-    const figures = screen.getByRole("list", { name: "Bank Central Asia in numbers" });
-    expect(within(figures).getAllByRole("listitem").map((item) => item.textContent)).toEqual(experience[0].figures);
+    const bank = screen.getByText("Bank Central Asia").closest("article")!;
+    expect(within(bank).getAllByRole("list")).toHaveLength(1);
+    expect(within(bank).getAllByRole("listitem").map((item) => item.textContent)).toEqual(experience[0].details);
+    expect(bank.textContent).not.toMatch(/8583|15,000|15 minutes|50\+|100\+|98%|1\.5 weeks|a month|tens of thousands|millions|[13] AM|a day|a week\b/);
     const telkom = screen.getByText("Telkom Indonesia").closest("article")!;
     expect(within(telkom).queryByRole("list")).toBeNull();
   });

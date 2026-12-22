@@ -6,8 +6,6 @@ export type RoleDetail = string | { text: string; link: { href: string; label: s
 export type ExperienceRole = {
   company: string;
   details?: readonly RoleDetail[];
-  /** Approved figures, copied character for character; exact volumes are under NDA. */
-  figures?: readonly string[];
   period: string;
   role: string;
   scope: string;
@@ -23,21 +21,15 @@ export const experience: readonly ExperienceRole[] = [
     role: "Software Engineer",
     period: "Nov 2023–Present",
     stage: "Card-payment platform",
-    scope: "Indonesia's largest private bank. I build the card-payment platform behind tens of thousands of terminals and 100+ merchants: Java and Spring Boot services, the Kotlin Android terminal app, and Merchant BCA iOS features in Swift.",
-    figures: [
-      "15,000+ transactions per minute",
-      "About 15 minutes of production downtime a year",
-      "50+ critical production issues resolved",
-      "Merchant integration cut from about a month to 1 to 1.5 weeks",
-    ],
+    scope: "Indonesia's largest private bank. I build the card-payment platform behind its merchants' terminals: Java and Spring Boot services, the Kotlin Android terminal app, and Merchant BCA iOS features in Swift.",
     details: [
-      "Own the daily settlement job, which runs from 1 AM and completes by 3 AM, and the retry, reversal and recovery paths for timeouts, duplicate requests and unclear outcomes.",
-      "Designed the ECR API that merchant cash registers use to start payments: server-initiated WebSocket notifications with an encrypted ISO 8583-based message, on the existing REST services, so every payment runs one path.",
-      "Led the SDK that replaced document-driven integration. 100+ merchants use it, and integration went from about a month to 1 to 1.5 weeks including SIT.",
-      "Built the target service for the PCF-to-OpenShift migration and ran it alongside the live system, moving every platform service and millions of transaction records with no interruption to payments.",
-      "Build the Kotlin-first Android terminal app, more than 98% ANR-free with zero crashes in week-long stress runs, and integrated manufacturer services over AIDL/Binder.",
+      "Own the daily settlement job and the retry, reversal and recovery paths for timeouts, duplicate requests and unclear outcomes.",
+      "Designed the ECR API that merchant cash registers use to start payments: server-initiated WebSocket notifications, on the existing REST services, so every payment runs one path.",
+      "Led the SDK that replaced document-driven integration, so merchants connect in a fraction of the time.",
+      "Built the target service for the PCF-to-OpenShift migration and ran it alongside the live system, moving every platform service and its transaction records with no interruption to payments.",
+      "Build the Kotlin-first Android terminal app, kept stable through week-long stress runs, and integrated manufacturer services over AIDL/Binder.",
       "Build Merchant BCA iOS features in Swift since January 2026 and review code for its Android app.",
-      "On call: 50+ critical production issues resolved, and recurring issues cut from several a day to about two a week.",
+      "On call for critical production issues, and cut the recurring ones sharply.",
     ],
   },
   {
