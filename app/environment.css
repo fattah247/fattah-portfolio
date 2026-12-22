@@ -1387,6 +1387,39 @@ html[data-system-mode="tablet"] .case-close-action {
   line-height: 1.5 !important;
 }
 
+/* A role's figures: plain lines of ink, level with the scope above them and darker than the details below. */
+.workspace-experience-window .experience-figures {
+  color: var(--ink);
+  display: grid;
+  font: 600 .95rem/1.4 var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  max-inline-size: 62ch;
+  padding: 0;
+  text-wrap: balance;
+}
+
+.workspace-experience-window .experience-figures + .experience-details { margin-block-start: 0; }
+
+/* A public name inside a line reads as a link; it stays whole, so its touch target is one piece. */
+.workspace-experience-window .experience-details a {
+  color: var(--accent-deep);
+  position: relative;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .workspace-experience-window .experience-details a::after {
+  block-size: 44px;
+  content: "";
+  inset-block-start: calc(50% - 22px);
+  inset-inline: 0;
+  position: absolute;
+}
+
 /* A role with a public site carries a glimpse of the work on it, then one link out. */
 .workspace-experience-window .experience-glimpse {
   display: grid;
@@ -1490,6 +1523,10 @@ html[data-system-mode="tablet"] .workspace-experience-window .experience-glimpse
   margin: 0 !important;
 }
 
+/* Education, certification and languages: the same hairline rows as the scope table below them. */
+.workspace-experience-window .credentials-list { list-style: none; margin: 0; padding: 0; }
+.workspace-experience-window .credentials-list > li { border-block-end: 1px solid var(--rule); color: var(--ink); font-size: .95rem; line-height: 1.45; padding-block: 10px; }
+
 /* Principles: a numbered list, read as the engineer's own rules. */
 .workspace-experience-window .principles-list {
   border: 0 !important;
@@ -1573,6 +1610,7 @@ html[data-system-mode="tablet"] .workspace-experience-window .experience-glimpse
    * dates and stage, the timeline running down the whole role with its node beside the title. */
   .workspace-experience-window .experience-entry { border-inline-start: 1px solid var(--border) !important; padding-inline-start: 16px !important; row-gap: 4px !important; }
   .workspace-experience-window .experience-main { display: contents; }
+  .workspace-experience-window .experience-figures { margin-block: 10px; }
   .workspace-experience-window .experience-main h3 { order: -1; position: relative; }
   .workspace-experience-window .experience-main h3::before {
     background: #ffffff;
@@ -1760,6 +1798,21 @@ html[data-system-mode="phone"] .contact-window > .window-chrome:not(:has(.window
 
   .contact-directory > li:not(.contact-primary) .contact-directory-action svg { block-size: 16px; inline-size: 16px; }
   .contact-channel > span:last-child { font-size: .92rem !important; }
+}
+
+/* The availability line takes two lines in the window, so the card closes up to keep every channel in view. */
+html[data-system-mode="computer"] .contact-window-body { padding-block: 22px !important; }
+html[data-system-mode="computer"] .contact-card-head { margin-block-end: 8px; }
+html[data-system-mode="computer"] .contact-directory > li.contact-primary { margin-block-end: 14px; }
+
+/* The shortest phones: the same card, closer set; every row keeps its 44px target. */
+@media (max-height: 600px) and (max-width: 420px) {
+  html[data-system-mode="phone"] .contact-window-body { padding-block: 12px !important; }
+  html[data-system-mode="phone"] .contact-card-head { gap: 12px; grid-template-columns: 40px minmax(0, 1fr); margin-block-end: 0; }
+  html[data-system-mode="phone"] .contact-card-mark { block-size: 40px; inline-size: 40px; }
+  html[data-system-mode="phone"] .contact-card-head p { font-size: .82rem; line-height: 1.4; }
+  html[data-system-mode="phone"] .contact-directory > li.contact-primary { gap: 8px; margin-block-end: 12px; }
+  html[data-system-mode="phone"] .contact-directory > li:not(.contact-primary) { min-block-size: 0; padding-block: 5px !important; }
 }
 
 /* ------------------------------------------------------- Product catalogue */
@@ -3260,6 +3313,8 @@ html[data-system-mode="computer"] .system-home-screen { display: none !important
 .home-identity-copy h1 { font: 650 1.2rem/1.15 var(--font-body), sans-serif !important; letter-spacing: -.01em; margin: 0 0 2px; }
 .home-identity-copy p { color: var(--ink-secondary); font: var(--type-label) !important; margin: 0; }
 .home-identity-copy p.home-identity-focus { color: var(--ink); font-size: .88rem !important; margin-top: 4px; }
+/* The focus line runs to two lines on most screens, so they are kept even. */
+:is(.desktop-identity-focus, .home-identity-focus) { text-wrap: balance; }
 
 .home-identity-actions {
   display: grid;
@@ -3968,6 +4023,7 @@ html[data-system-mode="tablet"] .window-compact-back-action {
   flex: 0 0 auto;
   font: var(--type-button) !important;
   gap: 2px;
+  inline-size: auto;
   min-block-size: 44px;
   padding: 0 12px 0 6px !important;
 }
