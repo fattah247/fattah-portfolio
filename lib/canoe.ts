@@ -1,5 +1,5 @@
 /**
- * canoe.quest, the site of Canoe, the studio founded in 2019. Every image is a page on canoe.quest
+ * canoe.quest, the site of Canoe, the studio founded in 2021. Every image is a page on canoe.quest
  * captured as it is published. The samples are the studio's own concept pieces (canoe.quest labels
  * them as such); client work is never shown here.
  */

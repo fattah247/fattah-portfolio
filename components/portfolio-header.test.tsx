@@ -51,6 +51,18 @@ describe("PortfolioHeader", () => {
     expect(`${window.location.pathname}${window.location.hash}`).toBe("/#contact");
   });
 
+  it("opens WhatsApp through the short link and shows no phone number", () => {
+    render(<WorkspaceManagerProvider><PortfolioHeader /><CounterfactualHome /></WorkspaceManagerProvider>);
+    act(() => vi.advanceTimersByTime(20));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "System taskbar" })).getByRole("button", { name: /Open Contact\. Not running/i }));
+    const contact = document.querySelector<HTMLElement>(".contact-window")!;
+    const row = contact.querySelector<HTMLElement>('[data-channel="whatsapp"]')!;
+    expect(within(row).getByText("Send a message")).toBeTruthy();
+    expect(row.querySelector("a")!.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/message\/\w+$/);
+    expect(contact.innerHTML).not.toMatch(/\+?62\d{6,}/);
+    expect(within(contact).getByText("Based in Tangerang, Indonesia. Open to remote work and relocation.")).toBeTruthy();
+  });
+
   it("adds history for Contact exactly as it does for Experience, so Back lands in the same place", async () => {
     const dance = async (app: "Contact" | "Experience") => {
       // A known entry behind the dance, so Back's landing can be compared across runs.

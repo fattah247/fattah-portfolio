@@ -52,7 +52,7 @@ type GithubRepositoryResponse = {
  * every statement here is one the product's own public site makes. */
 const siteProjects: GithubProject[] = [
   {
-    description: "Website for Canoe, the independent studio I founded in 2019: wedding invitations, company profiles, and campaign microsites.",
+    description: "Website for Canoe, the independent studio I founded in 2021: wedding invitations, company profiles, and campaign microsites.",
     displayName: "canoe.quest",
     homepageUrl: "https://canoe.quest",
     id: "canoe",
@@ -62,7 +62,7 @@ const siteProjects: GithubProject[] = [
     readmeExcerpt: "A bilingual site, in English and Indonesian, built with Astro. Briefs arrive through an inquiry form and map to four service tiers with published prices, and the work catalogue shows the studio's concept pieces: invitations, company profiles, and microsites.",
     repositoryUrl: null,
     showcase: canoeShowcase,
-    since: "2019",
+    since: "2021",
     topics: ["astro", "bilingual", "microsites"],
     updatedAt: "",
     updatedLabel: "",
