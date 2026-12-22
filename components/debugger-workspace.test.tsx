@@ -270,10 +270,10 @@ describe("DebuggerWorkspace", () => {
       </WorkspaceManagerProvider>,
     );
 
-    // Picking a trick sets its conditions, and the workspace reports the result.
+    // Picking a trick sets its conditions; the world tells what happens, so the workspace stays quiet.
     fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Old message/ }));
     act(() => vi.advanceTimersByTime(900));
-    expect(screen.getByRole("status").textContent).toMatch(/Result:/);
+    expect(screen.getByRole("status").textContent).not.toMatch(/Result:/);
 
     const evidenceButton = screen.getAllByText("Open evidence")[0].closest("button");
     expect(evidenceButton).toBeTruthy();
@@ -373,28 +373,19 @@ describe("DebuggerWorkspace", () => {
     expect(document.querySelector('[data-world="gate"] .pw-trick[data-suggested] b')?.textContent).toBe("Change the phone while it waits");
   });
 
-  it("announces a single change by the name the case gives it", () => {
+  it("keeps the case's own announcer quiet while a world sets a round's conditions", () => {
     render(
       <WorkspaceManagerProvider>
         <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    // The waiting phone differs from the story's in one thing only: what happens while it waits.
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Change the phone while it waits/ }));
-    act(() => vi.advanceTimersByTime(0));
-    expect(document.querySelector('.sr-only[role="status"]')?.textContent).toMatch(/^While it waits changed\. Result: /);
-  });
-
-  it("announces a trick's changes together, not just the last check it set", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    // From the story's phone (test build, outside the store) to a root app alone: three checks change.
+    const status = () => document.querySelector('.sr-only[role="status"]')?.textContent;
+    const before = status();
+    // Three checks change, but the outcome is the world's to tell, after the question.
     fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^One serious check/ }));
     act(() => vi.advanceTimersByTime(0));
-    expect(document.querySelector('.sr-only[role="status"]')?.textContent).toMatch(/^3 settings changed\. Result: /);
+    expect(status()).toBe(before);
+    expect(status()).not.toMatch(/Result:/);
   });
 
   it("lets evidence switch between fit and actual pixels once the image has loaded", async () => {

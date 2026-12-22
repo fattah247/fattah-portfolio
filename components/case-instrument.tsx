@@ -5,7 +5,6 @@ import { GateWorld } from "./gate-world";
 import { MonitorWorld } from "./monitor-world";
 import { PayWorld } from "./pay-world";
 import { useSound } from "./sound-provider";
-import { SCREEN_LOCK } from "../lib/device-risk";
 import { type Conditions, type ProjectionMode, type Scenario } from "../lib/scenarios";
 
 /** Each world has a name, like a small piece of equipment. */
@@ -14,19 +13,6 @@ const simName: Record<Scenario["slug"], string> = {
   iyup: "Website monitor",
   trustgate: "Payment gate",
 };
-
-/** Everyday names for conditions whose case label is technical; the rest use the case's own label. */
-const plainLabel: Record<string, string> = {
-  page: "The page",
-  scope: "Where",
-  agent: "lab-b's agent",
-  [SCREEN_LOCK]: "Screen lock",
-};
-
-/** The name a condition goes by, so a change is announced in the words the visitor sees. */
-export function controlLabel(scenario: Scenario, key: string) {
-  return plainLabel[key] ?? scenario.controls.find((control) => control.key === key)?.label ?? "Condition";
-}
 
 /**
  * The "Try it" of every case: its world, played in rounds, with "Technical details" kept among the

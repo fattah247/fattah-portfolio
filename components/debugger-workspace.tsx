@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { ArrowIcon, ChevronIcon } from "./icons";
 import { CaseCover } from "./case-cover";
-import { CaseInstrument, controlLabel } from "./case-instrument";
+import { CaseInstrument } from "./case-instrument";
 import { useSound } from "./sound-provider";
 import { readableOutcome } from "../lib/instruments";
 import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springTo } from "../lib/motion";
@@ -691,23 +691,25 @@ export function DebuggerWorkspace({
   }
 
   /** Applies new conditions at once: a key the visitor pressed answers immediately. */
-  function settle(next: Conditions, message: string) {
+  function settle(next: Conditions, message: string | null) {
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
     setConditions(next);
     updateUrl(next);
-    setStatusMessage(message);
+    if (message !== null) setStatusMessage(message);
   }
 
-  /** Applies one or several changes (a preset sets several at once) and announces them together. */
+  /**
+   * Applies conditions a world sets as a round starts. The world says what happens in its own live
+   * region, as it happens, so the case stays quiet rather than announcing the outcome ahead of it.
+   */
   function changeConditions(changes: Conditions) {
     const keys = Object.keys(changes).filter((key) => targetConditions.current[key] !== changes[key]);
     if (!keys.length) return;
     const next = { ...targetConditions.current, ...changes };
     targetConditions.current = next;
     setSelectedConditions(next);
-    const what = keys.length > 1 ? `${keys.length} settings` : controlLabel(scenario, keys[0]);
-    settle(next, `${what} changed. Result: ${resultFor(next, approach)}.`);
+    settle(next, null);
   }
 
   function changeCondition(key: string, value: string) {
