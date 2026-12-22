@@ -11,7 +11,7 @@ The interface serves two audiences at once:
 
 ## Identity that must remain
 
-- Muhammad A. Fattah is presented as a software engineer working on Android POS and merchant payment systems.
+- Muhammad A. Fattah is presented as a software engineer who builds and runs card-payment systems end to end: Java backend, Kotlin Android and Swift iOS at Bank Central Asia, and web products through his studio Canoe. Every fact, figure and wording rule about him comes from the owner's profile fact base of 2026-12-22; production, Canoe and project work stay labelled apart.
 - The portfolio focuses on reliability, observability, secure clients, and failure behavior outside the happy path.
 - Projects are explained through a payment journal, forensic comparison, and causal system projection.
 - IBM Plex Sans is the reading face. IBM Plex Mono is used for state, sequence, identifiers, evidence, and system feedback.
