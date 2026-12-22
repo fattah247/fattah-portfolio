@@ -59,7 +59,7 @@ describe("GateWorld", () => {
     fireEvent.click(screen.getByRole("button", { name: "Turn it away" }));
     act(() => vi.advanceTimersByTime(100));
     expect(screen.getByRole("button", { name: "Turn it away" }).getAttribute("aria-pressed")).toBe("true");
-    expect(document.querySelector(".pw-band-note")?.textContent).toBe("Your guess: Turn it away. Watch.");
+    expect(document.querySelector(".pw-band-note")?.textContent).toBe("Your guess: “Turn it away”. Watch.");
     until("result");
     expect(document.querySelector(".pw-verdict")?.textContent).toBe("Not quite: it's “Ask for the screen lock”.");
     expect(document.querySelector(".pw-echo")?.textContent).toBe("That's what the comparison, block on any signal, would do.");

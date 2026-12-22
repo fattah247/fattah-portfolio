@@ -11,10 +11,13 @@ import {
   Bubble,
   bubblePlacement,
   conditionsKey,
+  echoNote,
   GroundTiles,
+  guessNote,
   holdFor,
   into,
   MoveSprite,
+  notQuite,
   PlayingBand,
   reducedMotion,
   RepoProof,
@@ -513,9 +516,9 @@ export function MonitorWorld({ conditions, isDefault, onChange, onChanges, onRes
             <AskBand choices={round.choices} onAnswer={answer} question={round.question} />
           ) : phase === "result" ? (
             <div className="pw-result" data-right={right || undefined}>
-              <p className="pw-verdict">{right ? "Right." : `Not quite: it's “${rightLabel}”.`}</p>
+              <p className="pw-verdict">{right ? "Right." : notQuite(rightLabel)}</p>
               <p className="pw-why">{round.why}</p>
-              {echo ? <p className="pw-echo">That&rsquo;s what {lowerFirst(comparison)} does.</p> : null}
+              {echo ? <p className="pw-echo">{echoNote(comparison)}</p> : null}
               <div className="pw-compare">
                 <span className="pw-compare-measure">{compare.measure}</span>
                 <span className="pw-compare-side" data-side="basic"><small>{comparison} (comparison)</small><b>{compare.basic}</b></span>
@@ -526,8 +529,17 @@ export function MonitorWorld({ conditions, isDefault, onChange, onChanges, onRes
                 <button className="sim-primary" data-primary onClick={() => begin(nextIndex)} type="button">{tried.length >= rounds.length ? "Play again" : "Next trick"}: {rounds[nextIndex].trick.toLowerCase()}<ChevronIcon direction="right" /></button>
               </div>
             </div>
+          ) : guess !== null ? (
+            // The guess stays pressed where it was tapped, and the playing band comes in under it.
+            <AskBand
+              after={<PlayingBand idle={!skippable && !line && !moves.length} note={guessNote(guessLabel)} onPause={pause} onResume={resume} onSkip={skipAhead} paused={paused} />}
+              choices={round.choices}
+              chosen={guess}
+              onAnswer={answer}
+              question={round.question}
+            />
           ) : (
-            <PlayingBand idle={!skippable && !line && !moves.length} note={guess ? `Your guess: ${guessLabel}. Watch.` : round.trick} onPause={pause} onResume={resume} onSkip={skipAhead} paused={paused} />
+            <PlayingBand idle={!skippable && !line && !moves.length} note={round.trick} onPause={pause} onResume={resume} onSkip={skipAhead} paused={paused} />
           )}
         </div>
 
@@ -555,7 +567,8 @@ export function MonitorWorld({ conditions, isDefault, onChange, onChanges, onRes
         {phase === "ask"
           ? round.question
           : phase === "result"
-            ? `${right ? "Right." : `Not quite: it's “${rightLabel}”.`} ${round.why}${echo ? ` That's what ${lowerFirst(comparison)} does.` : ""} ${compare.measure}: ${lowerFirst(comparison)}, ${lowerFirst(compare.basic)}; iYup, ${lowerFirst(compare.iyup)}.`
+            ? `${right ? "Right." : notQuite(rightLabel)} ${round.why}${echo ? ` ${echoNote(comparison)}` : ""} ${compare.measure}: ${lowerFirst(comparison)}, ${lowerFirst(compare.basic)}; iYup, ${lowerFirst(compare.iyup)}.`
+            : guess !== null && !line ? guessNote(guessLabel)
             : line ? `${line.speaker === "narrator" ? "" : `${speakerName[line.speaker]}: `}${lineText}` : ""}
       </p>
     </div>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { along, bubblePlacement, cameraFor, createBeatClock, holdFor } from "./world-stage";
+import { along, bubblePlacement, cameraFor, createBeatClock, guessNote, holdFor, notQuite } from "./world-stage";
 
 describe("world stage", () => {
   beforeEach(() => { vi.useFakeTimers(); });

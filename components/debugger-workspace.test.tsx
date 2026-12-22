@@ -190,7 +190,7 @@ describe("DebuggerWorkspace", () => {
     act(() => vi.advanceTimersByTime(100));
     expect(screen.getByRole("button", { name: "2,250,000" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "750,000" }).hasAttribute("disabled")).toBe(true);
-    expect(text(".pw-band-note")).toBe("Your guess: 2,250,000. Watch.");
+    expect(text(".pw-band-note")).toBe("Your guess: “2,250,000”. Watch.");
     untilPhase("result");
     expect(text(".pw-verdict")).toBe("Not quite: it's “750,000”.");
     expect(text(".pw-echo")).toBe("That's what the comparison, trusting every message, would do.");

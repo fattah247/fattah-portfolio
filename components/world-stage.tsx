@@ -464,8 +464,14 @@ export function AskBand({ after, choices, chosen = null, onAnswer, question }: {
   );
 }
 
-/** "Your guess: X. Watch.", said the moment a choice is made; the verdict waits for the play. */
-export const guessNote = (label: string) => `Your guess: ${label}. Watch.`;
+/** A sentence closes on a choice's own stop when it has one ("Hold on…"), never on two. */
+const closes = (label: string) => (/[.…?!]$/.test(label) ? "" : ".");
+
+/** "Your guess: “X”. Watch.", said the moment a choice is made; the verdict waits for the play. */
+export const guessNote = (label: string) => `Your guess: “${label}”${closes(label)} Watch.`;
+
+/** The verdict on a wrong guess, naming the right choice. */
+export const notQuite = (label: string) => `Not quite: it's “${label}”${closes(label)}`;
 
 /**
  * When a wrong guess is what the comparison would have done, the result says so, naming the

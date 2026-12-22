@@ -14,6 +14,7 @@ import {
   echoNote,
   GroundTiles,
   guessNote,
+  notQuite,
   holdFor,
   into,
   MoveSprite,
@@ -433,7 +434,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
             <AskBand choices={round.choices} onAnswer={answer} question={round.question} />
           ) : phase === "result" ? (
             <div className="pw-result" data-right={right || undefined}>
-              <p className="pw-verdict">{right ? "Right." : `Not quite: it's “${rightLabel}”.`}</p>
+              <p className="pw-verdict">{right ? "Right." : notQuite(rightLabel)}</p>
               <p className="pw-why">{round.why}</p>
               {echoed ? <p className="pw-echo">{echoNote(comparison)}</p> : null}
               <div className="pw-compare">
@@ -480,7 +481,7 @@ export function GateWorld({ conditions, isDefault, onChange, onChanges, onReset,
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {phase === "ask" ? round.question : phase === "result" ? `${right ? "Right." : `Not quite: it's “${rightLabel}”.`} ${round.why}${echoed ? ` ${echoNote(comparison)}` : ""} ${comparison}: ${round.comparison}` : guess !== null && !line ? guessNote(guessLabel) : line ? `${line.speaker === "narrator" ? "" : `${speakerName[line.speaker]}: `}${line.text}` : ""}
+        {phase === "ask" ? round.question : phase === "result" ? `${right ? "Right." : notQuite(rightLabel)} ${round.why}${echoed ? ` ${echoNote(comparison)}` : ""} ${comparison}: ${round.comparison}` : guess !== null && !line ? guessNote(guessLabel) : line ? `${line.speaker === "narrator" ? "" : `${speakerName[line.speaker]}: `}${line.text}` : ""}
       </p>
     </div>
   );

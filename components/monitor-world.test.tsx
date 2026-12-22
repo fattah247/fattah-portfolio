@@ -60,7 +60,7 @@ describe("MonitorWorld", { timeout: 30_000 }, () => {
     expect(onChanges).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "After 5 minutes" }));
-    expect(document.querySelector(".pw-band-note")?.textContent).toMatch(/^Your guess: After 5 minutes\. Watch\./);
+    expect(document.querySelector(".pw-band-note")?.textContent).toBe("Your guess: “After 5 minutes”. Watch.");
     until("result");
     expect(said.at(-1)).toBe("Slow for 5 minutes, so I send a warning.");
     expect(document.querySelector('[data-chip="clock"] b')?.textContent).toBe("10:45:30");
@@ -86,8 +86,8 @@ describe("MonitorWorld", { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Nope." }));
     until("result");
     expect(said).toContain("lab-a found it quick, lab-b found it closed: Yup.");
-    expect(document.querySelector(".pw-verdict")?.textContent).toBe("Not quite: it's “Yup.”.");
-    expect(document.querySelector(".pw-echo")?.textContent).toBe("That’s what a health-only monitor in one region does.");
+    expect(document.querySelector(".pw-verdict")?.textContent).toBe("Not quite: it's “Yup.”");
+    expect(document.querySelector(".pw-echo")?.textContent).toBe("That's what the comparison, a health-only monitor in one region, would do.");
 
     said.length = 0;
     fireEvent.click(screen.getByRole("button", { name: /^Next trick/ }));
@@ -113,7 +113,7 @@ describe("MonitorWorld", { timeout: 30_000 }, () => {
     until("result");
     expect(said.at(-1)).toBe("Slow for 5 minutes, so I send a warning.");
     expect(document.querySelector(".pw-verdict")?.textContent).toBe("Not quite: it's “After 5 minutes”.");
-    expect(document.querySelector(".pw-echo")?.textContent).toBe("That’s what a health-only monitor in one region does.");
+    expect(document.querySelector(".pw-echo")?.textContent).toBe("That's what the comparison, a health-only monitor in one region, would do.");
   });
 
   it("silences lab-b, and shows the repo's names with Technical details, the ring's group_wait included", () => {
