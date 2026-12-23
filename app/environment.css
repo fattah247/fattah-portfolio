@@ -697,7 +697,11 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-mana
   box-shadow: var(--bevel-inset) !important;
 }
 
-html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control, .window-management-menu > summary):focus-visible { outline: 2px solid #ffffff !important; outline-offset: -8px; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-management-menu > summary:focus-visible { outline: 2px solid #ffffff !important; outline-offset: -8px; }
+/* The ring goes round the drawn key, not its larger hit target: Minimize and Maximize sit 3px apart. */
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible { outline: none !important; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible > span,
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-chrome .case-back-action:focus-visible { outline: 2px solid var(--title-active-ink) !important; outline-offset: 1px; }
 
 /* The window menu opens as a plain menu panel. */
 html[data-system-mode="computer"] .window-management-menu { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -3746,7 +3750,8 @@ html[data-system-mode="tablet"] .window-compact-back-action:active { background:
 html[data-system-mode="tablet"] .window-compact-back-action:focus-visible { outline: 2px solid #ffffff !important; outline-offset: 2px; }
 /* A title bar's white focus ring is for the active blue bar; on an inactive grey bar it turns ink, so
  * it never drops to 1.4:1 (focus normally activates the window first; this covers the moment between). */
-html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window, .selected-work-window, .evidence-sheet):not([data-window-state="active"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control, .window-management-menu > summary, .window-compact-back-action):focus-visible { outline-color: var(--ink) !important; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window, .selected-work-window, .evidence-sheet):not([data-window-state="active"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible > span,
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window, .selected-work-window, .evidence-sheet):not([data-window-state="active"]) :is(.window-management-menu > summary, .window-compact-back-action, .window-chrome .case-back-action):focus-visible { outline-color: var(--ink) !important; }
 .window-compact-back-text { display: none; }
 html[data-system-mode="tablet"] .window-compact-back-text { display: inline; }
 html[data-system-mode="tablet"] .window-chrome .window-location:has(strong) .micro-label { display: none !important; }
