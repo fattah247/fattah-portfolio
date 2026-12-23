@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getGithubProjects, type GithubProject } from "./github-projects";
+import { getGithubProjects, githubProjectMetadata, type GithubProject } from "./github-projects";
 
 type NextRequestInit = RequestInit & { next?: { revalidate?: number } };
 
@@ -128,5 +128,15 @@ describe("getGithubProjects", () => {
     expect(images).toHaveLength(5);
     for (const image of images) expect(existsSync(resolve(process.cwd(), "public", image.slice(1))), image).toBe(true);
     for (const sample of site.showcase?.samples ?? []) expect(sample.href.startsWith("https://canoe.quest/")).toBe(true);
+  });
+});
+
+describe("githubProjectMetadata", () => {
+  it("titles a known project by its name and an unknown one as not found", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
+    const { projects } = await getGithubProjects();
+    const known = projects[0];
+    expect(githubProjectMetadata(projects, known.id.toUpperCase())).toEqual({ title: known.displayName, description: known.description });
+    expect(githubProjectMetadata(projects, "no-such-project")).toEqual({ title: "Not found" });
   });
 });

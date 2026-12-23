@@ -9,7 +9,7 @@ import { GithubProjectPreview, GithubProjectsIndex } from "./github-projects";
 import { ProductLinksAppContent } from "./product-links-app";
 import { DesktopSurface } from "./desktop-surface";
 import { WindowChrome } from "./window-chrome";
-import { ApplicationFrame, findScrollOwner } from "./application-frame";
+import { ApplicationFrame, WindowTitle, findScrollOwner } from "./application-frame";
 import { decodeWorkspaceRoute, documentKey, encodeWorkspaceRoute, isWorkspaceTraversal, overlayNode, syncWorkspaceStack, workspaceHistory, type StackNode } from "../lib/workspace-navigation";
 import { portfolioApp } from "./app-registry";
 import { loadGithubProjects } from "../lib/github-project-loader";
@@ -743,7 +743,7 @@ export function CounterfactualHome({
               <section className="editorial-work projects-index" id="selected-work" aria-labelledby="work-title">
                 <div className="work-intro">
                   <div className="projects-index-heading">
-                    <h1 id="work-title">Engineering cases</h1>
+                    <WindowTitle id="work-title">Engineering cases</WindowTitle>
                   </div>
                   <p>Three small public cases, each built around one failure in payment reliability, service observability, or Android device trust.<span className="work-intro-how"> Open one to read what went wrong and the decision that handles it, then run it yourself.</span></p>
                 </div>

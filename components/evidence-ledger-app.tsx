@@ -7,7 +7,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { ChevronIcon } from "@/components/icons";
 import { PortfolioHeader } from "@/components/portfolio-header";
 import { useWindowFrame } from "@/components/use-window-frame";
-import { ApplicationFrame } from "@/components/application-frame";
+import { ApplicationFrame, WindowTitle } from "@/components/application-frame";
 import { WindowChrome } from "@/components/window-chrome";
 import { Wallpaper } from "@/components/wallpaper";
 import { useWorkspaceManager } from "@/components/workspace-manager";
@@ -97,7 +97,7 @@ export function EvidenceLedgerApp() {
         />
         <div className="evidence-route-content">
         <section className="evidence-hero">
-          <h1>Evidence for the three public cases</h1>
+          <WindowTitle>Evidence for the three public cases</WindowTitle>
           <p>
             The public cases support the technical claims below. Professional experience is described separately and does not imply access to employer source code.
           </p>
@@ -110,7 +110,7 @@ export function EvidenceLedgerApp() {
               <div><span>{scenario.number}</span><h2>{scenario.shortTitle}</h2><p>{scenario.outcome}</p></div>
               <div className="claim-evidence">
                 <div className="claim-thumb"><Image src={scenario.evidence[0].src} alt="" fill sizes="180px" unoptimized /></div>
-                <div><p>{scenario.evidence[0].caption}</p><Link href={`/case/${scenario.slug}`}>Open case <ChevronIcon direction="right" /></Link></div>
+                <div><p>{scenario.evidence[0].caption}</p><Link aria-label={`Open case: ${scenario.shortTitle}`} href={`/case/${scenario.slug}`}>Open case <ChevronIcon direction="right" /></Link></div>
               </div>
               <p>{scenario.limitation}</p>
             </article>

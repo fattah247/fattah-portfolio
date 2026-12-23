@@ -457,6 +457,27 @@ describe("DebuggerWorkspace", () => {
     expect(document.querySelector(".pol-decision strong")?.textContent).toBe("Blocked");
   });
 
+  it("says so in the picture's place when a screenshot doesn't load, and asks for it again", () => {
+    render(
+      <WorkspaceManagerProvider>
+        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={scenarios[0].defaults} onClose={vi.fn()} />
+      </WorkspaceManagerProvider>,
+    );
+
+    fireEvent.click(screen.getAllByText("Open evidence")[0].closest("button")!);
+    fireEvent.error(document.querySelector<HTMLImageElement>(".evidence-image")!);
+
+    const wrap = document.querySelector<HTMLElement>(".evidence-image-wrap")!;
+    expect(within(wrap).getByRole("status").textContent).toBe("This screenshot didn't load.");
+    expect(wrap.querySelector(".evidence-image")).toBeNull();
+    expect((screen.getByRole("button", { name: "Actual size" }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(within(wrap).getByRole("button", { name: "Try again" }));
+    expect(within(wrap).queryByRole("status")).toBeNull();
+    expect(wrap.querySelector<HTMLImageElement>(".evidence-image")?.getAttribute("src")?.endsWith(`${scenarios[0].evidence[0].src}?retry=1`)).toBe(true);
+    expect(document.activeElement?.classList.contains("evidence-sheet")).toBe(true);
+  });
+
   it("lets evidence switch between fit and actual pixels once the image has loaded", async () => {
     render(
       <WorkspaceManagerProvider>

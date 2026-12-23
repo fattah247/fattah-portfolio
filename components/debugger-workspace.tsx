@@ -11,7 +11,7 @@ import { CaseInstrument, controlLabel } from "./case-instrument";
 import { useSound } from "./sound-provider";
 import { readableOutcome } from "../lib/instruments";
 import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springTo } from "../lib/motion";
-import { findScrollOwner } from "./application-frame";
+import { FrontWindowProvider, WindowTitle, findScrollOwner } from "./application-frame";
 import { useWindowFrame, windowResizeEdges } from "./use-window-frame";
 import { WindowChrome } from "./window-chrome";
 import { isWorkspaceTraversal, workspaceHistory, workspaceStackOf } from "../lib/workspace-navigation";
@@ -81,6 +81,9 @@ function EvidenceDialog({
   // Screenshots are often wider than a phone; "Actual size" shows real pixels and pans.
   const [zoomed, setZoomed] = useState(false);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  // A screenshot that doesn't arrive says so where it would stand; each retry asks for it afresh.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const {
     dragging,
     frameRef,
@@ -290,11 +293,12 @@ function EvidenceDialog({
           titleId={titleId}
           {...titlebarProps}
         />
+        <FrontWindowProvider value={workspace.stateFor(evidenceWindowId) === "active"}>
         <div className="evidence-sheet-content">
           <aside className="evidence-inspector">
             <div className="evidence-inspector-copy">
               <p className="evidence-focus-label">What to verify</p>
-              <h2>{evidence.focus}</h2>
+              <WindowTitle as="h2">{evidence.focus}</WindowTitle>
               <p>{evidence.caption}</p>
             </div>
             <dl className="evidence-meta">
@@ -319,19 +323,33 @@ function EvidenceDialog({
               // The phone sizes the frame to the screenshot's own proportions instead of a fixed box.
               style={zoomed && natural ? { aspectRatio: `${natural.width} / ${natural.height}`, inlineSize: `${natural.width}px` } as CSSProperties : natural ? { "--evidence-ratio": `${natural.width} / ${natural.height}` } as CSSProperties : undefined}
             >
-              <Image
-                src={evidence.src}
-                alt={evidence.alt}
-                className="evidence-image"
-                fill
-                loading="eager"
-                onLoad={(event) => setNatural({ height: event.currentTarget.naturalHeight, width: event.currentTarget.naturalWidth })}
-                sizes="(max-width: 760px) 100vw, 70vw"
-                unoptimized
-              />
+              {failed ? (
+                <div className="evidence-load-failed">
+                  <p role="status">This screenshot didn&apos;t load.</p>
+                  <button className="evidence-zoom" onClick={() => {
+                    setFailed(false);
+                    setAttempt((count) => count + 1);
+                    frameRef.current?.focus({ preventScroll: true });
+                  }} type="button">Try again</button>
+                </div>
+              ) : (
+                <Image
+                  key={attempt}
+                  src={attempt ? `${evidence.src}?retry=${attempt}` : evidence.src}
+                  alt={evidence.alt}
+                  className="evidence-image"
+                  fill
+                  loading="eager"
+                  onError={() => setFailed(true)}
+                  onLoad={(event) => setNatural({ height: event.currentTarget.naturalHeight, width: event.currentTarget.naturalWidth })}
+                  sizes="(max-width: 760px) 100vw, 70vw"
+                  unoptimized
+                />
+              )}
             </div>
           </div>
         </div>
+        </FrontWindowProvider>
         {windowResizeEdges.map((edge) => <span key={edge} {...resizeHandleProps(edge)} />)}
       </div>
     </div>,
@@ -824,7 +842,7 @@ export function DebuggerWorkspace({
         <section className="case-intro" data-case={scenario.slug} id="context">
           <header className="case-thesis">
             <p className="case-position">Case {scenarios.findIndex((item) => item.slug === scenario.slug) + 1} of {scenarios.length}</p>
-            <h1 ref={workspaceTitleRef} tabIndex={-1} style={{ viewTransitionName: `case-title-${scenario.slug}` } as CSSProperties}>{scenario.title}</h1>
+            <WindowTitle ref={workspaceTitleRef} tabIndex={-1} style={{ viewTransitionName: `case-title-${scenario.slug}` } as CSSProperties}>{scenario.title}</WindowTitle>
             <p className="case-consequence">{scenario.consequence}</p>
           </header>
           <div className="case-narrative">
