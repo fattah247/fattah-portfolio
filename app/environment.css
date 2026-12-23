@@ -950,6 +950,13 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
 
 .github-projects-index .github-projects-github-link:hover { color: var(--ink) !important; }
 
+.github-projects-index .github-projects-saved {
+  color: var(--ink-secondary);
+  font-size: .86rem;
+  line-height: 1.4;
+  margin: 10px 0 0;
+}
+
 .github-projects-index .github-project-count {
   color: inherit !important;
   font: inherit !important;
@@ -2439,6 +2446,22 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 }
 
 .evidence-stage:not([data-zoomed]) .evidence-image-wrap { cursor: zoom-in; }
+
+/* A screenshot that didn't load: the message takes the picture's place and size. */
+.evidence-load-failed {
+  align-content: center;
+  color: var(--shell-ink);
+  cursor: default;
+  display: grid;
+  gap: 12px;
+  inset: 0;
+  justify-items: center;
+  padding: 16px;
+  position: absolute;
+  text-align: center;
+}
+
+.evidence-load-failed p { font: 500 .95rem/1.4 var(--font-body), sans-serif; margin: 0; }
 
 .evidence-sheet .evidence-original {
   background: #fff !important;

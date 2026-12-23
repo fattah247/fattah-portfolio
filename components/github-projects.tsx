@@ -64,6 +64,7 @@ export function GithubProjectsIndex({
           <span className="github-project-count">{repositoryCount} public {repositoryCount === 1 ? "repo" : "repos"}</span> on GitHub<span className="sr-only">, opens in a new tab</span> <ArrowIcon />
         </a>
       </header>
+      {source === "fallback" ? <p className="github-projects-saved">GitHub can&apos;t be reached right now, so this is a saved copy of the list.</p> : null}
 
       {projects.length ? (
         <ol aria-label="Side projects" className="github-project-ledger github-project-list">

@@ -81,6 +81,9 @@ function EvidenceDialog({
   // Screenshots are often wider than a phone; "Actual size" shows real pixels and pans.
   const [zoomed, setZoomed] = useState(false);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  // A screenshot that doesn't arrive says so where it would stand; each retry asks for it afresh.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const {
     dragging,
     frameRef,
@@ -320,16 +323,29 @@ function EvidenceDialog({
               // The phone sizes the frame to the screenshot's own proportions instead of a fixed box.
               style={zoomed && natural ? { aspectRatio: `${natural.width} / ${natural.height}`, inlineSize: `${natural.width}px` } as CSSProperties : natural ? { "--evidence-ratio": `${natural.width} / ${natural.height}` } as CSSProperties : undefined}
             >
-              <Image
-                src={evidence.src}
-                alt={evidence.alt}
-                className="evidence-image"
-                fill
-                loading="eager"
-                onLoad={(event) => setNatural({ height: event.currentTarget.naturalHeight, width: event.currentTarget.naturalWidth })}
-                sizes="(max-width: 760px) 100vw, 70vw"
-                unoptimized
-              />
+              {failed ? (
+                <div className="evidence-load-failed">
+                  <p role="status">This screenshot didn&apos;t load.</p>
+                  <button className="evidence-zoom" onClick={() => {
+                    setFailed(false);
+                    setAttempt((count) => count + 1);
+                    frameRef.current?.focus({ preventScroll: true });
+                  }} type="button">Try again</button>
+                </div>
+              ) : (
+                <Image
+                  key={attempt}
+                  src={attempt ? `${evidence.src}?retry=${attempt}` : evidence.src}
+                  alt={evidence.alt}
+                  className="evidence-image"
+                  fill
+                  loading="eager"
+                  onError={() => setFailed(true)}
+                  onLoad={(event) => setNatural({ height: event.currentTarget.naturalHeight, width: event.currentTarget.naturalWidth })}
+                  sizes="(max-width: 760px) 100vw, 70vw"
+                  unoptimized
+                />
+              )}
             </div>
           </div>
         </div>
