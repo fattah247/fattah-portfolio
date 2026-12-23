@@ -91,6 +91,22 @@ describe("window headings and focus", () => {
     expect(document.activeElement).toBe(caseLink);
   });
 
+  it("gives Recents its own h1 on the desktop, with or without a window open", () => {
+    renderSite();
+    const taskbar = within(screen.getByRole("navigation", { name: "System taskbar" }));
+    fireEvent.click(taskbar.getByRole("button", { name: "Recents" }));
+    act(() => vi.advanceTimersByTime(200));
+    expect(topLevel()).toEqual(["Recents"]);
+
+    fireEvent.click(taskbar.getByRole("button", { name: "Recents" }));
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.click(taskbar.getByRole("button", { name: /Open Projects\. Not running/i }));
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.click(taskbar.getByRole("button", { name: "Recents" }));
+    act(() => vi.advanceTimersByTime(200));
+    expect(topLevel()).toEqual(["Recents"]);
+  });
+
   it("gives Recents its own h1 on a phone", () => {
     viewport(390, 844, false);
     renderSite();

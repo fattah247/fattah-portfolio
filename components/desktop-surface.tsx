@@ -403,8 +403,8 @@ export function DesktopSurface({
         <p className="desktop-identity-title" aria-hidden="true">About this computer</p>
         <OwnerMark className="desktop-identity-mark" />
         <div className="desktop-identity-copy">
-          {/* The page's h1 while the desktop is in front; a window's title takes over once one is. */}
-          <h1 aria-level={workspace.surface === "application" ? 2 : undefined}>{portfolioIdentity.name}</h1>
+          {/* The page's h1 while the desktop is in front; a window's or Recents' title takes over otherwise. */}
+          <h1 aria-level={behindWindows ? 2 : undefined}>{portfolioIdentity.name}</h1>
           <p>{portfolioIdentity.role}, {portfolioIdentity.location}</p>
           <p className="desktop-identity-focus">{portfolioIdentity.focus}</p>
         </div>
