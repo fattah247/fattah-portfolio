@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 import { ArrowIcon, ChevronIcon, DownloadIcon } from "./icons";
 import { OwnerMark } from "./app-icons";
+import { WindowTitle } from "./application-frame";
 import { SiteShowcase } from "./site-showcase";
 import { useSound } from "./sound-provider";
 import { credentials, experience, experienceLead, principles, systemScope, type RoleDetail } from "../lib/content";
@@ -42,7 +43,7 @@ export function ExperienceBriefContent({
         <div className="experience-brief-heading">
           <OwnerMark className="experience-brief-mark" />
           <div>
-            <h1 id="experience-brief-title">{portfolioIdentity.name}</h1>
+            <WindowTitle id="experience-brief-title">{portfolioIdentity.name}</WindowTitle>
           </div>
         </div>
         <div className="experience-brief-summary">

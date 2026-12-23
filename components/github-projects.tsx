@@ -4,6 +4,7 @@
 
 import { ArrowIcon, ChevronIcon } from "./icons";
 import { SiteShowcase } from "./site-showcase";
+import { WindowTitle } from "./application-frame";
 import type { GithubProject, GithubProjectsPayload } from "../lib/github-projects";
 
 function ProjectImage({
@@ -63,6 +64,7 @@ export function GithubProjectsIndex({
           <span className="github-project-count">{repositoryCount} public {repositoryCount === 1 ? "repo" : "repos"}</span> on GitHub<span className="sr-only">, opens in a new tab</span> <ArrowIcon />
         </a>
       </header>
+      {source === "fallback" ? <p className="github-projects-saved">GitHub can&apos;t be reached right now, so this is a saved copy of the list.</p> : null}
 
       {projects.length ? (
         <ol aria-label="Side projects" className="github-project-ledger github-project-list">
@@ -113,7 +115,7 @@ export function GithubProjectPreview({
       <section className="github-project-preview-intro" aria-labelledby="github-project-preview-title">
         <div>
           <p>{project.kind === "site" ? "Live site" : project.language ?? "GitHub repository"}</p>
-          <h2 id="github-project-preview-title">{project.displayName}</h2>
+          <WindowTitle as="h2" id="github-project-preview-title">{project.displayName}</WindowTitle>
           <span>{project.description}</span>
         </div>
         <dl>

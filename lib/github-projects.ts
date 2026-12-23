@@ -222,6 +222,12 @@ function isPortfolioRepository(repository: GithubRepositoryResponse) {
     && repository.topics?.includes(portfolioTopic);
 }
 
+/** A project's tab title and description; an unknown id gets the not-found page's title. */
+export function githubProjectMetadata(projects: readonly GithubProject[], repository: string) {
+  const project = projects.find((item) => item.id.toLocaleLowerCase() === repository.toLocaleLowerCase());
+  return project ? { title: project.displayName, description: project.description } : { title: "Not found" };
+}
+
 export const getGithubProjects = cache(async function getGithubProjects(): Promise<GithubProjectsPayload> {
   const budget = AbortSignal.timeout(8_000);
   try {

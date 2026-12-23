@@ -93,12 +93,14 @@ describe("product link directory", () => {
     expect(screen.getByRole("link", { name: "Open Alpha Cable on Tokopedia, opens in a new tab" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open Alpha Cable on TikTok Shop, opens in a new tab" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open Zebra Stand on Amazon, opens in a new tab" })).toBeTruthy();
-    expect(screen.getByText("2 products · 4 links")).toBeTruthy();
+    expect(screen.getByText("2 products")).toBeTruthy();
+    expect(document.querySelector(".product-link-id")).toBeNull();
+    expect(screen.queryByText("PL-001")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Amazon" }));
     expect(screen.getByText("Zebra Stand")).toBeTruthy();
     expect(screen.queryByText("Alpha Cable")).toBeNull();
-    expect(screen.getByText("1 product · 1 link")).toBeTruthy();
+    expect(screen.getByText("1 product")).toBeTruthy();
   });
 
   it("clears a search with Escape without moving keyboard focus", () => {

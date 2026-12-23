@@ -290,7 +290,7 @@ html[data-system-mode="computer"] .desktop-object {
   border-radius: 0 !important;
   box-shadow: none !important;
   color: var(--shell-ink);
-  cursor: default;
+  cursor: pointer;
   display: grid !important;
   gap: 4px !important;
   inset: auto;
@@ -732,6 +732,9 @@ html[data-system-mode="computer"] .window-snap-preview {
   html[data-system-mode="computer"] .window-snap-preview { animation: snap-zone-in var(--spring-sheet-duration) var(--spring-sheet); }
 }
 
+/* A window's title takes focus when the window opens, as a case's does; it is not a control, so no ring. */
+[data-window-title]:focus { outline: 0; }
+
 /* Window manager cursors follow desktop convention. */
 html[data-system-mode="computer"] :is(.portfolio-window-chrome, .window-titlebar, .evidence-sheet-head) { cursor: default; }
 html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { cursor: default; }
@@ -946,6 +949,13 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
 }
 
 .github-projects-index .github-projects-github-link:hover { color: var(--ink) !important; }
+
+.github-projects-index .github-projects-saved {
+  color: var(--ink-secondary);
+  font-size: .86rem;
+  line-height: 1.4;
+  margin: 10px 0 0;
+}
 
 .github-projects-index .github-project-count {
   color: inherit !important;
@@ -1903,24 +1913,14 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
   box-shadow: none !important;
   column-gap: 14px !important;
   display: grid !important;
-  grid-template-areas: "id copy offers" !important;
-  grid-template-columns: 4.2rem minmax(0, 1fr) auto !important;
+  grid-template-areas: "copy offers" !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
   margin: 0 !important;
   min-height: 0 !important;
   padding: 8px 8px 8px 14px !important;
 }
 
 .product-link-row:last-child { border-bottom: 0 !important; }
-
-.product-link-id {
-  color: var(--ink-secondary) !important;
-  text-transform: none !important;
-  font-family: var(--font-mono), monospace;
-  font-size: .78rem !important;
-  font-variant-numeric: tabular-nums;
-  grid-area: id;
-  writing-mode: horizontal-tb !important;
-}
 
 .product-link-copy { grid-area: copy; min-inline-size: 0; }
 
@@ -1974,9 +1974,8 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
   .product-link-group > h2 { padding: 0 2px 6px; }
 
   .product-link-row {
-    grid-template-areas: "id offers" "copy offers" !important;
+    grid-template-areas: "copy offers" !important;
     grid-template-columns: minmax(0, 1fr) auto !important;
-    row-gap: 2px !important;
   }
 }
 
@@ -2448,6 +2447,23 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 
 .evidence-stage:not([data-zoomed]) .evidence-image-wrap { cursor: zoom-in; }
 
+/* A screenshot that didn't load: the message takes the picture's place and size, near its top so a
+   tall phone screenshot doesn't push it below the fold. */
+.evidence-load-failed {
+  align-content: start;
+  color: var(--shell-ink);
+  cursor: default;
+  display: grid;
+  gap: 12px;
+  inset: 0;
+  justify-items: center;
+  padding: clamp(24px, 15%, 120px) 16px 16px;
+  position: absolute;
+  text-align: center;
+}
+
+.evidence-load-failed p { font: 500 .95rem/1.4 var(--font-body), sans-serif; margin: 0; }
+
 .evidence-sheet .evidence-original {
   background: #fff !important;
   border: 1px solid var(--doc-edge) !important;
@@ -2690,7 +2706,6 @@ svg.owner-mark {
 
 .github-project-switcher > span,
 .system-status time span,
-.product-link-id,
 .case-entry-number,
 .evidence-number { font-variant-numeric: tabular-nums; }
 
@@ -2700,7 +2715,7 @@ body { font-feature-settings: "kern" 1; text-rendering: optimizeLegibility; }
 
 /* Selected shortcut: a soft tile behind the icon and an accent pill behind the label, the
  * familiar desktop selection. Hover only brightens; it never moves the icon. */
-html[data-system-mode="computer"] .desktop-object { cursor: default; }
+html[data-system-mode="computer"] .desktop-object { cursor: pointer; }
 html[data-system-mode="computer"] .desktop-object:hover { background: rgb(255 255 255 / 34%); }
 html[data-system-mode="computer"] .desktop-object:focus-visible { background: rgb(255 255 255 / 34%); box-shadow: 0 0 0 2px var(--focus) !important; }
 
