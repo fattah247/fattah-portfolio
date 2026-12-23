@@ -1,6 +1,9 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { deviceProofFor, TRUSTGATE_REPO, trustgateCodeLink } from "./device-proof";
 import { assessDevice } from "./device-risk";
+import { createPhone, runMove, serverChecks, type MoveId } from "./lab";
+import { checkSource, labProofFor } from "./lab-proof";
 import { codeLink, REPO_AT } from "./pay-rounds";
 import { runUptime } from "./uptime";
 import { iyupCodeLink, IYUP_REPO, uptimeProofFor } from "./uptime-proof";
@@ -17,6 +20,24 @@ describe("repo proofs", () => {
     const files = (proof: ReturnType<typeof deviceProofFor>) => proof.code.map((excerpt) => excerpt.file.split("/").pop());
     expect(files(deviceProofFor(assessDevice({})))).toEqual(["RiskScorer.kt", "SensitiveActionGate.kt"]);
     expect(files(deviceProofFor(assessDevice({ test_keys: "found" })))).toEqual(["RiskScorer.kt", "SensitiveActionGate.kt", "ReferenceBackend.kt", "TrustGateViewModel.kt"]);
+  });
+
+  it.each<[MoveId, string, string]>([
+    ["replay", "ReferenceBackend.kt#L845-L846", "RejectionReason.CHALLENGE_REUSED"],
+    ["changed", "ReferenceBackend.kt#L802-L818", "RejectionReason.SIGNATURE_MISMATCH"],
+    ["late", "ReferenceBackend.kt#L797-L799", "RejectionReason.OUTSIDE_TIME_WINDOW"],
+    ["rapid", "ReferenceBackend.kt#L755-L769", "limitBroken(deviceKey, payload.amountMinor, receivedAt)"],
+    ["lie", "RiskPolicy.kt#L75-L82", "Play Integrity check invalid"],
+  ])("quote the lines that decided Break it's %s answer", async (move, link, line) => {
+    const proof = labProofFor(await runMove(move, crypto, await createPhone(crypto)));
+    const [{ file, from, lines }] = proof.code;
+    expect(trustgateCodeLink(file, from, from + lines.length - 1).endsWith(link)).toBe(true);
+    expect(proof.code[0].lines.join("\n")).toContain(line);
+    expect(proof.tests.length).toBeGreaterThan(0);
+  });
+
+  it("pin a source for each of Break it's six checks", () => {
+    for (const { id } of serverChecks) for (const endpoint of ["check", "pay"] as const) expect(checkSource(id, endpoint).link.startsWith(TRUSTGATE_REPO)).toBe(true);
   });
 
   it("quote iYup's slow rule only for the slow page", () => {

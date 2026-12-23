@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { scenarios } from "../lib/scenarios";
@@ -45,7 +45,7 @@ describe("sound", () => {
   });
   afterEach(() => {
     cleanup();
-    vi.runOnlyPendingTimers();
+    if (vi.isFakeTimers()) vi.runOnlyPendingTimers();
     vi.useRealTimers();
     try { window.localStorage.clear(); } catch { /* storage unavailable */ }
   });
@@ -136,23 +136,26 @@ describe("sound", () => {
     expect(heard.indexOf("svc.minute-quick")).toBeLessThan(heard.lastIndexOf("svc.down"));
   });
 
-  it("ticks each check the scanner finds as the phone's report crosses, then lands the bouncer's answer", () => {
-    const { cues } = withSound(caseOf(2));
-    const gate = () => document.querySelector('[data-world="gate"]')?.getAttribute("data-phase");
-    const until = (phase: string) => {
-      for (let turn = 0; turn < 400 && gate() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
-      act(() => vi.advanceTimersByTime(0));
-    };
-    const start = cues().length;
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Pile up small checks/ }));
-    until("ask");
-    const heard = cues().slice(start);
-    // The first visit's clean phone walks in (no ticks), then the pile's three checks tick in order.
-    expect(heard.filter((id) => id.startsWith("pol.rule-"))).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3"]);
-    expect(heard).toContain("pol.let-through");
-    fireEvent.click(screen.getByRole("button", { name: "Turn it away" }));
-    until("result");
-    expect(cues().slice(start + heard.length)).toContain("pol.block");
+  it("sounds TrustGate's stamp when it lands, and nothing on the way", async () => {
+    vi.useRealTimers();
+    let now = 0;
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => setTimeout(() => frame(now += 64), 0));
+    vi.stubGlobal("cancelAnimationFrame", clearTimeout);
+    try {
+      const { cues } = withSound(caseOf(2));
+      const send = screen.getByRole("button", { name: "Send it" });
+      const ready = () => waitFor(() => expect(send.getAttribute("aria-disabled")).toBeNull(), { timeout: 4000 });
+      await ready();
+      const start = cues().length;
+      for (const [move, heard] of [["Change the total", ["pol.block"]], ["Send it", ["pol.block", "pol.let-through"]]] as const) {
+        fireEvent.click(screen.getByRole("button", { name: move }));
+        await waitFor(() => expect(cues().slice(start)).toEqual(heard), { timeout: 4000 });
+        await ready();
+        expect(cues().slice(start)).toEqual(heard);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("hears every way of opening and closing an app the same, from the workspace's own state", () => {

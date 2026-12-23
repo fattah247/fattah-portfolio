@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, MouseEvent, RefObject } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { ArrowIcon, ChevronIcon } from "./icons";
 import { CaseCover } from "./case-cover";
 import { CaseInstrument } from "./case-instrument";
 import { useSound } from "./sound-provider";
 import { readableOutcome } from "../lib/instruments";
-import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springTo } from "../lib/motion";
+import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springAt, springDuration, springTo, windowSpring } from "../lib/motion";
+import { atRest, glideScroll, liftFor, type Course } from "../lib/scroll-glide";
 import { FrontWindowProvider, WindowTitle, findScrollOwner } from "./application-frame";
 import { useWindowFrame, windowResizeEdges } from "./use-window-frame";
 import { WindowChrome } from "./window-chrome";
@@ -28,6 +29,10 @@ import {
 } from "../lib/scenarios";
 
 type CaseSectionId = "context" | "replay" | "decision" | "evidence";
+
+const chapterJump: Course = { duration: 360, at: (ms) => 1 - Math.pow(1 - ms / 360, 4) };
+/** The spring that changes the machine's size in break-it.css, so both read as one movement. */
+const withTheMachine: Course = { duration: springDuration(windowSpring), at: (ms) => springAt(windowSpring, ms / 1000) };
 
 /**
  * The case reads as a complete account before it asks for interaction: the story (failure and
@@ -411,7 +416,7 @@ export function DebuggerWorkspace({
   const resolvedConditions = useMemo(() => resolveScenarioConditions(scenario, conditions), [conditions, scenario]);
   const resolvedSelectedConditions = useMemo(() => resolveScenarioConditions(scenario, selectedConditions), [scenario, selectedConditions]);
   const timers = useRef<number[]>([]);
-  const caseScrollFrame = useRef<number | null>(null);
+  const stopCaseScroll = useRef(() => {});
   const embeddedFrameRef = useRef<HTMLDivElement>(null);
   const evidenceTriggerRef = useRef<HTMLElement | null>(null);
   const previousScenarioSlugRef = useRef(scenario.slug);
@@ -511,7 +516,7 @@ export function DebuggerWorkspace({
 
   useEffect(() => () => {
     timers.current.forEach(window.clearTimeout);
-    if (caseScrollFrame.current) window.cancelAnimationFrame(caseScrollFrame.current);
+    stopCaseScroll.current();
   }, []);
 
   useEffect(() => {
@@ -753,27 +758,37 @@ export function DebuggerWorkspace({
     if (!container || !target) return;
 
     const containerRect = container.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
+    const targetTop = atRest(container, () => target.getBoundingClientRect().top);
     const chromeHeight = container.querySelector<HTMLElement>(embedded ? ".portfolio-window-chrome" : ".case-workspace-chrome")?.getBoundingClientRect().height ?? 0;
     const progressHeight = container.querySelector<HTMLElement>(".case-progress")?.getBoundingClientRect().height ?? 0;
-    const top = container.scrollTop + targetRect.top - containerRect.top - chromeHeight - progressHeight - 24;
+    // On a phone, "Try it" starts right under the tabs: its picture and keys need the whole screen.
+    const gap = sectionId === "replay" && document.documentElement.dataset.systemMode === "phone" ? 0 : 24;
+    const top = container.scrollTop + targetTop - containerRect.top - chromeHeight - progressHeight - gap;
     const destination = Math.max(0, top);
-    if (caseScrollFrame.current) window.cancelAnimationFrame(caseScrollFrame.current);
-    if (behavior === "auto" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      container.scrollTop = destination;
-    } else {
-      const start = container.scrollTop;
-      const distance = destination - start;
-      const startedAt = performance.now();
-      const step = (now: number) => {
-        const progress = Math.min(1, (now - startedAt) / 360);
-        const eased = 1 - Math.pow(1 - progress, 4);
-        container.scrollTop = start + distance * eased;
-        if (progress < 1) caseScrollFrame.current = window.requestAnimationFrame(step);
-        else caseScrollFrame.current = null;
-      };
-      caseScrollFrame.current = window.requestAnimationFrame(step);
-    }
+    moveCase(container, destination, behavior === "auto" ? null : chapterJump);
+  }
+
+  /** The later of two moves wins, so they never pull the page two ways. */
+  function moveCase(container: HTMLElement, destination: number, course: Course | null) {
+    stopCaseScroll.current();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stopCaseScroll.current = glideScroll(container, destination, still ? null : course);
+  }
+
+  function pressTechnical(next: boolean) {
+    // Drawn at once, so the page can start up in the same frame as the machine's change of size.
+    flushSync(() => setTechnical(next));
+    const container = scrollFrame();
+    const lab = container?.querySelector<HTMLElement>(".lab");
+    const upright = document.documentElement.dataset.systemMode === "phone" && window.innerHeight > window.innerWidth;
+    if (!next || !container || !lab || !upright) return;
+    const lift = atRest(lab, () => {
+      const captions = lab.querySelector(".lab-captions")?.getBoundingClientRect().bottom ?? 0;
+      const machine = lab.querySelector(".paper-machine")?.getBoundingClientRect().top ?? 0;
+      const tabs = container.querySelector(".case-progress")?.getBoundingClientRect().bottom ?? 0;
+      return liftFor({ bottom: container.getBoundingClientRect().bottom, captions, machine, tabs });
+    });
+    if (lift > 0) moveCase(container, container.scrollTop + lift, withTheMachine);
   }
 
   function scrollToCaseSection(event: MouseEvent<HTMLAnchorElement>, sectionId: CaseSectionId) {
@@ -874,7 +889,7 @@ export function DebuggerWorkspace({
           onChange={changeCondition}
           onChanges={changeConditions}
           onReset={reset}
-          onTechnicalChange={setTechnical}
+          onTechnicalChange={pressTechnical}
           scenario={scenario}
           selectedConditions={resolvedSelectedConditions}
           technical={technical}

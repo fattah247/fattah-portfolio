@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GateWorld } from "./gate-world";
+import { LabInstrument } from "./lab-instrument";
 import { MonitorWorld } from "./monitor-world";
 import { PayWorld } from "./pay-world";
 import { useSound } from "./sound-provider";
@@ -11,16 +11,17 @@ import { type Conditions, type ProjectionMode, type Scenario } from "../lib/scen
 const simName: Record<Scenario["slug"], string> = {
   payflow: "Break the payment",
   iyup: "Website monitor",
-  trustgate: "Payment gate",
+  trustgate: "Break it",
 };
 
 /**
- * The "Try it" of every case: its world, played in rounds, with "Technical details" kept among the
- * world's own actions. Conditions live above this component, so resizing never resets them.
+ * The "Try it" of every case: its world, played in rounds, or for TrustGate the app's own Lab, with
+ * "Technical details" kept among its actions. Conditions live above this component, so resizing never resets them.
  */
 export function CaseInstrument({
   approach,
   conditions,
+  foreground = true,
   isDefault = true,
   onChange,
   onChanges,
@@ -67,7 +68,7 @@ export function CaseInstrument({
       {/* Each world says its goal once, inside its own frame (no lead above it). */}
       {scenario.slug === "payflow" ? <PayWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onChanges={changeMany} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
       {scenario.slug === "iyup" ? <MonitorWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onChanges={changeMany} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
-      {scenario.slug === "trustgate" ? <GateWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onChanges={changeMany} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
+      {scenario.slug === "trustgate" ? <LabInstrument foreground={foreground} technical={technical} technicalKey={technicalKey} /> : null}
     </section>
   );
 }

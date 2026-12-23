@@ -94,6 +94,60 @@ describe("DebuggerWorkspace", () => {
     expect(window.location.hash).toBe("#replay");
   });
 
+  it("starts Try it right under the tabs on a phone, where its picture and keys need the whole screen", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    try {
+      render(
+        <WorkspaceManagerProvider>
+          <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
+        </WorkspaceManagerProvider>,
+      );
+      const page = document.querySelector<HTMLElement>("#case-workspace")!;
+      const landsAt = (id: string, mode: string) => {
+        document.documentElement.dataset.systemMode = mode;
+        page.scrollTop = 0;
+        vi.spyOn(document.getElementById(id)!, "getBoundingClientRect").mockReturnValue({ top: 500 } as DOMRect);
+        fireEvent.click(screen.getByRole("navigation", { name: "Case chapters" }).querySelector(`a[href="#${id}"]`)!);
+        return page.scrollTop;
+      };
+      expect([landsAt("replay", "phone"), landsAt("replay", "computer"), landsAt("evidence", "phone")]).toEqual([500, 476, 476]);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+      delete document.documentElement.dataset.systemMode;
+    }
+  });
+
+  it("brings the machine up once when Technical details is pressed on a short phone, and only then", () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 664 });
+    const edges: Record<string, Partial<DOMRect>> = { "#case-workspace": { bottom: 614, top: 30 }, ".case-progress": { bottom: 127, height: 45 }, ".paper-machine": { top: 210 }, ".lab-captions": { bottom: 672 } };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function rect(this: Element) {
+      const known = Object.keys(edges).find((selector) => this.matches(selector));
+      return { bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0, ...(known && edges[known]) } as DOMRect;
+    });
+    try {
+      render(
+        <WorkspaceManagerProvider>
+          <DebuggerWorkspace initialConditions={scenarios[2].defaults} initialTechnical onClose={vi.fn()} scenario={scenarios[2]} />
+        </WorkspaceManagerProvider>,
+      );
+      document.documentElement.dataset.systemMode = "phone";
+      const page = document.querySelector<HTMLElement>("#case-workspace")!;
+      const press = () => { fireEvent.click(screen.getByRole("button", { name: "Technical details" })); act(() => { vi.advanceTimersByTime(700); }); return page.scrollTop; };
+      page.scrollTop = 1000;
+      act(() => { vi.advanceTimersByTime(700); });
+      expect(page.scrollTop).toBe(1000);
+      expect(press()).toBe(1000);
+      expect(press()).toBe(1075);
+      edges[".lab-captions"] = { bottom: 597 };
+      expect([press(), press()]).toEqual([1075, 1075]);
+    } finally {
+      vi.restoreAllMocks();
+      delete document.documentElement.dataset.systemMode;
+    }
+  });
+
   it("preserves a direct chapter URL while the project workspace settles", () => {
     window.history.replaceState(null, "", "/case/payflow#evidence");
 
@@ -341,70 +395,29 @@ describe("DebuggerWorkspace", () => {
     expect(proof.getAllByRole("link")[0].getAttribute("href")).toContain(IYUP_REPO);
   });
 
-  it("plays the TrustGate club door, keeps the address on its round, and opens its repo proof", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
+  it("draws TrustGate's payment, not a pixel world, whatever phone the address names", () => {
     window.history.replaceState(null, "", "/case/trustgate");
-    const gate = () => document.querySelector('[data-world="gate"]')?.getAttribute("data-phase");
-    const until = (phase: string) => {
-      for (let turn = 0; turn < 400 && gate() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
-      act(() => vi.advanceTimersByTime(0));
-    };
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Pile up small checks/ }));
-    act(() => vi.advanceTimersByTime(0));
-    // The round's phone is now the case's, so the address names its checks.
-    expect(window.location.search).toContain("emulator_fingerprint=found");
-    until("ask");
-    fireEvent.click(screen.getByRole("button", { name: "Turn it away" }));
-    until("result");
-    expect(document.querySelector('[data-world="gate"] .pw-verdict')?.textContent).toBe("Right.");
-    fireEvent.click(screen.getByRole("button", { name: "How TrustGate decided" }));
-    const proof = within(screen.getByRole("region", { name: "How TrustGate decided" }));
-    expect(proof.getByRole("link", { name: /RiskScorer\.kt/ }).getAttribute("href")).toContain("RiskScorer.kt");
-    expect(proof.getByRole("link", { name: /SensitiveActionGate\.kt/ }).getAttribute("href")).toContain("SensitiveActionGate.kt");
-  });
-
-  it("suggests the round a TrustGate link names", () => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={{ ...scenarios[2].defaults, test_keys: "clear", installer_source_unknown: "clear", root_package: "found" }} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={{ ...scenarios[2].defaults, root_package: "found" }} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    expect(document.querySelector('[data-world="gate"] .pw-trick[data-suggested] b')?.textContent).toBe("One serious check");
-  });
-
-  it("gives the waiting phone its own address, and a link to it suggests that round", () => {
-    window.history.replaceState(null, "", "/case/trustgate");
-    const first = render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Change the phone while it waits/ }));
-    act(() => vi.advanceTimersByTime(0));
-    expect(new URLSearchParams(window.location.search).get("while_waiting")).toBe("debugger");
-    first.unmount();
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={{ ...scenarios[2].defaults, while_waiting: "debugger" }} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    expect(document.querySelector('[data-world="gate"] .pw-trick[data-suggested] b')?.textContent).toBe("Change the phone while it waits");
+    expect(document.querySelector('[data-instrument="trustgate"] [data-world]')).toBeNull();
+    expect(screen.getByText("Slide the payment in, or try to cheat.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Fake a safe phone" })).toBeTruthy();
+    expect(new URLSearchParams(window.location.search).get("root_package")).toBe("found");
   });
 
   it("keeps the case's own announcer quiet while a world sets a round's conditions", () => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[1]} initialConditions={scenarios[1].defaults} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
     const status = () => document.querySelector('.sr-only[role="status"]')?.textContent;
     const before = status();
-    // Three checks change, but the outcome is the world's to tell, after the question.
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^One serious check/ }));
+    // Its conditions change, but the outcome is the world's to tell, after the question.
+    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${monitorRounds[3].trick}`) }));
     act(() => vi.advanceTimersByTime(0));
     expect(status()).toBe(before);
     expect(status()).not.toMatch(/Result:/);

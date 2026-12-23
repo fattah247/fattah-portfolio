@@ -296,10 +296,10 @@ export const scenarios: Scenario[] = [
         focus: "Keys that never leave the device",
       },
       {
-        src: "/projects/trustgate/05-request-signing-reference.png",
-        alt: "TrustGate Android backend responses: a request sent after its time window rejected as too late, and a request edited after signing rejected for a signature mismatch",
-        caption: "The reference backend refuses a request that arrives too late or was edited after signing, so a held-back or tampered request can't get through.",
-        focus: "Late and edited requests refused",
+        src: "/projects/trustgate/06-lab-attacks-stopped.png",
+        alt: "TrustGate Android Lab tab after four attacks, each marked Stopped: a replayed request refused as already used, a changed amount refused as changed after signing, a late request refused as too late, and six payments at once with three paid and the rest refused as too many",
+        caption: "The app attacks its own reference backend with the same four moves as the case above, and shows the reason each one was refused.",
+        focus: "Four attacks, all stopped",
       },
       {
         src: "/projects/trustgate/07-security-event-log.png",
