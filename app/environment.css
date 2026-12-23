@@ -699,11 +699,10 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-mana
   box-shadow: var(--bevel-inset) !important;
 }
 
-html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-management-menu > summary:focus-visible { outline: 2px solid #ffffff !important; outline-offset: -8px; }
 /* The ring goes round the drawn key, not its larger hit target: Minimize and Maximize sit 3px apart. */
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible { outline: none !important; }
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible > span,
-html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-chrome .case-back-action:focus-visible { outline: 2px solid var(--title-active-ink) !important; outline-offset: 1px; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-chrome :is(.case-back-action, .window-management-menu > summary):focus-visible { outline: 2px solid var(--title-active-ink) !important; outline-offset: 1px; }
 
 /* The window menu opens as a plain menu panel. */
 html[data-system-mode="computer"] .window-management-menu { background: transparent !important; border: 0 !important; box-shadow: none !important; }
