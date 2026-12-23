@@ -416,10 +416,10 @@ html[data-system-mode="computer"] .desktop-object[data-dragging="true"] .case-fi
 }
 
 /* Case cover schematics (shared by desktop files, Home, and the Projects index). */
-/* Labels are 9-10 units on a 240-unit drawing, so they reach the 12 px floor only from 320 px
- * wide; a smaller cover keeps the drawing without its words. */
+/* Labels are 9-10 units on a 240-unit drawing, so they reach the 12 px floor from 320 px wide. A
+ * narrow phone's cover draws them a little larger; a thumbnail, whose case name stands beside it, has none. */
 svg.case-cover { aspect-ratio: 240 / 150; block-size: auto; container: case-cover / inline-size; }
-@container case-cover (width < 320px) {
+@container case-cover (width < 270px) {
   .case-cover text { display: none; }
 }
 .case-cover-ground { fill: #ffffff; }
@@ -452,6 +452,10 @@ svg.case-cover { aspect-ratio: 240 / 150; block-size: auto; container: case-cove
 .case-cover-cell { fill: #fff; stroke: #8fb3d1; stroke-width: 1.1; }
 .case-cover-cell-on { fill: var(--uncertain); stroke: var(--line-ink); }
 .case-cover-mark { stroke: var(--ink); stroke-dasharray: 2 2; stroke-width: 1.2; }
+
+@container case-cover (270px <= width < 320px) {
+  .case-cover text { font-size: 10.7px; letter-spacing: -.02em; }
+}
 
 /* ------------------------------------------------------------------ Taskbar */
 
@@ -1844,6 +1848,12 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
 
 .product-links-intro p { color: var(--ink-secondary) !important; font: var(--type-body) !important; font-size: .95rem !important; margin: 6px 0 0 !important; }
 
+/* Nothing found: said where the list was, in the list's own type. */
+.product-links-app-content .product-links-empty { display: block; padding-block: 20px; }
+.product-links-app-content .product-links-empty > div { border: 0; padding: 0; }
+.product-links-app-content .product-links-empty p { color: var(--ink); font: var(--type-body-strong); letter-spacing: 0; margin: 0 0 4px; overflow-wrap: anywhere; }
+.product-links-app-content .product-links-empty span { color: var(--ink-secondary); font: var(--type-body); }
+
 /* A search field that looks like one, with its label inside. */
 .product-links-search {
   align-items: center;
@@ -1855,6 +1865,9 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
   grid-template-columns: auto minmax(0, 1fr) auto !important;
   padding: 4px 6px 4px 14px !important;
 }
+
+/* Once the label sits on its own line, the field takes the row and Clear keeps its own width. */
+@media (max-width: 760px) { .product-links-search { grid-template-columns: minmax(0, 1fr) auto !important; } }
 
 .product-links-search:focus-within { border-color: var(--accent) !important; outline: 2px solid var(--focus); outline-offset: 1px; }
 
@@ -2234,7 +2247,7 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
     grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr) !important;
   }
 
-  .selected-work-window .case-figure { align-self: center; justify-self: end; }
+  .selected-work-window .case-figure { align-self: center; inline-size: min(100%, 26rem); justify-self: end; }
 }
 
 .selected-work-window .interaction-title {
@@ -2622,6 +2635,14 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
   color: var(--accent-deep) !important;
   font-family: var(--font-mono), monospace;
   font-size: .8rem !important;
+}
+
+/* Stacked claims stand close enough to read as one list. */
+@media (max-width: 1100px) {
+  .evidence-route-window .claim-ledger { padding-block-start: 0; }
+  .evidence-route-window .claim-row { padding-block: 20px; }
+  .evidence-route-window .claim-row > p:last-child { margin-block-start: 14px; padding-block-start: 12px; }
+  .evidence-route-window .claim-evidence { margin-block-start: 14px; }
 }
 
 .evidence-route-window .claim-evidence a { color: var(--accent-deep) !important; }
