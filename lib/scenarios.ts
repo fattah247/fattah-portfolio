@@ -299,7 +299,7 @@ export const scenarios: Scenario[] = [
       },
     ],
     limitation:
-      "Client-side checks raise the cost of abuse but cannot prove device integrity. The demo's backend runs inside the app; a production server would decide from a Play Integrity verdict.",
+      "Client-side checks raise the cost of abuse but cannot prove device integrity. The development server accepts made-up Play Integrity answers so it can run on an emulator; the strict one requires Google's.",
   },
 ];
 
