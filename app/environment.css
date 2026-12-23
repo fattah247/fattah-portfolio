@@ -115,11 +115,9 @@ body {
 
 /* ------------------------------------------------------------------ Wallpaper */
 
-/* A static pixel landscape on a clear sky: a blue volcano behind two leaf-green terraced hills,
- * white cloud strata, and a far ridge, every fill solid. No parallax, pulse, grain, or scroll linkage. The art is anchored
- * to the bottom of the screen, so a tall phone crops sky and a wide monitor crops nothing
- * important. The darkest land keeps ink labels above 4.5:1, so a shortcut stays readable
- * wherever it is dropped. */
+/* A bright beach from above. The still paints first and stays wherever the waves can't be drawn; the
+ * canvas lies over it with the same crop, so the first moving frame lines up. The water and sand are
+ * pale all over, so ink labels stay readable while foam passes behind them. */
 .environment-wallpaper {
   background: var(--shell-ground);
   inset: 0;
@@ -129,28 +127,19 @@ body {
   z-index: 0;
 }
 
-.environment-wallpaper > .wallpaper-art {
+.wallpaper-still img,
+.wallpaper-waves {
   block-size: 100%;
   display: block;
   inline-size: 100%;
   inset: 0;
+  object-fit: cover;
+  object-position: 58% 50%;
   position: absolute;
 }
 
-.wallpaper-sky { fill: var(--shell-ground); }
-.wallpaper-cloud { fill: #ffffff; }
-.wallpaper-cloud-shade { fill: #d4ecfb; }
-.wallpaper-range { fill: #a9d9f2; }
-.wallpaper-far-volcano { fill: #6aa7dc; }
-.wallpaper-far-volcano-lit { fill: #86bbe6; }
-.wallpaper-volcano { fill: #5b93cf; }
-.wallpaper-volcano-lit { fill: #77a8dc; }
-.terrace-back { fill: #93d26e; }
-.terrace-bund-back { fill: #addf89; }
-.terrace-front { fill: #77c455; }
-.terrace-bund-front { fill: #93d26e; }
-.wallpaper-bank-edge { fill: #6ab84f; }
-.wallpaper-bank { fill: #5fae46; }
+.wallpaper-waves { visibility: hidden; }
+.wallpaper-waves[data-ready="true"] { visibility: visible; }
 
 /* ---------------------------------------------------------------- Status bar */
 
@@ -3248,7 +3237,7 @@ html[data-system-mode] .system-resume-app { box-sizing: border-box; justify-self
 
 /* Tablet Home: a board of widgets. The labelled shelf is the launcher, so Home does not repeat
  * the four apps; it shows who this is, the three cases, and the role history. Like a tablet's
- * home screen it starts at the top and leaves the terraces of the wallpaper below it. The status
+ * home screen it starts at the top and leaves the wallpaper in view below it. The status
  * bar keeps the date and time, so Home has no clock line of its own. */
 html[data-system-mode="tablet"] .system-home-screen .system-launcher,
 html[data-system-mode="tablet"] .home-clock { display: none !important; }
@@ -3493,10 +3482,11 @@ html[data-system-mode="tablet"] nav.tablet-shelf .tablet-pair-control[aria-press
 .system-recents > .system-recents-empty { position: relative; z-index: 1; }
 
 .system-recents > header h2 { color: var(--shell-ink) !important; font: 650 1.4rem/1.15 var(--font-body), sans-serif !important; letter-spacing: -.01em; margin: 0; }
-.system-recents > header p { color: var(--shell-ink-muted) !important; font: var(--type-label) !important; letter-spacing: 0 !important; margin: 4px 0 0; text-transform: none !important; }
+/* This text lies on the moving water, so it is full ink, not the muted one. */
+.system-recents > header p { color: var(--shell-ink) !important; font: var(--type-label) !important; letter-spacing: 0 !important; margin: 4px 0 0; text-transform: none !important; }
 /* Closing the last card lands here, so the empty state lines up with the heading above it: in the
  * heading's centred 1120px column on a desktop, flush with it on tablet and phone. */
-.system-recents-empty { color: var(--shell-ink-muted); font: var(--type-body); margin: 0 auto; max-width: 1120px; padding: 0; }
+.system-recents-empty { color: var(--shell-ink); font: var(--type-body); margin: 0 auto; max-width: 1120px; padding: 0; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-recents-empty { margin: 0; }
 
 .system-recent-card { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -4230,11 +4220,12 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .product-links-
  * pixel speaker that opens three joined keys. The visual stays compact; touch modes widen the hit
  * area to 44 px without making the bar taller. */
 .system-tray { align-items: center; display: flex; gap: 6px; justify-self: end; min-width: 0; position: relative; }
-.sound-control { position: relative; }
+.sound-control { display: flex; position: relative; }
 /* In the bar the panel hangs from the tray's right edge, so it stays on screen even on a 262 px
  * phone, where the speaker sits mid-bar beside the clock. */
 .system-tray .sound-control { position: static; }
-.sound-control-toggle {
+/* The wallpaper's pause key is the sound key's twin beside it. */
+:is(.sound-control-toggle, .wallpaper-motion) {
   align-items: center;
   background: transparent !important;
   border: 1px solid transparent !important;
@@ -4247,15 +4238,22 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .product-links-
   position: relative;
   width: 28px;
 }
-.sound-control-toggle:hover { background: var(--surface-2) !important; border-color: var(--line-ink) !important; }
+:is(.sound-control-toggle, .wallpaper-motion):hover { background: var(--surface-2) !important; border-color: var(--line-ink) !important; }
+.wallpaper-motion:active,
 .sound-control-toggle:active,
 .sound-control[data-open] .sound-control-toggle { background: var(--recessed) !important; border-color: var(--line-ink) !important; box-shadow: var(--bevel-inset); }
-.sound-control-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.sound-glyph { block-size: 16px; fill: currentColor; inline-size: 16px; }
+:is(.sound-control-toggle, .wallpaper-motion):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.sound-glyph, .wallpaper-motion-glyph { block-size: 16px; fill: currentColor; inline-size: 16px; }
 .sound-control[data-level="off"] .sound-glyph { color: var(--shell-ink-muted); }
 /* The bar starts at the screen's top edge, so the touch area grows downward to stay 44 px on screen. */
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-toggle { z-index: 1; }
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-toggle::before { content: ""; inset: -10px -9px -20px; position: absolute; }
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.sound-control-toggle, .wallpaper-motion) { z-index: 1; }
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.sound-control-toggle, .wallpaper-motion)::before { content: ""; inset: -10px -9px -20px; position: absolute; }
+/* Their 44px touch areas sit side by side, never over each other. */
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-tray .wallpaper-motion { margin-inline-end: 12px; }
+/* The narrowest phones have room for the name, two keys and the time, so the date steps aside. */
+@media (max-width: 359px) { html[data-system-mode="phone"][data-system-surface="home"] .system-status-date { display: none; } }
+/* A small tablet needs the room for the open app's name; Home keeps the date. */
+@media (max-width: 680px) { html[data-system-mode="tablet"][data-system-surface="application"] .system-status-date { display: none; } }
 
 .sound-control-panel {
   background: var(--raised);
@@ -4293,9 +4291,13 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-keys button { min-height: 44px; }
 
 /* A landscape phone hides the status bar, so its sound level moves to the Recents header. */
-.system-recents .sound-control-recents { display: none; }
+.system-recents :is(.sound-control-recents, .wallpaper-motion-recents) { display: none; }
 @media (orientation: landscape) and (max-height: 500px) {
-  html[data-system-mode="phone"] .system-recents .sound-control-recents { display: block; margin-inline-start: auto; }
+  html[data-system-mode="phone"] .system-recents > header { align-items: center; display: flex; gap: 0; }
+  html[data-system-mode="phone"] .system-recents .sound-control-recents { display: flex; margin-inline-start: auto; }
+  html[data-system-mode="phone"] .system-recents > header > .wallpaper-motion-recents:not(:hover, :active) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+  html[data-system-mode="phone"] .system-recents > header > .wallpaper-motion-recents { block-size: 44px; border-radius: 0 !important; display: inline-flex; flex: none; inline-size: 44px; margin-inline: auto 8px; }
+  html[data-system-mode="phone"] .system-recents .wallpaper-motion-recents + .sound-control-recents { margin-inline-start: 0; }
 }
 
 /* Lift: what is held casts a longer, lighter hard shadow down-right and rises a little up-left,

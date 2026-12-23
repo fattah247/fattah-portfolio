@@ -101,6 +101,42 @@ export const glyphMaps = {
     "................",
     "................",
   ],
+  "waves-pause": [
+    "................",
+    "..##......##....",
+    ".####....####...",
+    "##..##..##..##..",
+    "#....####....##.",
+    "......##......##",
+    "................",
+    "....###..###....",
+    "....###..###....",
+    "....###..###....",
+    "....###..###....",
+    "....###..###....",
+    "....###..###....",
+    "................",
+    "................",
+    "................",
+  ],
+  "waves-play": [
+    "................",
+    "..##......##....",
+    ".####....####...",
+    "##..##..##..##..",
+    "#....####....##.",
+    "......##......##",
+    "................",
+    ".....##.........",
+    ".....####.......",
+    ".....######.....",
+    ".....######.....",
+    ".....####.......",
+    ".....##.........",
+    "................",
+    "................",
+    "................",
+  ],
   "start-over": [
     "................",
     "................",
@@ -393,6 +429,11 @@ export function ArrowIcon({ className = "inline-icon" }: IconProps) {
 /** Run: a solid play triangle; while running it becomes two pause bars. */
 export function PlayIcon({ paused = false, className = "inline-icon" }: IconProps & { paused?: boolean }) {
   return glyph(paused ? "pause" : "play", className);
+}
+
+/** The wallpaper's waves over what a press does: pause bars while they move, a play triangle while still. */
+export function WallpaperMotionIcon({ playing }: { playing: boolean }) {
+  return glyph(playing ? "waves-pause" : "waves-play", "wallpaper-motion-glyph");
 }
 
 /** Start over: back to the start (a bar, and two triangles running to it). */

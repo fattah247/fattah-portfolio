@@ -82,12 +82,14 @@ describe("environment stylesheet contract", () => {
     }
   });
 
-  it("keeps the wallpaper static", () => {
+  it("moves the wallpaper only on its canvas, which the visitor can pause", () => {
     for (const { body, selector } of rules(environment)) {
-      if (!/wallpaper|terrace/.test(selector)) continue;
+      if (!/wallpaper/.test(selector) || /wallpaper-motion/.test(selector)) continue;
       expect(body, selector).not.toMatch(/\b(animation|transition|transform)\s*:/);
     }
     expect(environment).not.toMatch(/--parallax/);
+    expect(readFileSync(resolve("lib/wallpaper/tide.ts"), "utf8")).toMatch(/if \(wallpaperMotion\(\) === "playing"\) request = /);
+    expect(readFileSync(resolve("components/system-shell.tsx"), "utf8").match(/<WallpaperMotionControl/g)).toHaveLength(2);
   });
 
   it("marks meaning with lamps and markers, never with coloured side stripes", () => {
