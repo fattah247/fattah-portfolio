@@ -6,24 +6,24 @@
   --font-mono: "IBM Plex Mono";
 
   /* Surfaces and ink */
-  --paper: #f4f9fd;
-  --paper-raised: #ffffff;
-  --paper-recessed: #d9ecfa;
-  --paper-cool: #eaf5fd;
-  --paper-warm: #eaf5fd;
+  --paper: #eff5f7;
+  --paper-raised: #f8fbfb;
+  --paper-recessed: #d8e6eb;
+  --paper-cool: #e8f0f3;
+  --paper-warm: #e8f0f3;
   --surface: var(--paper-raised);
   --ink: #2a2433;
-  --ink-secondary: #4a5a6e;
-  --ink-tertiary: #556578;
-  --rule: #d6e6f3;
-  --rule-strong: #8fb3d1;
-  --baseline: #4a5a6e;
-  --baseline-wash: #e8f1f8;
+  --ink-secondary: #3b4859;
+  --ink-tertiary: #4b596b;
+  --rule: #d5e1e7;
+  --rule-strong: #9db5c1;
+  --baseline: #3b4859;
+  --baseline-wash: #e3ecef;
 
   /* Causal and semantic state */
-  --designed: #2f5bd3;
-  --designed-bright: #5c84ec;
-  --designed-wash: #dbe6ff;
+  --designed: #34559f;
+  --designed-bright: #5877c2;
+  --designed-wash: #d8e2f3;
   --confirmed: #17703c;
   --confirmed-wash: #d4f2dc;
   --uncertain: #8a5300;
@@ -31,8 +31,8 @@
   --adverse: #c4372f;
   --adverse-ink: #b3261e;
   --adverse-wash: #ffdcd6;
-  --focus: #2f5bd3;
-  --selection: #cfe0ff;
+  --focus: #34559f;
+  --selection: #d3def0;
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -67,8 +67,8 @@
   /* Depth */
   --window-shadow: 3px 3px 0 rgb(42 36 51 / 18%);
   --window-shadow-active: 4px 4px 0 rgb(42 36 51 / 28%);
-  --control-shadow-raised: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #8fb3d1;
-  --control-shadow-pressed: inset 1px 1px 0 #8fb3d1, inset -1px -1px 0 #ffffff;
+  --control-shadow-raised: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9db5c1;
+  --control-shadow-pressed: inset 1px 1px 0 #9db5c1, inset -1px -1px 0 #ffffff;
   --icon-shadow: none;
 
   /* Motion: everything eases out (most of the travel at the start), so it reads as quick. */
