@@ -4974,3 +4974,5 @@ html[data-system-mode="phone"] .phone-system-navigation, html[data-system-mode="
   html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .case-entry, .selected-work-window .evidence-card, .home-action):active { scale: none; }
 }
 
+/* Until the page hydrates and sets data-workspace-paired, a direct link shows its app without Home on top. */
+html[data-system-surface="application"]:not([data-workspace-paired]) .system-home-screen { display: none !important; }
