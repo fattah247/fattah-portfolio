@@ -27,6 +27,37 @@ const cascadeOffsets: Record<PortfolioAppId, [number, number]> = {
   contact: [150, 48],
 };
 
+const edgeGap = 12;
+type Opening = Pick<WindowFrameOptions, "appId" | "defaultHeight" | "defaultWidth">;
+
+/** Where a window opens: centred between the bars, moved by its app's step in a light cascade, so two windows never land exactly on top of each other. */
+export function openingRect({ appId, defaultHeight, defaultWidth }: Opening, viewportWidth: number, bounds: { bottom: number; top: number }): FrameRect {
+  const [offsetX, offsetY] = appId ? cascadeOffsets[appId] : [0, 0];
+  const width = Math.min(defaultWidth, viewportWidth - (viewportWidth > 760 ? 96 : 24));
+  const height = Math.min(defaultHeight, bounds.bottom - bounds.top - 24);
+  const centredX = Math.round((viewportWidth - width) / 2) + offsetX;
+  const centredY = Math.round(bounds.top + (bounds.bottom - bounds.top - height) / 2) + offsetY;
+  return {
+    height,
+    width,
+    x: Math.min(Math.max(edgeGap, centredX), Math.max(edgeGap, viewportWidth - width - edgeGap)),
+    y: Math.min(Math.max(bounds.top, centredY), Math.max(bounds.top, bounds.bottom - height - edgeGap)),
+  };
+}
+
+/** `openingRect` on a desktop, as CSS: the server can't measure the screen, so the browser works it out for the first paint. */
+export function openingStyle({ appId, defaultHeight, defaultWidth }: Opening) {
+  const [offsetX, offsetY] = appId ? cascadeOffsets[appId] : [0, 0];
+  const top = "max(46px, var(--os-topbar) + 10px)";
+  const bottom = "(100vh - var(--os-taskbar) - 10px)";
+  return {
+    "--window-height": `min(${defaultHeight}px, ${bottom} - ${top} - 24px)`,
+    "--window-width": `min(${defaultWidth}px, 100vw - 96px)`,
+    "--window-x": `clamp(${edgeGap}px, (100vw - var(--window-width)) / 2 + ${offsetX}px, 100vw - var(--window-width) - ${edgeGap}px)`,
+    "--window-y": `clamp(${top}, (${top} + ${bottom} - var(--window-height)) / 2 + ${offsetY}px, ${bottom} - var(--window-height) - ${edgeGap}px)`,
+  };
+}
+
 export const windowResizeEdges: ResizeEdge[] = ["top", "right", "bottom", "left", "top-left", "top-right", "bottom-left", "bottom-right"];
 
 function usesCompactWindowModel() {
@@ -68,21 +99,7 @@ export function useWindowFrame({
       return serverSafeRect;
     }
 
-    const bounds = workspaceBounds();
-    const horizontalGutter = window.innerWidth > 760 ? 96 : 24;
-    const width = Math.min(defaultWidth, window.innerWidth - horizontalGutter);
-    const height = Math.min(defaultHeight, bounds.bottom - bounds.top - 24);
-    // Each app opens at its own place in a light cascade, so two windows never land exactly on
-    // top of each other and the desktop stays visible around a smaller one.
-    const [offsetX, offsetY] = appId ? cascadeOffsets[appId] : [0, 0];
-    const centredX = Math.round((window.innerWidth - width) / 2) + offsetX;
-    const centredY = Math.round(bounds.top + (bounds.bottom - bounds.top - height) / 2) + offsetY;
-    return {
-      height,
-      width,
-      x: Math.min(Math.max(12, centredX), Math.max(12, window.innerWidth - width - 12)),
-      y: Math.min(Math.max(bounds.top, centredY), Math.max(bounds.top, bounds.bottom - height - 12)),
-    };
+    return openingRect({ appId, defaultHeight, defaultWidth }, window.innerWidth, workspaceBounds());
   }
 
   const initialRect = serverSafeRect;
@@ -106,6 +123,7 @@ export function useWindowFrame({
     startY: number;
   }>({ kind: "idle", pointerId: -1, rect: initialRect, startX: 0, startY: 0 });
   const [rect, setRect] = useState<FrameRect>(initialRect);
+  const [placed, setPlaced] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [resizing, setResizing] = useState(false);
@@ -151,6 +169,7 @@ export function useWindowFrame({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) setRect(clamp(saved));
     else resetFrame();
+    setPlaced(true);
   // The first client pass must match the server. The viewport-aware rect is applied only after hydration.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -538,12 +557,14 @@ export function useWindowFrame({
     snapCandidate,
     snapTo,
     style: {
-      "--window-height": `${rect.height}px`,
       "--window-min-height": `${minHeight}px`,
       "--window-min-width": `${minWidth}px`,
-      "--window-width": `${rect.width}px`,
-      "--window-x": `${rect.x}px`,
-      "--window-y": `${rect.y}px`,
+      ...(placed ? {
+        "--window-height": `${rect.height}px`,
+        "--window-width": `${rect.width}px`,
+        "--window-x": `${rect.x}px`,
+        "--window-y": `${rect.y}px`,
+      } : openingStyle({ appId, defaultHeight, defaultWidth })),
     } as CSSProperties,
     titlebarProps: {
       windowManagement,
