@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PortfolioHeader } from "@/components/portfolio-header";
 import { PortfolioWorkspace } from "@/components/portfolio-workspace";
-import { getGithubProjects } from "@/lib/github-projects";
+import { getGithubProjects, githubProjectMetadata } from "@/lib/github-projects";
 
 type GithubProjectPageProps = {
   params: Promise<{ repository: string }>;
@@ -11,8 +11,7 @@ type GithubProjectPageProps = {
 export async function generateMetadata({ params }: GithubProjectPageProps): Promise<Metadata> {
   const { repository } = await params;
   const github = await getGithubProjects();
-  const project = github.projects.find((item) => item.id.toLocaleLowerCase() === repository.toLocaleLowerCase());
-  return { title: project?.displayName ?? "Project", description: project?.description ?? "A public project by Muhammad A. Fattah." };
+  return githubProjectMetadata(github.projects, repository);
 }
 
 export default async function GithubProjectPage({ params }: GithubProjectPageProps) {

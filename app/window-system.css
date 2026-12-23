@@ -1514,7 +1514,7 @@ html[data-system-mode="computer"] .desktop-object:active .evidence-polaroid {
 
 .product-links-search input::placeholder {
   color: var(--ink-tertiary);
-  opacity: .68;
+  opacity: 1;
 }
 
 .product-links-search input::-webkit-search-cancel-button {
@@ -1576,7 +1576,6 @@ html[data-system-mode="computer"] .desktop-object:active .evidence-polaroid {
   padding: 30px 0;
 }
 
-.product-link-id,
 .product-links-list small {
   color: var(--ink-secondary);
   font-family: var(--font-mono), monospace;

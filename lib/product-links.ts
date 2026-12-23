@@ -101,8 +101,8 @@ export function groupProductLinks(products: IndexedProductLink[]): ProductLinkGr
 export const productLinks = [
   { id: "PL-001", name: "MacBook Pro M1", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/4AyN7QPPWa", preferred: true }] },
   { id: "PL-002", name: "iPhone 17 Pro", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/60Q1JBc5iy", preferred: true }] },
-  { id: "PL-003", name: "Kepala Charger UGREEN", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/9UztTiazCc", preferred: true }] },
-  { id: "PL-004", name: "Kepala Charger Dual Port UGREEN", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/7prfUt16xt", preferred: true }] },
+  { id: "PL-003", name: "UGREEN charger", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/9UztTiazCc", preferred: true }] },
+  { id: "PL-004", name: "UGREEN dual-port charger", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/7prfUt16xt", preferred: true }] },
   { id: "PL-005", name: "DAC USB-C FIIO JA11", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/BSEMhKU7C", preferred: true }] },
   { id: "PL-006", name: "Earphone KINERA WYVERN", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/4LHnKPWhEk", preferred: true }] },
   { id: "PL-007", name: "Mouse Rexus Flow QZ30", offers: [{ marketplace: "shopee", href: "https://s.shopee.co.id/70IYVPHEXc", preferred: true }] },

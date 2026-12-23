@@ -338,11 +338,13 @@ export function WorkspaceManagerProvider({ children }: { children: ReactNode }) 
   // Values are overwritten in place: removing them between commits would let child layout
   // effects (window geometry, minimize vectors) measure against unstyled system chrome.
   useLayoutEffect(() => {
+    // Until the first sync the state is the server's guess; the first-paint script has set the real mode.
+    if (!state.modeReady) return;
     document.documentElement.dataset.systemMode = state.mode;
     document.documentElement.dataset.systemSurface = state.surface;
     document.documentElement.dataset.systemApp = activeApp ?? "none";
     document.documentElement.dataset.workspacePaired = String(paired);
-  }, [activeApp, paired, state.mode, state.surface]);
+  }, [activeApp, paired, state.mode, state.modeReady, state.surface]);
   // A phone keeps one history entry per visible level, so the page's Back and the system back
   // gesture agree. Layout timing hands history over before any document syncs its stack.
   useLayoutEffect(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { appForWindow, useOptionalWorkspaceManager, type WorkspaceWindowId, type WorkspaceWindowState } from "./workspace-manager";
 import { windowResizeEdges, type useWindowFrame } from "./use-window-frame";
 
@@ -14,6 +14,26 @@ type ApplicationFrameProps = HTMLAttributes<HTMLElement> & {
   resizeHandleProps?: ReturnType<typeof useWindowFrame>["resizeHandleProps"];
   "data-window-state"?: WorkspaceWindowState;
 };
+
+const FrontWindowContext = createContext<boolean | null>(null);
+
+/** Shares whether a window is the one in front with the headings inside it. */
+export const FrontWindowProvider = FrontWindowContext.Provider;
+
+/**
+ * The aria-level a window's title needs so a view has one h1: the front window's title, or
+ * the page's own when no window holds it. The tag stays, so the title looks the same either way.
+ */
+export function useTitleLevel(tagLevel: 1 | 2) {
+  const front = useContext(FrontWindowContext);
+  const level = front === false ? 2 : 1;
+  return level === tagLevel ? undefined : level;
+}
+
+/** A window's main heading, levelled by useTitleLevel. */
+export function WindowTitle({ as: Tag = "h1", tabIndex = -1, ...props }: ComponentPropsWithRef<"h1"> & { as?: "h1" | "h2" }) {
+  return <Tag {...props} aria-level={useTitleLevel(Tag === "h1" ? 1 : 2)} data-window-title="" tabIndex={tabIndex} />;
+}
 
 const scrollOwnerSelector = ".portfolio-window-content, .embedded-case-workspace, .github-project-preview, .experience-brief-content, .product-links-app-content, .evidence-route-content";
 
@@ -122,6 +142,27 @@ export function ApplicationFrame({ as: Element = "section", children, chrome, do
   const state = props["data-window-state"] ?? (initialVisible && !workspace?.modeReady ? "active" : workspace?.stateFor(windowId) ?? "active");
   // A blurred desktop window is still on screen, like a Mac window behind the front one: it takes the click that brings it forward.
   const hidden = state === "background" || state === "minimized" || state === "closed";
+  // Opening a window puts keyboard focus on its document's title, as a case does, so Tab goes on
+  // into the content rather than back through the taskbar. Bringing a window forward moves nothing.
+  const [seenState, setSeenState] = useState(state);
+  const [focusPending, setFocusPending] = useState(state === "active");
+  if (state !== seenState) {
+    setSeenState(state);
+    setFocusPending(state === "active" && seenState === "closed");
+  }
+  useEffect(() => {
+    if (!focusPending) return;
+    const timer = window.setTimeout(() => {
+      setFocusPending(false);
+      const frame = ownedRef.current;
+      const title = frame?.querySelector<HTMLElement>("[data-window-title]");
+      if (!frame || !title || frame.dataset.windowState !== "active") return;
+      const current = document.activeElement;
+      if (current && current !== frame && frame.contains(current)) return;
+      title.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [focusPending, ownedRef]);
   // A desktop window minimizes into its own dock icon and restores out of it. The vector is
   // measured from the untransformed layout box, so a transition already in flight is irrelevant.
   useLayoutEffect(() => {
@@ -138,6 +179,6 @@ export function ApplicationFrame({ as: Element = "section", children, chrome, do
   return <Element {...props} ref={ownedRef} data-window-state={state} aria-hidden={hidden || undefined} inert={hidden} tabIndex={props.tabIndex ?? -1}>
     {chrome}
     {resizeHandleProps && (!workspace || workspace.mode === "computer") ? windowResizeEdges.map((edge) => <span key={edge} {...resizeHandleProps(edge)} />) : null}
-    {children}
+    <FrontWindowProvider value={state === "active"}>{children}</FrontWindowProvider>
   </Element>;
 }

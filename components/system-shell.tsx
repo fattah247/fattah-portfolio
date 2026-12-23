@@ -544,7 +544,7 @@ export function SystemShell() {
         <Wallpaper />
         <header>
           <div>
-            <h2>Recents</h2>
+            <h2 aria-level={1}>Recents</h2>
             <p>{runningApps.length ? `${runningApps.length} ${runningApps.length === 1 ? "app" : "apps"} open` : "No apps open"}</p>
           </div>
           {/* A landscape phone hides the status bar, so its sound level lives here instead. */}

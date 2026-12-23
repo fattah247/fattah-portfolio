@@ -987,7 +987,8 @@ describe("CounterfactualHome", () => {
     fireEvent.click(screen.getByRole("link", { name: /Open TrustGate Android project preview/i }));
     const workWindow = screen.getByRole("region", { name: "Projects window" });
     expect(workWindow.getAttribute("data-view")).toBe("github-project");
-    fireEvent.pointerDown(within(workWindow).getByRole("heading", { level: 2, name: "TrustGate Android" }));
+    // The preview's title is the front window's, so it reads as the view's h1.
+    fireEvent.pointerDown(within(workWindow).getByRole("heading", { level: 1, name: "TrustGate Android" }));
 
     fireEvent.click(phoneNavigation.getByRole("button", { name: "Back" }));
     act(() => vi.advanceTimersByTime(340));

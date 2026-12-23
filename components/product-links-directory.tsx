@@ -24,7 +24,6 @@ const letterIndexThreshold = 12;
 function ProductRow({ product }: { product: IndexedProductLink }) {
   return (
     <li className="product-link-row">
-      <span className="product-link-id">{product.id}</span>
       <div className="product-link-copy">
         <strong className="product-link-name">{product.name}</strong>
       </div>
@@ -71,7 +70,6 @@ export function ProductLinksDirectory({ links }: { links: ProductLink[] }) {
   const hasQuery = query.trim().length > 0;
   const hasFilter = marketplace !== "all";
   const visibleGroups = useMemo(() => groupProductLinks(results), [results]);
-  const visibleOfferCount = results.reduce((total, product) => total + product.offers.length, 0);
 
   return (
     <section className="product-links-directory" aria-label="Product links">
@@ -93,7 +91,7 @@ export function ProductLinksDirectory({ links }: { links: ProductLink[] }) {
             event.stopPropagation();
             setQuery("");
           }}
-          placeholder="Search product or marketplace"
+          placeholder="Search products"
           ref={searchRef}
           type="search"
           value={query}
@@ -111,7 +109,7 @@ export function ProductLinksDirectory({ links }: { links: ProductLink[] }) {
         </button>)}
       </div> : null}
       <p className="product-links-count" role="status">
-        {`${results.length} ${results.length === 1 ? "product" : "products"} · ${visibleOfferCount} ${visibleOfferCount === 1 ? "link" : "links"}`}
+        {`${results.length} ${results.length === 1 ? "product" : "products"}`}
       </p>
 
       {results.length ? (
@@ -136,7 +134,7 @@ export function ProductLinksDirectory({ links }: { links: ProductLink[] }) {
         <div className="product-links-empty" id="product-link-results">
           <div>
             <p>{hasQuery ? `No product matches “${query.trim()}”.` : hasFilter ? `No ${marketplaceLabel(marketplace)} links are published yet.` : "No product links are published yet."}</p>
-            {hasQuery || hasFilter ? <span>{hasQuery ? "Try another product name, ID, or marketplace." : "Choose another marketplace."}</span> : null}
+            {hasQuery || hasFilter ? <span>{hasQuery ? "Try another product name or marketplace." : "Choose another marketplace."}</span> : null}
           </div>
         </div>
       )}

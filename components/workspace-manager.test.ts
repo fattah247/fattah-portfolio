@@ -1,5 +1,8 @@
+import { cleanup, render } from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import {
+  WorkspaceManagerProvider,
   appForWindow,
   initialWorkspaceState,
   modeForViewport,
@@ -339,5 +342,21 @@ describe("appForWindow", () => {
     expect(appForWindow("experience")).toBe("experience");
     expect(appForWindow("contact")).toBe("contact");
     expect(appForWindow("products")).toBe("products");
+  });
+});
+
+describe("WorkspaceManagerProvider", () => {
+  it("never replaces the mode set before the first paint with the server's guess", () => {
+    const root = document.documentElement;
+    const mode = modeForViewport(window.innerWidth, window.innerHeight);
+    expect(mode).not.toBe(initialWorkspaceState.mode);
+    root.dataset.systemMode = mode;
+    const changes = new MutationObserver(() => {});
+    changes.observe(root, { attributeFilter: ["data-system-mode"], attributeOldValue: true });
+    render(createElement(WorkspaceManagerProvider, null, "Page"));
+    expect(changes.takeRecords().map((change) => change.oldValue)).not.toContain("computer");
+    expect(root.dataset).toMatchObject({ systemApp: "none", systemMode: mode, systemSurface: "home", workspacePaired: "false" });
+    changes.disconnect();
+    cleanup();
   });
 });

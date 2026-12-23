@@ -76,10 +76,13 @@ describe("a window back on the desktop from a tablet", () => {
       top: document.documentElement.dataset.systemMode === "computer" ? window.innerHeight - 40 : 0,
     });
     Object.assign(window, { innerWidth: 1280, innerHeight: 800 });
+    // The first-paint script sets the mode before the page hydrates; the provider waits for it.
+    document.documentElement.dataset.systemMode = "computer";
   });
   afterEach(() => {
     cleanup();
     document.body.innerHTML = "";
+    delete document.documentElement.dataset.systemMode;
     Object.assign(window, { innerWidth: viewport.width, innerHeight: viewport.height });
     vi.useRealTimers();
   });
