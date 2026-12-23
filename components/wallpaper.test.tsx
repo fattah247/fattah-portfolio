@@ -30,7 +30,7 @@ describe("wallpaper", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('src="/wallpaper/waves-wide.webp"');
     expect(html).toContain('srcSet="/wallpaper/waves-tall.webp"');
-    expect(html).toMatch(/<img alt=""[^>]*height="640"[^>]*width="1536"/);
+    expect(html).toMatch(/<img alt=""[^>]*height="1280"[^>]*width="3072"/);
     expect(html).not.toContain("<canvas");
   });
 

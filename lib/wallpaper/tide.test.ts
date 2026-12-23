@@ -10,6 +10,8 @@ let now = 0;
 let hidden = false;
 let reduced = false;
 let stops: (() => void)[] = [];
+let fades: { onfinish?: () => void }[] = [];
+const drawImage = vi.fn();
 
 /** Plays the screen forward, one refresh every `gap` milliseconds. */
 function play(ms: number, gap = 1000 / 60) {
@@ -23,7 +25,7 @@ function play(ms: number, gap = 1000 / 60) {
 
 function wallpaper() {
   const element = document.createElement("div");
-  Object.defineProperties(element, { clientHeight: { value: 900 }, clientWidth: { value: 1440 } });
+  Object.defineProperties(element, { clientHeight: { value: 900 }, clientWidth: { configurable: true, value: 1440 } });
   element.getBoundingClientRect = () => new DOMRect(0, 0, 1440, 900);
   document.body.append(element);
   return element;
@@ -56,6 +58,7 @@ beforeEach(() => {
   now = 0;
   hidden = false;
   reduced = false;
+  fades = [];
   let id = 0;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frames.set(++id, callback); return id; });
@@ -63,6 +66,8 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", (query: string) => ({ addEventListener() {}, matches: query.includes("reduced-motion") && reduced, removeEventListener() {} }));
   vi.stubGlobal("DOMRect", class { left: number; top: number; right: number; bottom: number; constructor(x: number, y: number, public width: number, public height: number) { this.left = x; this.top = y; this.right = x + width; this.bottom = y + height; } });
   vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage } as unknown as RenderingContext);
+  Element.prototype.animate = vi.fn(() => { const fade = {}; fades.push(fade); return fade as Animation; });
   createWaves.mockImplementation(async () => ({ dispose() {}, draw, resize }));
   document.documentElement.dataset.systemMode = "computer";
 });
@@ -75,6 +80,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   draw.mockReset();
   resize.mockReset();
+  drawImage.mockReset();
   createWaves.mockReset();
   localStorage.clear();
   document.body.replaceChildren();
@@ -84,16 +90,27 @@ afterEach(() => {
 const canvases = () => [...document.querySelectorAll<HTMLCanvasElement>("canvas.wallpaper-waves")];
 
 describe("when the waves run", () => {
-  it("draws about 30 frames a second, from the still's moment, in the wave's own time", async () => {
+  it("draws about 60 frames a second, from the still's moment, in the wave's own time", async () => {
     const { show } = await page();
     await show(wallpaper());
     expect(draw).toHaveBeenCalledTimes(1);
     expect(draw).toHaveBeenLastCalledWith(26.2);
     expect(canvases()[0].dataset.ready).toBe("true");
     play(2000);
-    expect(draw.mock.calls.length).toBeGreaterThan(50);
-    expect(draw.mock.calls.length).toBeLessThan(65);
+    expect(draw.mock.calls.length).toBeGreaterThan(105);
+    expect(draw.mock.calls.length).toBeLessThan(125);
     expect(draw.mock.lastCall![0]).toBeCloseTo(28.2, 0);
+  });
+
+  it("is laid out see-through before it shows, or its fade over the still would be skipped", async () => {
+    const { show } = await page();
+    const element = wallpaper();
+    const measured: (string | undefined)[] = [];
+    Object.defineProperty(element, "clientWidth", { get: () => { const canvas = element.querySelector("canvas"); if (canvas) measured.push(canvas.dataset.ready); return 1440; } });
+    await show(element);
+    expect(measured[0]).toBeUndefined();
+    expect(measured.length).toBeGreaterThan(0);
+    expect(canvases()[0].dataset.ready).toBe("true");
   });
 
   it("moves its one canvas to the wallpaper on show and carries on from the same moment", async () => {
@@ -164,8 +181,24 @@ describe("when the waves run", () => {
     await show(wallpaper());
     play(4000);
     expect(resize).toHaveBeenCalledTimes(1);
-    play(8000, 33.4);
+    play(12_000, 50);
     expect(resize.mock.calls.map(([size]) => size.detail)).toEqual([1, 0.6, 0.35]);
+  });
+
+  it("fades the last picture out over the thinner one, which is drawn before it can be seen", async () => {
+    const { show } = await page();
+    await show(wallpaper());
+    play(4000);
+    const done: string[] = [];
+    drawImage.mockImplementation(() => done.push("copy"));
+    resize.mockImplementation(() => done.push("resize"));
+    draw.mockImplementation(() => done.push("draw"));
+    for (let i = 0; i < 400 && !fades.length; i += 1) play(30, 50);
+    const step = done.indexOf("copy");
+    expect(done.slice(step - 1, step + 3)).toEqual(["draw", "copy", "resize", "draw"]);
+    expect(canvases()).toHaveLength(2);
+    fades[0].onfinish?.();
+    expect(canvases()).toHaveLength(1);
   });
 
   it("keeps the still and takes the control away where the waves can't be drawn", async () => {
@@ -211,6 +244,13 @@ describe("the runner's two judgements", () => {
     expect(isStruggling(Array(90).fill(33.3), 33.3)).toBe(false);
     expect(isStruggling(Array(90).fill(8.3), 8.3)).toBe(false);
     expect(isStruggling([...Array(88).fill(16.7), 100, 100], 16.7)).toBe(false);
-    expect(isStruggling(Array(90).fill(33.3), 16.7)).toBe(true);
+    expect(isStruggling(Array(90).fill(50), 16.7)).toBe(true);
+    expect(isStruggling(Array.from({ length: 90 }, (_, i) => (i % 2 ? 16.7 : 33.3)), 16.7)).toBe(true);
+  });
+
+  it("takes a steady 30 a second for a browser saving power, which fewer dots wouldn't help", async () => {
+    const { isStruggling } = await page();
+    expect(isStruggling(Array(90).fill(33.3), 16.7)).toBe(false);
+    expect(isStruggling([...Array(85).fill(33.3), 16.7, 50, 16.7, 50, 33.3], 16.7)).toBe(false);
   });
 });

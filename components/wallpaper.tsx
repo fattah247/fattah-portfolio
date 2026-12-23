@@ -16,9 +16,9 @@ export function Wallpaper({ showing }: { showing: boolean }) {
   return (
     <div aria-hidden="true" className="environment-wallpaper" ref={ref}>
       <picture className="wallpaper-still">
-        <source height="800" media="(orientation: portrait)" srcSet="/wallpaper/waves-tall.webp" width="800" />
+        <source height="1600" media="(orientation: portrait)" srcSet="/wallpaper/waves-tall.webp" width="1600" />
         {/* A plain image: Next's image optimisation is metered. */}
-        <img alt="" decoding="async" fetchPriority="high" height="640" src="/wallpaper/waves-wide.webp" width="1536" />
+        <img alt="" decoding="async" fetchPriority="high" height="1280" src="/wallpaper/waves-wide.webp" width="3072" />
       </picture>
     </div>
   );

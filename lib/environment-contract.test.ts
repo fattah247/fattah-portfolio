@@ -82,10 +82,12 @@ describe("environment stylesheet contract", () => {
     }
   });
 
-  it("moves the wallpaper only on its canvas, which the visitor can pause", () => {
+  it("moves the wallpaper only on its canvas, which fades in and which the visitor can pause", () => {
     for (const { body, selector } of rules(environment)) {
       if (!/wallpaper/.test(selector) || /wallpaper-motion/.test(selector)) continue;
-      expect(body, selector).not.toMatch(/\b(animation|transition|transform)\s*:/);
+      const fade = selector.trim().endsWith('.wallpaper-waves[data-ready="true"]') ? "transition: opacity .8s ease-out !important;" : "";
+      if (fade) expect(body, selector).toContain(fade);
+      expect(body.replace(fade, ""), selector).not.toMatch(/\b(animation|transition|transform)\s*:/);
     }
     expect(environment).not.toMatch(/--parallax/);
     expect(readFileSync(resolve("lib/wallpaper/tide.ts"), "utf8")).toMatch(/if \(wallpaperMotion\(\) === "playing"\) request = /);

@@ -8,9 +8,11 @@ import { createWaves, waveStart, type Waves } from "./waves";
  * hidden, while an app fills the screen, or while desktop windows cover the whole wallpaper.
  */
 
-const frameGap = 30;
+/** About 60 pictures a second: every frame of a usual screen, every other one of a 120 Hz screen. */
+const frameGap = 12;
 const coverCheck = 500;
 const settleDelay = 150;
+const stepFade = 800;
 /** Shares of the full detail. A device that can't keep up steps down, and stays there. */
 const details = [1, 0.6, 0.35];
 
@@ -50,7 +52,10 @@ export function isCovered(wallpaper: DOMRect, windows: DOMRect[]) {
 
 /** Whether the device is missing frames, against the gap its screen keeps when nothing is drawn. */
 export function isStruggling(frames: number[], refresh: number) {
-  return frames.reduce((sum, gap) => sum + gap, 0) / frames.length > Math.max(refresh * 1.35, 12);
+  const middle = [...frames].sort((a, b) => a - b)[frames.length >> 1];
+  // A steady 30 a second is the browser saving power, not a slow device: fewer dots would not help.
+  const steady = middle < 36 && frames.filter((gap) => Math.abs(gap - middle) < 5).length > frames.length * 0.9;
+  return !steady && frames.reduce((sum, gap) => sum + gap, 0) / frames.length > Math.max(refresh * 1.35, 21);
 }
 
 const onScreen = ':is(.portfolio-window, .contact-window, .evidence-sheet):is([data-window-state="active"], [data-window-state="clear"], [data-window-state="blurred"])';
@@ -73,6 +78,23 @@ function fit() {
   return true;
 }
 
+/** Fewer dots stand in other places, so the last picture fades out over the new one instead of switching. */
+function stepDown() {
+  if (!canvas || !waves) return;
+  waves.draw(time);
+  const last = document.createElement("canvas");
+  last.className = canvas.className;
+  last.dataset.ready = "true";
+  last.width = canvas.width;
+  last.height = canvas.height;
+  last.getContext("2d")?.drawImage(canvas, 0, 0);
+  canvas.after(last);
+  level += 1;
+  fit();
+  waves.draw(time);
+  last.animate({ opacity: [1, 0] }, { duration: stepFade, easing: "ease-out" }).onfinish = () => last.remove();
+}
+
 function watchPace(now: number) {
   if (tick) gaps.push(Math.min(now - tick, 100));
   tick = now;
@@ -81,10 +103,7 @@ function watchPace(now: number) {
     gaps = [];
   }
   if (gaps.length < 90) return;
-  if (level < details.length - 1 && isStruggling(gaps, refresh)) {
-    level += 1;
-    fit();
-  }
+  if (level < details.length - 1 && isStruggling(gaps, refresh)) stepDown();
   gaps = [];
 }
 
@@ -113,6 +132,7 @@ function sync() {
   if (!waves || !canvas) { prepare(); return; }
   if (covered()) { timer = window.setTimeout(sync, coverCheck); return; }
   if (canvas.parentElement !== host) host.append(canvas);
+  // fit() measures the page while a new canvas is still see-through; without that it wouldn't fade in.
   if (!fit()) return;
   waves.draw(time);
   canvas.dataset.ready = "true";

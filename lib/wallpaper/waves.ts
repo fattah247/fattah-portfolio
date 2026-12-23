@@ -1,25 +1,33 @@
+import { solveSurf, surfColumns, surfFrom, surfLoop, surfRows, surfWaves, surfWidth } from "./surf";
+
 /*
  * The waves behind the desktop and Home: a bright beach seen from above. A soft ground (water, sand,
  * wet sand) is drawn small and scaled up, then 50,000 to 375,000 dots of foam, water and sand go on
- * top, by screen size. Plain WebGL 1. Every position is measured in screen heights from the top.
+ * top, by screen size. surf.ts works out how the water moves; this draws it. Plain WebGL 1. Every
+ * position is measured in screen heights from the top.
  */
 
 /** The moment the waves start from, and the one the still picture was taken at. */
-export const waveStart = 38;
+export const waveStart = 94.8;
 
 /** The scene is composed for one wide and one tall screen; any other screen crops or extends it
  * around the shore, so the still and the first frame line up at every size. */
 const composedFor = { tall: 390 / 844, wide: 1.6 };
-const shoreAt = 0.58;
+const shoreAt = 0.45;
+/** How far down the shoreline crosses there. */
+const shoreDown = { tall: 0.62, wide: 0.72 };
 
 export type WavesSize = { width: number; height: number; pixelRatio: number; tall: boolean; /** Share of the full detail, 0 to 1: fewer dots and a smaller ground. 0 draws the ground alone. */ detail: number };
 export type Waves = { resize: (size: WavesSize) => void; draw: (time: number) => void; dispose: () => void };
 
+const float = (value: number) => value.toFixed(4);
+
 // uShore is where the shoreline crosses the screen; uView is the left edge and the width of what shows.
 const field = `
 precision highp float;
-uniform float uTime,uShore;
-const float PERIOD=11.;                    // seconds between waves reaching the sand
+uniform float uTime; uniform vec2 uShore;
+uniform highp sampler2D uWater,uFlow,uCarried,uFronts;                    // see SurfTables
+const float FROM=${float(surfFrom)},WIDTH=${float(surfWidth)},COLUMNS=${float(surfColumns)},ROWS=${float(surfRows)},LOOP=${float(surfLoop)},WAVES=${float(surfWaves)};
 const vec2 SEA=vec2(-.62,-.785);          // towards open water
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 vec2 hash2(vec2 p){ float n=hash(p); return vec2(n,hash(p+n+17.1)); }
@@ -30,96 +38,157 @@ float lace(vec2 p){ vec2 i=floor(p),f=fract(p); float a=9.,b=9.;
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); vec2 o=hash2(i+g);
     o=.5+.40*sin(uTime*.22+6.283*o); vec2 r=g+o-f; float d=dot(r,r); if(d<a){b=a;a=d;}else if(d<b)b=d; }
   return sqrt(b)-sqrt(a); }
+const vec2 ALONG=vec2(.785,-.62);          // along the beach
+// The wind turns slowly from one side of the beach to the other and back, over a minute or two.
+float wind(){ return .62*sin(uTime*.047+.9)+.38*sin(uTime*.029+2.1); }
+float blown(){ return -.62/.047*cos(uTime*.047+.9)-.38/.029*cos(uTime*.029+2.1); }   // how far it has carried things along
+// Gusts: darker, rougher patches that cross the water with the wind, some minutes stronger than others.
+float gust(vec2 p){ vec2 q=p+SEA*uTime*.055-ALONG*blown()*.040; vec2 g=vec2(dot(q,ALONG)*1.5,dot(q,SEA)*2.6);
+  return smoothstep(.46,.78,.72*noise(g)+.28*noise(g*2.7+4.))*(.45+.55*noise(vec2(uTime*.040,7.))); }
 float shore(vec2 p){ return dot(p,vec2(.785,-.62)); }
-float offshore(vec2 p){ vec2 q=p-vec2(uShore,.80); float s=dot(q,vec2(.785,-.62));
-  return dot(q,SEA)+.10*sin(s*1.5+.4)+.09*(fbm(p*1.6)-.5); }
-// The wave's own clock: it meets the beach at an angle, so one end arrives first.
-float beat(float s){ return uTime/PERIOD-.10*s-.10*noise(vec2(s*1.3,4.)); }
-// How far wave k climbs the sand, in lobes that differ from wave to wave.
-float climb(float s,float k){ return (.075+.055*hash(vec2(k,3.)))*(.62+.76*noise(vec2(s*2.6,k*3.7))); }
-// Up fast and slowing, then a longer slide back.
-float surge(float u){ return u<.34?sin(1.5708*u/.34):.5+.5*cos(3.1416*(u-.34)/.66); }
-struct Sea{ float foam; float water; float depth; float wet; float light; };
-Sea field(vec2 p){
-  float s=shore(p),d=offshore(p),t=beat(s),k=floor(t),u=fract(t);
-  float top=climb(s,k),run=top*surge(u),edge=d+run+.03;
-  float water=smoothstep(-.005,.005,edge);
-  float carry=exp(-max(edge,0.)*2.6);     // the water near the beach carries its foam with it
-  vec2 q=p+SEA*run*carry;
-  q+=.08*vec2(fbm(q*5.),fbm(q*5.+9.))+.020*vec2(noise(q*21.),noise(q*21.+5.));
-  float thin=.45+.75*noise(q*7.+2.);
-  float web=max(1.-smoothstep(.0,.20*thin,lace(q*8.)),.85*(1.-smoothstep(.0,.26*thin,lace(q*19.+4.))));
-  web*=smoothstep(.10,.48,noise(q*11.)+.16);
-  float fresh=mix(.30,1.,smoothstep(0.,.07,u))*mix(1.,.30,smoothstep(.10,1.,u));
-  float lip=1.-smoothstep(0.,.012+.026*noise(vec2(s*8.,k+uTime*.15)),edge);
-  float f=water*lip*(.30+.55*fresh);
-  f=max(f,water*web*fresh*.70*(1.-smoothstep(.01,.06+.09*smoothstep(0.,.5,u),edge)));
-  float light=0.;
-  for(int n=0;n<3;n++){                   // three waves on their way in
-    float i=float(n),tt=(t+i)/3.,ph=fract(tt),id=floor(tt)*3.+i;
-    float at=.86*pow(1.-ph,1.22)+(1.-ph)*(.11*(noise(vec2(s*1.4+id*9.,id))-.5)+.03*(noise(vec2(s*6.,id))-.5));
-    float b=edge-at,grow=smoothstep(.50,.92,ph);
-    float broken=smoothstep(.30,.72,noise(vec2(s*2.+id*5.,id))*.75+grow*.62);
-    float crest=smoothstep(-.010,.006,b)*(1.-smoothstep(.004,.016+.020*grow,b));
-    float tail=smoothstep(0.,.02,b)*(1.-smoothstep(.02,.05+.11*grow,b))*web;
-    float hand=1.-smoothstep(.96,1.,ph);
-    f=max(f,water*hand*grow*broken*max(crest*.92,tail*.62));
-    light+=hand*smoothstep(.0,.35,ph)*(exp(-pow((b+.018)/.060,2.))-.50*exp(-pow((b+.120)/.080,2.)));
-  }
-  float after=smoothstep(.30,.40,u);
-  float mark=d+top+.03;                   // the line this wave reached
-  f=max(f,(1.-water)*after*(1.-u)*(1.-smoothstep(.0,.006,abs(mark)))*step(.42,noise(vec2(s*38.,k))));
-  float wet=smoothstep(-.02,.012,mark)*after*mix(1.,.55,u);
-  wet=max(wet,smoothstep(-.03,.012,d+climb(s,k-1.)+.03)*.55*(1.-.6*u));
-  return Sea(clamp(f,0.,1.),water,edge,(1.-water)*wet,light);
+float offshore(vec2 p){ vec2 q=p-uShore; float s=dot(q,vec2(.785,-.62));
+  return dot(q,SEA)+.055*sin(s*2.1+.4)+.09*(fbm(p*1.6)-.5); }
+float sq(float x){ return x*x; }
+// A crest is not straight: it bends a little further out.
+float bend(float s,float x){ return .045*(noise(vec2(s*1.5+3.,x*1.2))-.5)*smoothstep(.05,.55,x); }
+// How many seconds later a wave gets to this part of the beach. It comes in at the wind's angle and turns to face the sand.
+// No two waves come from quite the same side. crest() goes with a wave on its way in, so what is drawn from it stays on that wave.
+float crest(float x){ return (uTime+max(x,0.)*13.)/8.; }
+float later(float s,float x){ float own=noise(vec2(crest(x),9.))-.5;
+  return (wind()+1.3*own)*(s-.35)*(1.1+2.0*max(x,0.))+1.3*(noise(vec2(s*1.3,4.))-.5)+1.5*(noise(vec2(s*2.1,crest(x)*.8+20.))-.5); }
+float across(float x){ return (x-FROM)/WIDTH; }
+vec4 look(sampler2D table,float s,float x){ return texture2D(table,vec2(across(x),(uTime-later(s,x))/LOOP)); }
+// The chip blends table points in 256 steps, which shows as jitter in the dots, so for them it's done here.
+vec4 blend(sampler2D table,float at,float time){ float row=time/LOOP*ROWS-.5,i=floor(row);
+  return mix(texture2D(table,vec2(at,(i+.5)/ROWS)),texture2D(table,vec2(at,(i+1.5)/ROWS)),row-i); }
+vec4 place(sampler2D table,float at,float time){ vec4 v=blend(table,at,time); v.x+=v.w; return v; }
+vec4 closely(sampler2D table,float s,float x){ float column=across(x)*COLUMNS-.5,i=floor(column),time=uTime-later(s,x);
+  return mix(blend(table,(i+.5)/COLUMNS,time),blend(table,(i+1.5)/COLUMNS,time),column-i); }
+float slant(){ return .55*wind(); }
+// Eddies roll up in the foam a wave leaves behind and wind it as they go, a row of them, turning either way.
+// size: how far across one is. force: how fast it winds.
+vec2 eddy(vec2 q,float way,float size,float force){ vec2 g=q/size+size*37.; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g),o=hash2(i+size*90.),v=(g-i-.5-.16*(o-.5))*size;
+  float l=length(v)/(size*.42); if(l>1.) return vec2(0.);
+  float a=way*(o.x<.5?-1.:1.)*force*(.35+.65*o.y)*blend(uCarried,across((i.y+.5-size*37.)*size),uTime-later(q.x,(i.y+.5-size*37.)*size)).z*sq(1.-l*l),c=cos(a),n=sin(a);
+  return vec2(c*v.x-n*v.y,n*v.x+c*v.y)-v; }
+// x: how far out. home: which water this is, by where it rests when the sea is still, and how far along the beach.
+struct Sea{ float x; vec2 home; float foam; float depth; float wet; float height; float slope; float speed; float water; float light; float white; };
+Sea field(vec2 p,float fine){
+  float s=shore(p),d=offshore(p),x=d-bend(s,d); vec4 a=fine>.5?closely(uWater,s,x):look(uWater,s,x),b=look(uFlow,s,x);
+  vec2 home=vec2(s-slant()*b.w-.0060*blown(),x+a.x); home+=eddy(home,-1.,.115,.45); home+=eddy(home,-1.,.27,.62);
+  float water=smoothstep(.002,.011,a.z),light=clamp(2.3*b.x-.40*clamp(b.y,-1.2,2.4),-1.,1.);
+  // Fresh foam covers; as it dies, holes open in it until only threads are left.
+  vec2 q=home+.030*vec2(fbm(home*7.),fbm(home*7.+9.)); float hole=.16+min(lace(q*10.),1.)*.95+.34*(noise(home*27.)-.35);
+  if(fine>.5) hole=mix(hole,.16+min(lace(q*23.+4.),1.)*.95+.2*(noise(home*60.)-.35),.5);
+  float foam=a.y*sqrt(a.y)*mix(1.,.25+1.35*noise(vec2(s*2.3,crest(x)*1.3)),smoothstep(.05,.30,x))*(.60+.65*noise(vec2(home.x*3.1,home.y*2.+uTime*.05)));
+  float white=smoothstep(hole,hole+.42,foam*1.45);
+  // Water running back draws the foam and the sand into streaks.
+  float streak=smoothstep(.40,.95,.6*noise(vec2(home.x*52.+3.*noise(home*9.),x*8.))+.5*noise(vec2(home.x*120.,x*16.)));
+  float back=smoothstep(.30,1.1,b.z)*(1.-smoothstep(.10,.34,a.z)); white=max(white*(1.-.5*back),streak*back*.30);
+  return Sea(x,home,a.y,a.z,a.w,b.x,b.y,b.z,water,light,white*water);
 }
 vec3 seaColour(float z,float light){
-  vec3 c=mix(vec3(.862,.948,.930),vec3(.700,.890,.890),smoothstep(0.,.17,z));
-  c=mix(c,vec3(.585,.832,.868),smoothstep(.12,.52,z));
-  c=mix(c,vec3(.545,.785,.862),smoothstep(.45,1.2,z));
-  return c+light*vec3(.034,.036,.030); }
+  vec3 c=mix(vec3(.835,.940,.912),vec3(.660,.880,.872),smoothstep(0.,.20,z));
+  c=mix(c,vec3(.545,.818,.848),smoothstep(.16,.52,z));
+  c=mix(c,vec3(.480,.748,.835),smoothstep(.48,1.0,z));
+  c=mix(c,vec3(.800,.942,.930),clamp(light,0.,1.)*.46);
+  return mix(c,vec3(.375,.665,.770),clamp(-light,0.,1.)*.42); }
 `;
 
 const flatVertex = `attribute vec2 a; varying vec2 v; void main(){ v=a; gl_Position=vec4(a,0.,1.); }`;
 
 const groundFragment = field + `uniform vec2 uView; varying vec2 v; void main(){
-  vec2 p=vec2(uView.x+(v.x*.5+.5)*uView.y,.5-v.y*.5); Sea f=field(p);
-  vec3 sand=mix(vec3(.968,.945,.893),vec3(.950,.916,.848),fbm(p*2.2));
-  sand=mix(sand,vec3(.868,.830,.752),f.wet*.65);
-  vec3 sea=seaColour(f.depth,f.light);
-  float shallow=(1.-smoothstep(.02,.42,f.depth));
-  sea+=vec3(.013)*shallow*(1.-smoothstep(0.,.30,lace(p*vec2(17.,21.)+1.1*vec2(fbm(p*9.+uTime*.05),fbm(p*9.+3.)))));  // light on the sea floor
-  sea*=1.-.055*field(p-vec2(.005,.009)).foam;
+  vec2 p=vec2(uView.x+(v.x*.5+.5)*uView.y,.5-v.y*.5); Sea f=field(p,0.); float s=shore(p),inland=-f.x;
+  vec3 sand=mix(vec3(.952,.918,.848),vec3(.925,.876,.788),fbm(p*2.2));
+  vec2 w=p+.10*vec2(fbm(p*2.6+2.),fbm(p*2.6+8.));                                  // ripples the wind left
+  sand+=.011*sin(dot(w,vec2(.30,.95))*92.)*smoothstep(.34,.68,noise(p*3.1+5.))*smoothstep(.26,.36,inland);
+  // The berm: sand the waves have piled up at the top of their reach, lit on one side.
+  float berm=inland-.245-.030*sin(s*5.+1.)-.03*noise(vec2(s*3.,1.)); sand+=.020*exp(-sq(berm/.022))-.026*exp(-sq((berm+.045)/.030));
+  vec3 soaked=vec3(.815,.752,.655); sand=mix(sand,soaked,f.wet*.72);
+  sand=mix(sand,vec3(.800,.850,.840),.42*smoothstep(.80,1.,f.wet));                // the film left behind mirrors the sky
+  float rough=gust(p)*smoothstep(.20,.60,f.depth);
+  vec3 sea=seaColour(f.depth,f.light)*(1.-vec3(.075,.045,.030)*rough);
+  sea=mix(sea,vec3(.600,.925,.860),.40*smoothstep(.05,.24,f.height)*(1.-f.white));     // sun through the thin top of a wave
+  sea=mix(sea,vec3(.790,.930,.940),.34*smoothstep(.02,.15,f.height)*smoothstep(.5,.8,f.x)*(1.-f.white));   // a swell shows from far out
+  sea=mix(sea,mix(soaked,sea,.36),(1.-smoothstep(.0,.13,f.depth))*.66);            // a thin sheet lets the sand show
+  float carries=smoothstep(.45,1.2,abs(f.speed))*(1.-smoothstep(.12,.40,f.depth));
+  sea=mix(sea,vec3(.845,.805,.715),.40*carries*smoothstep(.35,.75,noise(vec2(f.home.x*26.,f.x*7.))));  // sand stirred up and carried
+  float shallow=smoothstep(.03,.10,f.depth)*(1.-smoothstep(.40,.90,f.depth));
+  vec2 net=p*vec2(21.,27.)+1.5*vec2(fbm(p*9.+uTime*.06),fbm(p*9.+3.-uTime*.05))+f.slope*.22*SEA;
+  sea+=vec3(.036,.038,.030)*shallow*(1.-smoothstep(0.,.34,lace(net)))*(.35+.95*noise(p*6.+uTime*.07));               // light the waves focus on the sea floor
+  sea=mix(sea,vec3(.945,.978,.974),.80*f.white);
   gl_FragColor=vec4(mix(sand,sea,f.water),1.); }`;
 
 const copyFragment = `precision mediump float; varying vec2 v; uniform sampler2D uImage; void main(){ gl_FragColor=texture2D(uImage,v*.5+.5); }`;
 
+// Every dot is one thing for good, a grain of sand or a fleck of water, and only ever fades: nothing
+// switches or jumps between two frames.
 const dotVertex = field + `attribute vec2 a; attribute vec3 r; uniform vec2 uView; uniform float uDpr,uStep; varying vec4 c; varying float glint;
 void main(){
-  float s=shore(a),d=offshore(a),t=beat(s),u=fract(t),run=climb(s,floor(t))*surge(u);
-  float near=smoothstep(-.14,.03,d)*exp(-max(d,0.)*2.6);
-  float turn=uTime*(.55+.35*r.x)+6.283*r.y;                    // small circles under a passing swell
-  vec2 p=a-SEA*run*near*.8+.0035*vec2(cos(turn),sin(turn))*smoothstep(0.,.1,d);
-  Sea f=field(p); float size=0.; vec4 col=vec4(0.); glint=0.;
-  if(f.water<.5&&f.foam<.05){ p=a; f=field(p); if(f.water>.5) f.foam=0.; }
-  if(f.foam>.08+.42*r.z){
-    size=uStep*(.70+.95*f.foam*(.55+.6*r.x)); col=vec4(mix(vec3(.880,.935,.935),vec3(.965,.980,.975),f.foam),.30+.52*f.foam);
-  } else if(f.water>.5){
-    float ripple=noise(vec2(s*8.+uTime*.10,dot(p,SEA)*30.+uTime*.34)); vec3 sea=seaColour(f.depth,f.light);
-    col=vec4(r.x+(ripple-.5)<.5?sea*.982:mix(sea,vec3(1.),.10),.60); size=uStep*(.36+.40*ripple+.20*r.y);
-    float sun=pow(.5+.5*sin(uTime*(.7+.8*r.x)+6.283*r.y),7.)*smoothstep(.42,.70,ripple)*step(r.z,.045);
-    if(sun>.04){ glint=1.; col=vec4(vec3(1.,.995,.950),sun*.85); size=uStep*(1.8+3.6*r.x*r.x)*(.5+.5*sun); }
+  float s=shore(a),d=offshore(a),rest=d-bend(s,d); glint=0.;
+  float grain=step(r.y,smoothstep(.16,-.04,rest)*(.35+.55*step(rest,0.))),own=fract(r.y*37.7),size=0.; vec2 p=a; vec4 col=vec4(0.);
+  if(grain>.5||rest<0.){
+    Sea f=field(a,1.); float dry=1.-f.water;
+    vec3 tone=r.x<.55?vec3(.800,.720,.600):r.x<.85?vec3(.770,.660,.530):vec3(.985,.965,.920);
+    col=vec4(tone,dry*step(r.z,.50)*(.26+.30*r.x)); size=uStep*(.26+.36*own);
+    col=mix(col,vec4(.96,.98,.975,.75*dry),smoothstep(.12,.40,f.foam*(.5+own))*dry);         // the line of foam a wave leaves
+    // Broken shell along the highest tide.
+    float line=-rest-.285-.030*sin(s*5.+1.)-.05*noise(vec2(s*3.,1.));
+    if(r.x>.80&&own>.45){ col=mix(col,vec4(mix(vec3(.965,.900,.870),vec3(.660,.560,.480),step(.8,own)),.8),exp(-sq(line/.014))); size*=1.+1.2*exp(-sq(line/.014)); }
+    // Mica: a few grains catch the sun, more of them where a wave has just left.
+    if(r.z>.900){
+      float turn=.5+.5*sin(uTime*(.45+.55*r.x)+6.283*own),lit=pow(turn,5.)*smoothstep(0.,.02,(r.z-.935)+.045*f.wet)*dry;
+      glint=2.; col=vec4(mix(vec3(1.,.995,.96),vec3(1.,.86,.52),step(.62,r.x)),lit); size=uStep*(2.4+3.6*own*own)*(.55+.45*turn);
+    }
   } else {
-    vec3 grain=r.x<.60?vec3(.850,.790,.690):r.x<.90?vec3(.840,.740,.620):vec3(.960,.940,.890);
-    float some=step(r.z,.42); col=vec4(grain,some*(.30+.26*r.x)); size=uStep*(.26+.34*r.y)*some;
-    float sun=pow(.5+.5*sin(uTime*(.5+.7*r.x)+6.283*r.y),9.)*step(r.z,.010+.06*f.wet);
-    if(sun>.04){ glint=1.; col=vec4(1.,.995,.95,sun*.95); size=uStep*(1.1+1.5*r.x)*(.5+.5*sun); }
+    // A fleck is carried by its water: in and out with the waves, up the sand and back, and round by the eddies.
+    vec4 go=vec4(0.); for(int n=0;n<2;n++)go=place(uCarried,across(rest),uTime-later(s,rest+go.x));
+    vec2 at=vec2(s-.0060*blown(),rest),turn=eddy(at,1.,.27,.62); turn+=eddy(at+turn,1.,.115,.45);
+    p=a+SEA*(go.x+turn.y)+ALONG*(slant()*go.y+turn.x);
+    float s1=shore(p),d1=offshore(p); p+=SEA*(rest+go.x+turn.y-(d1-bend(s1,d1)));
+    Sea f=field(p,1.); float puff=gust(p)*smoothstep(.20,.60,f.depth);
+    vec2 w=p-uShore; float veer=.38*wind(); w=mat2(cos(veer),sin(veer),-sin(veer),cos(veer))*w;      // ripples lie across the wind
+    float ripple=noise(vec2(dot(w,ALONG)*9.+uTime*.10,dot(w,SEA)*34.+uTime*.40)); vec3 sea=seaColour(f.depth,f.light)*(1.-vec3(.075,.045,.030)*puff);
+    float bright=smoothstep(.42,.72,ripple+.22*f.light+.10*puff);
+    col=vec4(mix(sea*.955,mix(sea,vec3(1.),.30),bright),.55*smoothstep(.12,.34,f.depth)*(1.-smoothstep(.0,.25,f.foam)));
+    size=uStep*(.36+.40*ripple+.20*own);
+    float white=smoothstep(.10+.45*r.z,.34+.45*r.z,f.white);
+    col=mix(col,vec4(mix(vec3(.905,.955,.952),vec3(.985,.994,.990),f.white),.30+.55*f.white),white);
+    size=mix(size,uStep*(.70+.95*f.white*(.55+.6*r.x)),white); col.a*=f.water;
+    // Each sparkle is a small facet: it flashes when the swell and the ripples lean it into the sun.
+    if(r.z>.905){
+      float lean=-.55*clamp(f.slope,-1.6,1.6)+.50*sin(uTime*(.50+.40*r.x)+6.283*own)+(.50+.55*puff)*(ripple-.5)+.10*puff;
+      float want=.50+1.05*(r.z-.905)/.095,flash=exp(-sq((lean-want)/.27));
+      glint=1.; col=vec4(1.,.998,.965,flash*(1.-.8*white)*f.water*smoothstep(.02,.10,f.depth)); size=uStep*(2.2+3.8*r.x*r.x)*(.60+.40*flash);
+    }
   }
   c=col; gl_PointSize=size*uDpr; gl_Position=vec4((p.x-uView.x)/uView.y*2.-1.,1.-p.y*2.,0.,1.);
 }`;
 
-const dotFragment = `precision mediump float; varying vec4 c; varying float glint; void main(){ float d=length(gl_PointCoord-.5)*2.;
-  float a=glint>.5?(1.-smoothstep(.12,.34,d))+.38*pow(max(1.-d,0.),2.):1.-smoothstep(.30,1.,d); a=min(a,1.)*c.a; if(a<.01)discard; gl_FragColor=vec4(c.rgb*a,a); }`;
+// The foam of a breaking front rides on it: thrown up at the front, tumbling over, then left behind.
+// a: place along the beach, and which wave. r: the fleck's own numbers.
+const riderVertex = field + `attribute vec2 a; attribute vec3 r; uniform vec2 uView; uniform float uDpr,uStep; varying vec4 c; varying float glint;
+void main(){
+  float q=fract(uTime/3.4+r.y),s=a.x,x=0.; glint=0.;                    // one pace for all, so neighbours move together
+  vec4 f=vec4(0.); for(int n=0;n<3;n++){ f=place(uFronts,(a.y+.5)/WAVES,uTime-later(s,x)); x=f.x; }
+  float clump=noise(vec2(s*22.,a.y*5.+uTime*.12)),patchy=noise(vec2(s*2.3,crest(x)*1.3));
+  // Out in the water it falls behind the front; on the sand it is a thin line along the edge.
+  float behind=.012*q+.075*f.y*q*q*mix(1.,.30,f.z)+(1.-f.z)*(.010*(r.x-.5)+.016*(clump-.5)-.004)+.003*f.z;
+  float thrown=step(.86,r.x)*smoothstep(.45,.80,f.y)*(1.-f.z); behind=mix(behind,-(.020+.045*r.z)*sin(3.1416*min(q*1.25,1.))*patchy,thrown);
+  float full=f.y*(.55+.55*clump)*mix(.25+1.30*patchy,1.,f.z),alpha=smoothstep(r.z*.80,r.z*.80+.20,full)*smoothstep(0.,.14,q)*(1.-q)*1.35;
+  x+=behind; x+=bend(s,x); vec2 line=uShore+ALONG*(s-dot(uShore,ALONG)),p=line+SEA*x;
+  for(int n=0;n<3;n++) p+=SEA*(x-offshore(p));
+  c=vec4(mix(vec3(.915,.962,.960),vec3(.988,.996,.993),1.-q),min(alpha,1.)*.72);
+  gl_PointSize=uStep*(1.0+1.3*(1.-q)*(.5+.6*r.z))*uDpr*smoothstep(0.,.2,alpha+.05);
+  gl_Position=vec4((p.x-uView.x)/uView.y*2.-1.,1.-p.y*2.,0.,1.);
+}`;
+
+// On water a sparkle is a short stroke along the crest; on sand, a point.
+const dotFragment = `precision mediump float; varying vec4 c; varying float glint; void main(){ vec2 q=(gl_PointCoord-.5)*2.; float a;
+  if(glint<.5) a=1.-smoothstep(.30,1.,length(q));
+  else { if(glint<1.5) q=vec2(dot(q,vec2(.785,-.62)),dot(q,vec2(.62,.785))*1.8); float d=length(q);
+    a=(1.-smoothstep(.04,.46,d))+.34*max(1.-d,0.)*max(1.-d,0.); }
+  a=min(a,1.)*c.a; if(a<.01)discard; gl_FragColor=vec4(c.rgb*a,a); }`;
 
 type Program = { program: WebGLProgram; set: (name: string, ...values: number[]) => void };
 
@@ -158,15 +227,32 @@ function seeded(seed: number) {
   };
 }
 
+/** How long solving the beach may hold the page before it lets go, in milliseconds. */
+const slice = 8;
+let solved: ReturnType<typeof solveSurf> | null = null;
+
+function solve() {
+  let since = performance.now();
+  return solveSurf(async () => {
+    if (performance.now() - since < slice) return;
+    await new Promise((done) => setTimeout(done, 0));
+    since = performance.now();
+  });
+}
+
 /** Prepares the waves on a canvas; null when the browser can't draw them, or only without a graphics chip. */
 export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | null> {
   if (typeof WebGLRenderingContext === "undefined") return null;
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: true, powerPreference: "low-power" });
   if (!gl) return null;
+  // The tables hold 16-bit numbers, read between two points, by the dots too.
+  const short = gl.getExtension("OES_texture_half_float");
+  if (!short || !gl.getExtension("OES_texture_half_float_linear") || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 4) return null;
   const ground = build(gl, flatVertex, groundFragment);
   const copy = build(gl, flatVertex, copyFragment);
   const dots = build(gl, dotVertex, dotFragment);
-  const programs = [ground, copy, dots];
+  const riders = build(gl, riderVertex, dotFragment);
+  const programs = [ground, copy, dots, riders];
 
   // Asking for a result blocks the page until the driver has compiled, so ask only once it's done.
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
@@ -177,16 +263,36 @@ export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | nu
   }
   if (!programs.every(({ program }) => gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
 
+  const surf = await (solved ??= solve());
+  const tables = ([["uWater", surf.water, surfColumns], ["uFlow", surf.flow, surfColumns], ["uCarried", surf.carried, surfColumns], ["uFronts", surf.fronts, surfWaves]] as const).map(([name, numbers, width], unit) => {
+    const table = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, table);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, surfRows, 0, gl.RGBA, short.HALF_FLOAT_OES, numbers);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    for (const { program } of [ground, dots, riders]) {
+      gl.useProgram(program);
+      gl.uniform1i(gl.getUniformLocation(program, name), unit + 1);
+    }
+    return table;
+  });
+  gl.activeTexture(gl.TEXTURE0);
+
   const cover = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, cover);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const cloud = gl.createBuffer();
+  const crowd = gl.createBuffer();
   const image = gl.createTexture();
   const target = gl.createFramebuffer();
   let count = 0;
+  let riding = 0;
   let step = 4;
   let ratio = 1;
-  let shore = 0;
+  let shore: [number, number] = [0, 0];
   let view: [left: number, width: number] = [0, 1];
   let small: [width: number, height: number] = [1, 1];
 
@@ -195,8 +301,8 @@ export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | nu
       ratio = pixelRatio;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
-      shore = shoreAt * (tall ? composedFor.tall : composedFor.wide);
-      view = [shore - shoreAt * (width / height), width / height];
+      shore = [shoreAt * (tall ? composedFor.tall : composedFor.wide), tall ? shoreDown.tall : shoreDown.wide];
+      view = [shore[0] - shoreAt * (width / height), width / height];
 
       const share = Math.sqrt(detail || 1);
       small = [Math.ceil((width * share) / 2.5), Math.ceil((height * share) / 2.5)];
@@ -211,7 +317,7 @@ export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | nu
 
       // The dots reach past the edges, because a wave carries them along.
       step = Math.max(2.7, Math.sqrt((width * height) / 210_000)) / share;
-      const margin = height * 0.13;
+      const margin = height * 0.16;
       const random = seeded(7);
       const rows = detail > 0 ? Math.ceil((height + margin * 2) / (step * 0.87)) : 0;
       const places = new Float32Array(rows * Math.ceil((width + margin * 2) / step + 1) * 5);
@@ -229,13 +335,24 @@ export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | nu
       count = at / 5;
       gl.bindBuffer(gl.ARRAY_BUFFER, cloud);
       gl.bufferData(gl.ARRAY_BUFFER, places, gl.STATIC_DRAW);
+
+      // Crest foam: as many flecks as cover a band along the beach, for every wave.
+      const along = [[view[0], 0], [view[0] + view[1], 0], [view[0], 1], [view[0] + view[1], 1]].map(([x, y]) => x * 0.785 - y * 0.62);
+      const from = Math.min(...along) - 0.1;
+      const length = Math.max(...along) + 0.1 - from;
+      const each = detail > 0 ? Math.round((length * 0.07 * height * height) / (step * step)) : 0;
+      const flecks = new Float32Array(each * surfWaves * 5);
+      for (let fleck = 0; fleck < each * surfWaves; fleck += 1) flecks.set([from + random() * length, fleck % surfWaves, random(), random(), random()], fleck * 5);
+      riding = each * surfWaves;
+      gl.bindBuffer(gl.ARRAY_BUFFER, crowd);
+      gl.bufferData(gl.ARRAY_BUFFER, flecks, gl.STATIC_DRAW);
     },
 
     draw(time) {
       const start = (next: Program) => {
         gl.useProgram(next.program);
         next.set("uTime", time);
-        next.set("uShore", shore);
+        next.set("uShore", ...shore);
         next.set("uView", ...view);
       };
       gl.disable(gl.BLEND);
@@ -256,21 +373,25 @@ export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | nu
       if (!count) return;
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      start(dots);
-      dots.set("uDpr", ratio);
-      dots.set("uStep", step);
-      gl.bindBuffer(gl.ARRAY_BUFFER, cloud);
       gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0);
-      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8);
-      gl.drawArrays(gl.POINTS, 0, count);
+      for (const [kind, buffer, amount] of [[dots, cloud, count], [riders, crowd, riding]] as const) {
+        start(kind);
+        kind.set("uDpr", ratio);
+        kind.set("uStep", step);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8);
+        gl.drawArrays(gl.POINTS, 0, amount);
+      }
     },
 
     dispose() {
       for (const { program } of programs) gl.deleteProgram(program);
       gl.deleteBuffer(cover);
       gl.deleteBuffer(cloud);
+      gl.deleteBuffer(crowd);
       gl.deleteTexture(image);
+      for (const table of tables) gl.deleteTexture(table);
       gl.deleteFramebuffer(target);
     },
   };
