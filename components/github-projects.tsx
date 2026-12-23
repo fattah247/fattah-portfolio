@@ -4,6 +4,7 @@
 
 import { ArrowIcon, ChevronIcon } from "./icons";
 import { SiteShowcase } from "./site-showcase";
+import { WindowTitle } from "./application-frame";
 import type { GithubProject, GithubProjectsPayload } from "../lib/github-projects";
 
 function ProjectImage({
@@ -113,7 +114,7 @@ export function GithubProjectPreview({
       <section className="github-project-preview-intro" aria-labelledby="github-project-preview-title">
         <div>
           <p>{project.kind === "site" ? "Live site" : project.language ?? "GitHub repository"}</p>
-          <h2 id="github-project-preview-title">{project.displayName}</h2>
+          <WindowTitle as="h2" id="github-project-preview-title">{project.displayName}</WindowTitle>
           <span>{project.description}</span>
         </div>
         <dl>

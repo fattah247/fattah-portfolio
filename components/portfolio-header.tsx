@@ -5,7 +5,7 @@ import { ArrowIcon } from "@/components/icons";
 import { CopyEmailButton } from "@/components/copy-email-button";
 import { SystemShell } from "@/components/system-shell";
 import { useWindowFrame } from "@/components/use-window-frame";
-import { ApplicationFrame } from "./application-frame";
+import { ApplicationFrame, WindowTitle } from "./application-frame";
 import { displayHandle, portfolioIdentity, portfolioTitle } from "../lib/portfolio-identity";
 import { workspaceHistory } from "../lib/workspace-navigation";
 import { portfolioApp } from "./app-registry";
@@ -110,7 +110,7 @@ function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }
           <header className="contact-card-head">
             <OwnerMark className="contact-card-mark" />
             <div>
-              <h2>{portfolioIdentity.name}</h2>
+              <WindowTitle as="h2">{portfolioIdentity.name}</WindowTitle>
               <p>{portfolioIdentity.availability}</p>
             </div>
           </header>

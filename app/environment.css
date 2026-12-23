@@ -732,6 +732,9 @@ html[data-system-mode="computer"] .window-snap-preview {
   html[data-system-mode="computer"] .window-snap-preview { animation: snap-zone-in var(--spring-sheet-duration) var(--spring-sheet); }
 }
 
+/* A window's title takes focus when the window opens, as a case's does; it is not a control, so no ring. */
+[data-window-title]:focus { outline: 0; }
+
 /* Window manager cursors follow desktop convention. */
 html[data-system-mode="computer"] :is(.portfolio-window-chrome, .window-titlebar, .evidence-sheet-head) { cursor: default; }
 html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { cursor: default; }
