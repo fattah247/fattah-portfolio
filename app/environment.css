@@ -290,7 +290,7 @@ html[data-system-mode="computer"] .desktop-object {
   border-radius: 0 !important;
   box-shadow: none !important;
   color: var(--shell-ink);
-  cursor: default;
+  cursor: pointer;
   display: grid !important;
   gap: 4px !important;
   inset: auto;
@@ -2688,7 +2688,7 @@ body { font-feature-settings: "kern" 1; text-rendering: optimizeLegibility; }
 
 /* Selected shortcut: a soft tile behind the icon and an accent pill behind the label, the
  * familiar desktop selection. Hover only brightens; it never moves the icon. */
-html[data-system-mode="computer"] .desktop-object { cursor: default; }
+html[data-system-mode="computer"] .desktop-object { cursor: pointer; }
 html[data-system-mode="computer"] .desktop-object:hover { background: rgb(255 255 255 / 34%); }
 html[data-system-mode="computer"] .desktop-object:focus-visible { background: rgb(255 255 255 / 34%); box-shadow: 0 0 0 2px var(--focus) !important; }
 
