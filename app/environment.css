@@ -3918,6 +3918,10 @@ html[data-system-mode="computer"] .window-management-menu > summary > svg.app-ic
   padding: 0 !important;
 }
 
+/* The small price tag's string is drawn in the current text colour. On a cobalt bar that is white. */
+[data-window-state="active"] > .window-chrome .window-management-menu:not([open]) > summary > svg.app-icon > path,
+.system-recent-card[data-current="true"] .system-recent-preview-bar .app-icon > path { color: var(--title-active-ink); }
+
 html[data-system-mode="computer"] .window-management-menu > summary:hover { background: rgb(255 255 255 / 14%); }
 [data-window-state="active"] > .window-chrome .window-management-menu > summary:hover { background: rgb(255 255 255 / 14%); }
 html[data-system-mode="computer"] .window-management-menu[open] > summary {

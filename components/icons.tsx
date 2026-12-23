@@ -1,10 +1,10 @@
 /*
- * The interface glyphs: pixel art on a 16-unit grid, like the app icons (app-icons.tsx). Every glyph
- * is a map of filled squares ("#"), compiled to one path of whole-unit runs and drawn with crisp
- * edges in the current text colour. They are shown at 16 px, or 32 px on the tablet shelf, so each
- * square lands on a screen pixel; nothing is stroked, curved or smoothed. Each glyph shows what its
- * control does: Start over goes back to the start, Reset puts things back as they were, Home is a
- * house, Recents is the board of open windows.
+ * The interface glyphs: pixel art on a 16-unit grid. Every glyph is a map of filled squares ("#"),
+ * compiled to one path of whole-unit runs and drawn with crisp edges in the current text colour.
+ * They are shown at 16 px, or 32 px on the tablet shelf, so each square lands on a screen pixel;
+ * nothing is stroked, curved or smoothed. Each glyph shows what its control does: Start over goes
+ * back to the start, Reset puts things back as they were, Home is a house, Recents is the board of
+ * open windows.
  */
 
 type GlyphName = keyof typeof glyphMaps;
