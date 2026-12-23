@@ -466,7 +466,8 @@ html[data-system-mode="computer"] .desktop-taskbar {
   justify-content: flex-start !important;
   left: 0 !important;
   overflow: clip !important;
-  padding: 0 8px !important;
+  /* With the 1px top border this centres the 32px buttons on whole pixels, so the small icons stay sharp. */
+  padding: 1px 8px 0 !important;
   right: 0 !important;
   transform: none !important;
   width: auto !important;
