@@ -3911,3 +3911,6 @@ html[data-system-mode="phone"] .phone-system-navigation, html[data-system-mode="
 
 /* Until the page hydrates and sets data-workspace-paired, a direct link shows its app without Home on top. */
 html[data-system-surface="application"]:not([data-workspace-paired]) .system-home-screen { display: none !important; }
+
+/* Without JavaScript the device mode is never set, so an address with an app shows its window without Home or the desktop shortcuts on top. */
+html:not([data-system-mode]) body:has(.portfolio-window) :is(.system-home-screen, .desktop-board) { display: none !important; }

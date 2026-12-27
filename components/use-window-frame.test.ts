@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { PointerEvent } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { desktopReturnRect, resizeFrame, useWindowFrame, windowResizeEdges, type FrameRect } from "./use-window-frame";
+import { desktopReturnRect, openingRect, openingStyle, resizeFrame, useWindowFrame, windowResizeEdges, type FrameRect } from "./use-window-frame";
 import { WorkspaceManagerProvider } from "./workspace-manager";
 
 describe("window frame resize contract", () => {
@@ -132,5 +132,36 @@ describe("a window back on the desktop from a tablet", () => {
     resizeTo(900, 800);
     resizeTo(1280, 800);
     expect(frameOf(result.current)).toEqual(filled);
+  });
+});
+
+/** Works out an `openingStyle` length the way a browser would. */
+function pixels(style: Record<string, string>, name: string, screen: { height: number; width: number }): number {
+  const length = style[name]
+    .replace(/var\((--window-[a-z]+)\)/g, (_, other: string) => String(pixels(style, other, screen)))
+    .replace(/var\(--os-topbar\)/g, "34")
+    .replace(/var\(--os-taskbar\)/g, "40")
+    .replace(/100vw/g, String(screen.width))
+    .replace(/100vh/g, String(screen.height))
+    .replace(/px/g, "");
+  const clamp = (low: number, value: number, high: number) => Math.max(low, Math.min(value, high));
+  return new Function("min", "max", "clamp", `return ${length}`)(Math.min, Math.max, clamp) as number;
+}
+
+describe("where a window opens", () => {
+  it("is the same in the server's CSS as measured in the browser, within a rounded half pixel", () => {
+    const windows = [
+      { appId: "work", defaultHeight: 780, defaultWidth: 1180 },
+      { appId: "experience", defaultHeight: 760, defaultWidth: 980 },
+      { appId: "products", defaultHeight: 660, defaultWidth: 820 },
+      { defaultHeight: 820, defaultWidth: 1360 },
+    ] as const;
+    for (const opening of windows) for (const width of [1101, 1280, 1366, 1440, 1727, 1920, 2560, 3840]) for (const height of [480, 600, 720, 801, 900, 1080, 1440, 2160]) {
+      const style = openingStyle(opening);
+      const measured = openingRect(opening, width, { bottom: height - 50, top: 46 });
+      for (const [side, name] of [["x", "--window-x"], ["y", "--window-y"], ["width", "--window-width"], ["height", "--window-height"]] as const) {
+        expect(Math.abs(pixels(style, name, { height, width }) - measured[side]), `${JSON.stringify(opening)} ${name} at ${width}x${height}`).toBeLessThanOrEqual(0.5);
+      }
+    }
   });
 });
