@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { roundEnd as monitorEnd, rounds as monitorRounds } from "../lib/monitor-rounds";
-import { IYUP_REPO } from "../lib/uptime-proof";
 import { scenarios } from "../lib/scenarios";
 import { caseSections, DebuggerWorkspace } from "./debugger-workspace";
 import { WorkspaceManagerProvider } from "./workspace-manager";
@@ -21,13 +19,6 @@ function installBrowserStubs() {
   });
   Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, value: vi.fn() });
 }
-
-
-const suggestedTrick = () => document.querySelector('[data-world="monitor"] .pw-trick[data-suggested] b')?.textContent;
-const pickTrick = (trick: string) => {
-  fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${trick}`) }));
-  act(() => vi.advanceTimersByTime(0));
-};
 
 function ScenarioRoundTripHost({ first = 0 }: { first?: number }) {
   const [slug, setSlug] = useState(scenarios[first].slug);
@@ -273,34 +264,6 @@ describe("DebuggerWorkspace", () => {
     expect(onSelectScenario).toHaveBeenCalledWith("iyup");
   });
 
-  it("plays the iYup world: the address follows the trick, the answer comes from the model, and the repo proof opens", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[1]} initialConditions={scenarios[1].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    window.history.replaceState(null, "", "/case/iyup");
-    const monitor = () => document.querySelector('[data-world="monitor"]')?.getAttribute("data-phase");
-    const until = (phase: string) => {
-      for (let turn = 0; turn < 600 && monitor() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
-      act(() => vi.advanceTimersByTime(0));
-    };
-    // The story's page is slow, so the slow trick is the one suggested.
-    expect(document.querySelector('[data-world="monitor"] .pw-trick[data-suggested] b')?.textContent).toBe("Slow the page");
-    const outage = monitorRounds[3];
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${outage.trick}`) }));
-    act(() => vi.advanceTimersByTime(0));
-    expect(new URLSearchParams(window.location.search).get("page")).toBe(outage.conditions.page);
-    until("ask");
-    const right = outage.choices.find((choice) => choice.id === outage.answer(monitorEnd(outage)))!.label;
-    fireEvent.click(screen.getByRole("button", { name: right }));
-    until("result");
-    expect(document.querySelector('[data-world="monitor"] .pw-verdict')?.textContent).toBe("Right.");
-    fireEvent.click(screen.getByRole("button", { name: "How iYup decided" }));
-    const proof = within(screen.getByRole("region", { name: "How iYup decided" }));
-    expect(proof.getAllByRole("link")[0].getAttribute("href")).toContain(IYUP_REPO);
-  });
-
   it("draws Payflow's card machine, not a pixel world, and leaves the address's conditions alone", () => {
     window.history.replaceState(null, "", "/case/payflow");
     render(
@@ -317,6 +280,26 @@ describe("DebuggerWorkspace", () => {
     expect(window.location.search).toContain("amount=differs");
   });
 
+  it("draws iYup's shop, not a pixel world, and leaves the address's conditions and the case's announcer alone", () => {
+    window.history.replaceState(null, "", "/case/iyup");
+    render(
+      <WorkspaceManagerProvider>
+        <DebuggerWorkspace scenario={scenarios[1]} initialConditions={{ ...scenarios[1].defaults, page: "error" }} onClose={vi.fn()} />
+      </WorkspaceManagerProvider>,
+    );
+    const announced = () => Array.from(document.querySelectorAll('.sr-only[role="status"]')).find((status) => !status.closest(".instrument"))!.textContent;
+    const before = announced();
+    const replay = within(document.querySelector<HTMLElement>('[data-instrument="iyup"]')!);
+    expect(document.querySelector('[data-instrument="iyup"] [data-world]')).toBeNull();
+    expect(replay.getByText("Break the shop")).toBeTruthy();
+    expect(replay.getByText("6 scenarios")).toBeTruthy();
+    fireEvent.click(replay.getByRole("button", { name: /^Down everywhere/ }));
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(replay.getByRole("status").textContent).toBe("Now your phone rings: the shop is down.");
+    expect(window.location.search).toContain("page=error");
+    expect(announced()).toBe(before);
+  });
+
   it("draws TrustGate's payment, not a pixel world, whatever phone the address names", () => {
     window.history.replaceState(null, "", "/case/trustgate");
     render(
@@ -328,21 +311,6 @@ describe("DebuggerWorkspace", () => {
     expect(screen.getByText("6 scenarios")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Hacked phone/ })).toBeTruthy();
     expect(new URLSearchParams(window.location.search).get("root_package")).toBe("found");
-  });
-
-  it("keeps the case's own announcer quiet while a world sets a round's conditions", () => {
-    render(
-      <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[1]} initialConditions={scenarios[1].defaults} onClose={vi.fn()} />
-      </WorkspaceManagerProvider>,
-    );
-    const status = () => document.querySelector('.sr-only[role="status"]')?.textContent;
-    const before = status();
-    // Its conditions change, but the outcome is the world's to tell, after the question.
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${monitorRounds[3].trick}`) }));
-    act(() => vi.advanceTimersByTime(0));
-    expect(status()).toBe(before);
-    expect(status()).not.toMatch(/Result:/);
   });
 
   it("says so in the picture's place when a screenshot doesn't load, and asks for it again", () => {
@@ -399,20 +367,22 @@ describe("DebuggerWorkspace", () => {
     expect(document.querySelector(".evidence-stage")?.hasAttribute("data-zoomed")).toBe(false);
   });
 
-  it("round-trips non-default controls with their owning scenario only", () => {
+  it("keeps a case's finished scenario while another case is open", () => {
     render(<ScenarioRoundTripHost first={1} />);
-    const trick = monitorRounds[3].trick;
-    expect(suggestedTrick()).not.toBe(trick);
-    pickTrick(trick);
+    const told = () => document.querySelector('.instrument [role="status"]')?.textContent;
+    fireEvent.click(screen.getByRole("button", { name: /^Down in one place/ }));
+    act(() => vi.advanceTimersByTime(30_000));
+    const ended = told();
+    expect(ended).toBe("Now your phone gets a message, without ringing.");
 
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     act(() => vi.advanceTimersByTime(0));
     expect(screen.getByRole("heading", { name: scenarios[0].title })).toBeTruthy();
+    expect(told()).toBe("");
 
     fireEvent.click(screen.getByRole("button", { name: "Next: Service observability" }));
     act(() => vi.advanceTimersByTime(0));
-    expect(screen.getByRole("heading", { name: scenarios[1].title })).toBeTruthy();
-    expect(suggestedTrick()).toBe(trick);
+    expect(told()).toBe(ended);
   });
 
   it("keeps Technical details to the case it was turned on in", () => {
@@ -434,25 +404,6 @@ describe("DebuggerWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     act(() => vi.advanceTimersByTime(0));
     expect(technicalKey().getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("persists reset controls when a case is reopened after switching scenarios", () => {
-    render(<ScenarioRoundTripHost first={1} />);
-    const story = suggestedTrick();
-    pickTrick(monitorRounds[3].trick);
-
-    // Reset returns the case to its story, and the tricks are offered again from the first.
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
-    act(() => vi.advanceTimersByTime(900));
-    expect(suggestedTrick()).toBe(story);
-    expect(screen.queryByRole("button", { name: "Reset" })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
-    act(() => vi.advanceTimersByTime(0));
-    fireEvent.click(screen.getByRole("button", { name: "Next: Service observability" }));
-    act(() => vi.advanceTimersByTime(0));
-
-    expect(suggestedTrick()).toBe(story);
   });
 
   it.each(scenarios)("renders the complete $slug chapter and evidence journey", (scenario) => {

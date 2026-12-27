@@ -81,6 +81,13 @@ describe("uptime (iYup's agents, verdict and alert rules)", () => {
     expect(first * CHECK_INTERVAL_S).toBe(seconds);
   });
 
+  it("counts a check as up when its second try works (probe_test.go TestCheckRecoversOnRetry)", () => {
+    const [tick] = runUptime({ page: "hiccup", scope: "lab-b", agent: "reporting" }, 1);
+    expect(tick.results.map(({ attempts, up }) => ({ attempts, up }))).toEqual([{ attempts: 1, up: true }, { attempts: 2, up: true }]);
+    expect(tick).toMatchObject({ verdict: "up", headline: "Yup." });
+    expect(tick.alerts.every((alert) => alert.pendingFor === 0)).toBe(true);
+  });
+
   it("shows, beside it, what a health-only monitor in one region would have said", () => {
     expect(naiveView(runUptime({ page: "slow", scope: "both", agent: "reporting" }, 1)[0])).toMatchObject({ says: "up", pages: false });
     expect(naiveTally(runUptime({ page: "error", scope: "lab-b", agent: "reporting" }, 4)).falsePages).toBe(4);

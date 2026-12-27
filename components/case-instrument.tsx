@@ -2,31 +2,26 @@
 
 import { useState } from "react";
 import { LabInstrument } from "./lab-instrument";
-import { MonitorWorld } from "./monitor-world";
 import { PayTap } from "./pay-tap";
 import type { ShowPlayer } from "./scenario-player";
+import { ShopWatch } from "./shop-watch";
 import { useSound } from "./sound-provider";
 import { type Conditions, type ProjectionMode, type Scenario } from "../lib/scenarios";
 
-/** Each world has a name, like a small piece of equipment. */
+/** Each game has a name, like a small piece of equipment. */
 const simName: Record<Scenario["slug"], string> = {
   payflow: "Break the payment",
-  iyup: "Website monitor",
+  iyup: "Break the shop",
   trustgate: "Fool the server",
 };
 
 /**
- * The "Try it" of every case: Payflow's card machine, TrustGate's Lab, or iYup's world in rounds, with
- * "Technical details" kept among its actions. Conditions live above this component, so resizing never resets them.
+ * The "Try it" of every case: Payflow's card machine, iYup's shop, or TrustGate's Lab, with
+ * "Technical details" kept among its actions.
  */
 export function CaseInstrument({
   approach,
-  conditions,
   foreground = true,
-  isDefault = true,
-  onChange,
-  onChanges,
-  onReset,
   onShow,
   onTechnicalChange,
   scenario,
@@ -57,7 +52,6 @@ export function CaseInstrument({
     onTechnicalChange?.(next);
   };
   const { play } = useSound();
-  const changeMany = onChanges ?? ((changes: Conditions) => Object.entries(changes).forEach(([key, value]) => onChange(key, value)));
   const technicalKey = (
     <button aria-pressed={technical} className="instrument-technical" onClick={() => { play(technical ? "ui.key-off" : "ui.key-on"); setTechnical(!technical); }} type="button">
       <i aria-hidden="true" />Technical details
@@ -69,9 +63,9 @@ export function CaseInstrument({
         <h2 className="interaction-title" id={titleId}>Try it</h2>
         <p className="instrument-plate-name"><span>{simName[scenario.slug]}</span> <small>Simulated</small></p>
       </header>
-      {/* Each world says its goal once, inside its own frame (no lead above it). */}
+      {/* Each game says its goal once, inside its own frame (no lead above it). */}
       {scenario.slug === "payflow" ? <PayTap foreground={foreground} onShow={onShow} technical={technical} technicalKey={technicalKey} /> : null}
-      {scenario.slug === "iyup" ? <MonitorWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onChanges={changeMany} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
+      {scenario.slug === "iyup" ? <ShopWatch foreground={foreground} onShow={onShow} technical={technical} technicalKey={technicalKey} /> : null}
       {scenario.slug === "trustgate" ? <LabInstrument foreground={foreground} onShow={onShow} technical={technical} technicalKey={technicalKey} /> : null}
     </section>
   );

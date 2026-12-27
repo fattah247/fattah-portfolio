@@ -1,5 +1,6 @@
 import { answerDetails, checkDetail, payAnswers, printed, steps, waitingDetail, type PayAnswer, type PayDetail, type PayOutcome } from "./pay-tap-detail";
 import { emptyFlow, PAYMENT_AMOUNT, playFlow, WRONG_AMOUNT, type FlowEntry, type FlowInput, type FlowWorld } from "./payment-flow";
+import { newReel, type Change, type Reel, type Run, type Shot } from "./reel";
 import type { CueId } from "./sound/engine";
 
 // What the card machine and Payflow play: a finished run, answered by `payment-flow.ts`, as a list of
@@ -32,10 +33,8 @@ export type PayScene = {
   told: boolean;
 };
 
-/** Everything on screen from `at` on, in milliseconds from the start of the run. */
-export type PayShot = { at: number; scene: PayScene; say: string; detail: PayDetail; cue?: CueId };
-/** `closing` and `picture` describe the last shot. */
-export type PayRun = { move: PayMove; shots: PayShot[]; end: number; closing: string; picture: string; answer: PayAnswer };
+export type PayShot = Shot<PayScene, PayDetail>;
+export type PayRun = Run<PayScene, PayDetail, PayAnswer>;
 
 export const restingScene: PayScene = {
   place: "shop", corner: "At the shop", screen: "ask", tapping: false, arriving: false, message: null, check: null, count: null,
@@ -112,35 +111,12 @@ const stops: Partial<Record<PayOutcome, Stop>> = {
   INVALID_SIGNATURE: { checks: ["signature"], verdict: "refused", cue: "pol.block", why: lines.mismatch },
 };
 
-/** Technical details follow the picture a moment later, as they do beside TrustGate's paper. */
-const BEHIND = 110;
-/** How much longer a step stays while Technical details are open, so both can be read. */
-const DETAILED = 1.45;
-
-type Change = { scene?: Partial<PayScene>; say?: string; detail?: PayDetail; cue?: CueId };
-type Reel = { shots: PayShot[]; show: (change: Change) => void; hold: (ms: number) => void; read: (ms: number) => void };
-
-function newReel(detailed: boolean): Reel {
-  const shots: PayShot[] = [];
-  let at = 0;
-  return {
-    shots,
-    show({ cue, detail, say, scene }) {
-      const last = shots.at(-1) ?? { scene: restingScene, say: RESTING, detail: waitingDetail };
-      const answer = detail?.phase === "answered";
-      const shot: PayShot = { at, scene: { ...last.scene, ...scene }, say: say ?? last.say, detail: detail && answer ? detail : last.detail, ...(cue && { cue }) };
-      shots.push(shot);
-      if (detail && !answer) shots.push({ at: at + BEHIND, scene: shot.scene, say: shot.say, detail });
-    },
-    hold(ms) { at += ms; },
-    read(ms) { at += detailed ? ms * DETAILED : ms; },
-  };
-}
+type PayReel = Reel<PayScene, PayDetail>;
 
 /** The picture needs longer to come back out of Payflow than to start again at the shop. */
 const settling = (from: PayScene["place"]) => (from === "payflow" ? 860 : 300);
 
-function tapCard({ hold, show }: Reel, after: Change) {
+function tapCard({ hold, show }: PayReel, after: Change<PayScene, PayDetail>) {
   show({ scene: { tapping: true } });
   hold(500);
   show({ scene: { screen: "checking" } });
@@ -149,7 +125,7 @@ function tapCard({ hold, show }: Reel, after: Change) {
 }
 
 /** One message goes through the checks until one of them stops it, or none does. */
-function messageStory(reel: Reel, from: PayScene["place"], outcome: PayOutcome, { checks, cue, verdict, why }: Stop, { event }: FlowEntry) {
+function messageStory(reel: PayReel, from: PayScene["place"], outcome: PayOutcome, { checks, cue, verdict, why }: Stop, { event }: FlowEntry) {
   const { hold, read, show } = reel;
   const forged = outcome === "INVALID_SIGNATURE";
   if (forged) {
@@ -197,7 +173,7 @@ function messageStory(reel: Reel, from: PayScene["place"], outcome: PayOutcome, 
   }
 }
 
-function secondTapStory(reel: Reel, from: PayScene["place"], outcome: PayOutcome) {
+function secondTapStory(reel: PayReel, from: PayScene["place"], outcome: PayOutcome) {
   const { hold, read, show } = reel;
   show({ say: RESTING });
   hold(settling(from));
@@ -216,7 +192,7 @@ function secondTapStory(reel: Reel, from: PayScene["place"], outcome: PayOutcome
   show({ cue: "pay.stopped", say: endings[outcome].closing, detail: answerDetails[outcome], scene: { taps: "refused" } });
 }
 
-function lostMoneyStory({ hold, read, show }: Reel, from: PayScene["place"], outcome: PayOutcome) {
+function lostMoneyStory({ hold, read, show }: PayReel, from: PayScene["place"], outcome: PayOutcome) {
   show({ say: lines.sends, scene: { place: "later", corner: "Days later", screen: "paid" } });
   hold((from === "later" ? 150 : 0) + 700);
   show({ scene: { transfer: "moving" } });
@@ -239,11 +215,11 @@ export function payRunFor(move: PayMove, { detailed, from = "shop" }: { detailed
   const entry = playFlow(moveInputs[move], orderEleven).entries.at(-1)!;
   const { outcome } = entry;
   if (!isDrawn(outcome)) throw new Error(`The card machine has no picture for ${outcome}`);
-  const reel = newReel(detailed);
+  const reel = newReel<PayScene, PayDetail>({ scene: restingScene, say: RESTING, detail: waitingDetail }, detailed);
   const stop = stops[outcome];
   if (stop) messageStory(reel, from, outcome, stop, entry);
   else if (outcome === "MISSING_CREDIT") lostMoneyStory(reel, from, outcome);
   else secondTapStory(reel, from, outcome);
   const { shots } = reel;
-  return { move, shots, end: shots[shots.length - 1].at, closing: endings[outcome].closing, picture: endings[outcome].picture(entry), answer: payAnswers[outcome] };
+  return { shots, end: shots[shots.length - 1].at, closing: endings[outcome].closing, picture: endings[outcome].picture(entry), answer: payAnswers[outcome] };
 }

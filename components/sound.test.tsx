@@ -99,21 +99,16 @@ describe("sound", () => {
     }
   }, 30_000);
 
-  it("lands each inspector's knock as a stopwatch reading, and buzzes when the page is closed", () => {
+  it("sounds the phone in Service observability, a message softly and the ring once, and nothing on a quiet day", () => {
     const { cues } = withSound(caseOf(1));
-    const monitor = () => document.querySelector('[data-world="monitor"]')?.getAttribute("data-phase");
-    const until = (phase: string) => {
-      for (let turn = 0; turn < 600 && monitor() !== phase; turn += 1) act(() => vi.advanceTimersByTime(100));
-      act(() => vi.advanceTimersByTime(0));
-    };
     const start = cues().length;
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Close it everywhere/ }));
-    until("ask");
-    const heard = cues().slice(start);
-    // The opening's quick page lands as quick readings; the closed page then buzzes.
-    expect(heard).toContain("svc.minute-quick");
-    expect(heard).toContain("svc.down");
-    expect(heard.indexOf("svc.minute-quick")).toBeLessThan(heard.lastIndexOf("svc.down"));
+    const heard = () => cues().slice(start);
+    for (const [name, expected] of [["Normal day", []], ["Slow page", ["svc.blind"]], ["Down everywhere", ["svc.blind", "svc.alarm"]]] as const) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(heard()).toEqual(expected);
+      fireEvent.click(screen.getByRole("button", { name: "All scenarios" }));
+    }
   });
 
   it("sounds TrustGate's stamp when it lands, and nothing on the way", async () => {

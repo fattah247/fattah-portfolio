@@ -41,7 +41,8 @@ export const GROUP_WAIT_S = 30;
 export const regions = ["lab-a", "lab-b"] as const;
 export type Region = (typeof regions)[number];
 
-export type PageBehaviour = "quick" | "slow" | "error" | "wrong-content";
+/** "hiccup": the first try fails and the second works. */
+export type PageBehaviour = "quick" | "slow" | "error" | "wrong-content" | "hiccup";
 export type UptimeConditions = { page: PageBehaviour; scope: "both" | "lab-b"; agent: "reporting" | "stopped" };
 
 export type Reason = "ok" | "http_5xx" | "body_mismatch";
@@ -73,12 +74,14 @@ export type Tick = {
   alerts: AlertState[];
 };
 
-/** The page's own time for a check: quick pages wobble around 0.2 s, the slow page sits at 1.2–1.8 s. */
+/** The page's usual times: quick pages wobble around 0.2 s, the slow page sits at 1.2–1.8 s. */
+export const QUICK_MS = 210;
+export const SLOW_MS = 1500;
 function pageTime(behaviour: PageBehaviour, region: Region, n: number) {
   const wobble = [0, 34, -22, 51, -9, 18, -40, 27][(n + (region === "lab-b" ? 3 : 0)) % 8];
-  if (behaviour === "slow") return 1500 + wobble * 6;
+  if (behaviour === "slow") return SLOW_MS + wobble * 6;
   if (behaviour === "error") return 12 + Math.abs(wobble) / 4;
-  return 210 + wobble;
+  return QUICK_MS + wobble;
 }
 
 function check(conditions: UptimeConditions, region: Region, n: number): CheckResult | null {
@@ -90,7 +93,7 @@ function check(conditions: UptimeConditions, region: Region, n: number): CheckRe
   const attempts = 1 + CHECK_RETRIES;
   if (behaviour === "error") return { region, up: false, latencyMs, reason: "http_5xx", slow: false, at: n, attempts };
   if (behaviour === "wrong-content") return { region, up: false, latencyMs, reason: "body_mismatch", slow: false, at: n, attempts };
-  return { region, up: true, latencyMs, reason: "ok", slow: latencyMs > DEGRADED_AFTER_MS, at: n, attempts: 1 };
+  return { region, up: true, latencyMs, reason: "ok", slow: latencyMs > DEGRADED_AFTER_MS, at: n, attempts: behaviour === "hiccup" ? 2 : 1 };
 }
 
 /** The status page's view of a region: this check's result, or unknown when its agent can't be reached. */

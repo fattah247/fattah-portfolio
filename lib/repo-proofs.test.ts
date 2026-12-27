@@ -6,6 +6,7 @@ import { createPhone, runMove, serverChecks, type MoveId } from "./lab";
 import { checkSource, labProofFor } from "./lab-proof";
 import { codeLink, REPO_AT } from "./pay-rounds";
 import { answerDetails, detailLines, detailLink, payAnswers, type PayOutcome } from "./pay-tap-detail";
+import { answerDetails as watchAnswers, answerNotes, detailLines as watchLines, detailLink as watchLink, type WatchOutcome } from "./shop-watch-detail";
 import { runUptime } from "./uptime";
 import { iyupCodeLink, IYUP_REPO, uptimeProofFor } from "./uptime-proof";
 
@@ -53,6 +54,23 @@ describe("repo proofs", () => {
     expect(detailLink(code, line).endsWith(link)).toBe(true);
     expect(detailLines[code].lines.find(({ number }) => number === line)?.text).toContain(text);
     expect(payAnswers[outcome].test.file).toMatch(/^src\/test\/java\/.+Test\.java$/);
+  });
+
+  // Compared line by line with the repo at the pinned commit.
+  it.each<[WatchOutcome, string, string, string]>([
+    ["fast", "probe.go#L128", "res.Latency > c.t.DegradedAfter", "probe_test.go#L54"],
+    ["recovered", "probe.go#L121", "if res.Up || !retryable[res.Reason] {", "probe_test.go#L66"],
+    ["TargetSlow", "alert.rules.yml#L77", "- alert: TargetSlow", "alert.rules.test.yml#L179"],
+    ["TargetRegionalFailure", "alert.rules.yml#L64", "- alert: TargetRegionalFailure", "alert.rules.test.yml#L59"],
+    ["PingAgentDown", "alert.rules.yml#L197", "- alert: PingAgentDown", "alert.rules.test.yml#L252"],
+    ["TargetDown", "alert.rules.yml#L50", "- alert: TargetDown", "alert.rules.test.yml#L10"],
+  ])("quote the line that decided iYup's %s answer, and a test for it", (outcome, link, text, tested) => {
+    const { code, line } = watchAnswers[outcome];
+    expect(watchLink(code, line).startsWith(IYUP_REPO)).toBe(true);
+    expect(watchLink(code, line).endsWith(link)).toBe(true);
+    expect(watchLines[code].lines.find(({ number }) => number === line)?.text).toContain(text);
+    const { test } = answerNotes[outcome];
+    expect(iyupCodeLink(test.file, test.line).endsWith(tested)).toBe(true);
   });
 
   it("quote iYup's slow rule only for the slow page", () => {

@@ -28,8 +28,15 @@ const statusExcerpt: CodeExcerpt = {
   ],
 };
 
+/** How many tries a check gets. */
+export const triesExcerpt: CodeExcerpt = {
+  file: PROBE,
+  from: 107,
+  lines: ["attempts := 1 + c.t.Retries", "for attempt := 1; attempt <= attempts; attempt++ {"],
+};
+
 /** The check: retry what a retry might change, then mark an up but slow answer. */
-const retryExcerpt: CodeExcerpt = {
+export const retryExcerpt: CodeExcerpt = {
   file: PROBE,
   from: 121,
   lines: [
@@ -88,7 +95,7 @@ const lookbackExcerpt: CodeExcerpt = {
 };
 
 /** The target's verdict: a majority of the regions with fresh data. */
-const verdictExcerpt: CodeExcerpt = {
+export const verdictExcerpt: CodeExcerpt = {
   file: SNAPSHOT,
   from: 231,
   lines: [
@@ -105,6 +112,9 @@ const verdictExcerpt: CodeExcerpt = {
   ],
 };
 
+/** No majority is down, so the target is up. */
+export const upExcerpt: CodeExcerpt = { file: SNAPSHOT, from: 249, lines: ["    state, reason = STATE_UP, rep[\"reason\"]"] };
+
 const slowExcerpt: CodeExcerpt = {
   file: SNAPSHOT,
   from: 250,
@@ -117,7 +127,7 @@ const rule = (from: number, name: string, expr: string, holdFor: string, severit
   lines: [`- alert: ${name}`, `  expr: ${expr}`, `  for: ${holdFor}`, "  labels:", `    severity: ${severity}`],
 });
 
-const rules = {
+export const rules = {
   TargetDown: rule(50, "TargetDown", "iyup:target_up:quorum == 0", "1m", "critical"),
   TargetRegionalFailure: rule(64, "TargetRegionalFailure", "iyup:target_up:quorum == 1 and iyup:target_regions_up:count < iyup:target_regions:count", "5m", "warning"),
   TargetSlow: rule(77, "TargetSlow", "iyup:target_degraded:quorum == 1", "5m", "warning"),
