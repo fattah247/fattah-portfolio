@@ -19,6 +19,11 @@ describe("The card machine's picture", () => {
     expect(stage().querySelector("a, button, input, [tabindex], [role], [aria-live]")).toBeNull();
   });
 
+  it("says its sentence after the picture, as a subtitle, for eyes and screen readers alike", () => {
+    render(scene());
+    expect(stage().compareDocumentPosition(screen.getByRole("status")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("announces a sentence once, and shows it as text that isn't read again", () => {
     const { container } = render(scene());
     expect(screen.getAllByRole("status")).toHaveLength(1);

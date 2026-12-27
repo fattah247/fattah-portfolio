@@ -4,6 +4,7 @@
   /* Locally bundled typefaces */
   --font-body: "IBM Plex Sans";
   --font-mono: "IBM Plex Mono";
+  --font-game: "Game dots", "M PLUS Rounded 1c", "IBM Plex Sans";
 
   /* Surfaces and ink */
   --paper: #eff5f7;

@@ -1,11 +1,14 @@
 /* The frame of a "Try it" with scenarios, drawn by scenario-player.tsx: the game, the list over it and the controls. */
 
-.scenario-now { display: grid; flex: 1; font: 600 1.0625rem/1.2 var(--font-body), system-ui, sans-serif; min-inline-size: 0; }
-.scenario-now > span { color: var(--ink-secondary); font-size: .8125rem; font-weight: 400; }
+/* The games' font is Japanese and sets the three dots of "…" at half height, so they come from Plex. */
+@font-face { font-family: "Game dots"; font-weight: 500 800; src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); unicode-range: U+2026; }
+
+.scenario-now { display: grid; flex: 1; font: 800 1.75rem/1.15 var(--font-game), system-ui, sans-serif; min-inline-size: min-content; }
+.scenario-now > span { color: var(--ink-secondary); font-size: .875rem; font-weight: 500; }
 /* On the right also without the line, and as wide when it is pressed. */
 .lab-head > .instrument-technical { font-weight: 600; margin-inline-start: auto; }
 
-.scenario-frame { align-self: center; border: 1px solid var(--line-ink); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; max-inline-size: 560px; }
+.scenario-frame { align-self: center; border: 1px solid var(--line-ink); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; max-inline-size: 560px; min-inline-size: min(100%, 16rem); }
 /* The game and the list share one cell. The closed list still takes its room, so the frame keeps one size. */
 .scenario-screen { container: scenario-screen / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); }
 .scenario-screen > * { grid-area: 1 / 1; }
@@ -14,17 +17,17 @@
 .lab .scenario-list[data-open] { opacity: 1; visibility: visible; }
 .scenario-list > li { display: grid; }
 .scenario-list > li + li button { border-block-start: 1px solid var(--border); }
-.scenario-list button { align-items: center; background: none; border: 0; border-radius: 0; color: var(--ink); cursor: pointer; display: grid; font: 400 .8125rem/1.25 var(--font-body), system-ui, sans-serif; gap: 14px; grid-template-columns: 1ch auto minmax(0, 1fr) auto; padding: 2px 16px; text-align: start; }
+.scenario-list button { align-items: center; background: none; border: 0; border-radius: 0; color: var(--ink); cursor: pointer; display: grid; font: 500 .875rem/1.25 var(--font-game), system-ui, sans-serif; gap: 14px; grid-template-columns: 1ch auto minmax(0, 1fr) auto; padding: 2px 16px; text-align: start; }
 .scenario-list button:hover { background: var(--accent-soft); }
 .scenario-list button:active { background: var(--recessed); }
 .scenario-number { color: var(--ink-secondary); font-size: .9375rem; }
 .scenario-drawing { block-size: min(48px, 9cqi); forced-color-adjust: none; inline-size: auto; }
 .scenario-words { color: var(--ink-secondary); display: grid; gap: 1px; text-wrap: balance; }
-.scenario-words > b { color: var(--ink); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
+.scenario-words > b { color: var(--ink); font-size: 1.1875rem; font-weight: 700; line-height: 1.2; }
 .scenario-list button > svg:last-child { block-size: 14px; color: var(--ink-secondary); inline-size: 14px; }
 
 /* Three joined keys that keep their places, with room for two lines each, so none moves under a finger. */
-.scenario-controls { block-size: max(48px, 2lh + 8px); border-block-start: 1px solid var(--line-ink); box-sizing: border-box; display: grid; font: 600 .9375rem/1.15 var(--font-body), system-ui, sans-serif; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+.scenario-controls { block-size: max(48px, 2lh + 8px); border-block-start: 1px solid var(--line-ink); box-sizing: border-box; display: grid; font: 700 1rem/1.15 var(--font-game), system-ui, sans-serif; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
 .scenario-controls > button { background: var(--raised); border: 0; border-radius: 0; box-shadow: var(--bevel-raised); color: var(--ink); cursor: pointer; font: inherit; padding: 2px 6px; }
 .scenario-controls > button + button { border-inline-start: 1px solid var(--line-ink); }
 .scenario-controls > button:hover { background: var(--accent-soft); }
@@ -33,15 +36,31 @@
 
 @container scenario-screen (max-width: 25rem) {
   .scenario-list button { gap: 10px; padding-inline: 10px; }
-  .scenario-words > b { font-size: .9375rem; }
+  .scenario-list button { font-size: .8125rem; }
+  .scenario-words > b { font-size: 1rem; }
   .scenario-drawing { block-size: 32px; }
 }
 @container instrument (max-width: 28rem) {
   .scenario-controls { font-size: .875rem; }
 }
+@container instrument (max-width: 40rem) {
+  .scenario-now { font-size: 1.25rem; }
+}
 /* The longest name stays on one line beside the details key, or the frame would move down. */
+@container instrument (max-width: 24rem) {
+  .scenario-now { font-size: 1.125rem; }
+}
 @container instrument (max-width: 22rem) {
   .scenario-now { font-size: .9375rem; }
+}
+/* The smallest phones: each line under a name stays on one line, so the list is no higher than the game. */
+@container scenario-screen (min-width: 15rem) and (max-width: 20rem) {
+  .scenario-list button { gap: 8px; padding-inline: 8px; }
+  .scenario-drawing { block-size: 24px; }
+}
+/* With large text the list is higher than the game, so once closed it takes no room, or it would stretch the game. */
+@container scenario-screen (max-width: 18rem) {
+  .scenario-list:not([data-open]) { contain: size; overflow: hidden; }
 }
 /* Zoomed in, or with large text: the words need the whole row, and the controls a row each. */
 @container scenario-screen (max-width: 15rem) {
@@ -66,11 +85,19 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .scenario-list 
     .lab { display: grid; grid-template-columns: minmax(0, 1fr) var(--frame, minmax(0, 1.2fr)); grid-template-rows: auto 1fr; }
     .lab > :is(.lab-technical, .lab-everything) { grid-column: 1 / -1; }
     .lab > .lab-head { align-items: start; }
+    .scenario-now { font-size: 1.25rem; }
     .lab > .scenario-frame { display: contents; }
     .scenario-screen { align-self: start; border: 1px solid var(--line-ink); grid-column: 2; grid-row: 1 / span 2; }
     .scenario-controls { align-self: end; block-size: auto; border: 1px solid var(--line-ink); grid-auto-flow: row; grid-auto-rows: 44px; grid-column: 1; grid-row: 2; }
     .scenario-controls > button + button { border-block-start: 1px solid var(--line-ink); border-inline-start: 0; }
     html[data-system-mode="phone"] .lab { column-gap: 12px; padding-block-start: 4px; }
+  }
+}
+/* The narrowest of those: no name fits beside the details key, so it stands above it. */
+@media (max-height: 479px) {
+  @container instrument (34rem <= width < 40rem) {
+    .lab > .lab-head { display: grid; gap: 4px; justify-content: stretch; }
+    .lab-head > .instrument-technical { justify-self: start; margin-inline-start: 0; }
   }
 }
 /* Beside the details the frame keeps its size and its height, and only glides aside. */
@@ -95,4 +122,8 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .scenario-list 
   .scenario-frame { transition: translate var(--spring-window-duration) var(--spring-window); }
   .lab .scenario-list { transition: opacity 160ms ease-out, visibility 0s 160ms; }
   .lab .scenario-list[data-open] { transition: opacity 200ms ease-out; }
+}
+
+@media (forced-colors: active) {
+  .scenario-list button > svg:last-child { color: ButtonText; }
 }

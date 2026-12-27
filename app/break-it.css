@@ -36,7 +36,7 @@
   padding-block-start: 12px;
 }
 .paper-machine { background: var(--machine); border: 2px solid var(--line-ink); box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 var(--machine-shade); --machine: #c2d4dc; --machine-shade: #8ba6b3; display: grid; gap: 13px; inline-size: calc(100% - 24px); justify-self: center; max-inline-size: 430px; padding: 14px 14px 13px; }
-.paper-screen { align-items: center; background: var(--line-ink); box-shadow: 0 1px 0 #ffffff; color: var(--raised); font: 500 1.0625rem/1.4 var(--font-mono), monospace; min-block-size: 78px; padding: 10px 14px; text-align: center; text-wrap: balance; }
+.paper-screen { align-items: center; background: var(--line-ink); box-shadow: 0 1px 0 #ffffff; color: var(--raised); font: 500 1.0625rem/1.4 var(--font-game), sans-serif; min-block-size: 78px; padding: 10px 14px; text-align: center; text-wrap: balance; }
 .paper-screen > p { align-content: center; align-self: stretch; display: grid; }
 /* A question covers the sentence for a moment. The sentence stays where it is for a screen reader. */
 .paper-screen > [data-covered] { opacity: 0; }

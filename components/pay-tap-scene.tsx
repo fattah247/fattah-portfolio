@@ -194,10 +194,6 @@ export function PayTapScene({ covered = false, picture, say, scene }: { covered?
   const words = useLast(say || null) ?? "";
   return (
     <div className="tap-frame">
-      <div className="tap-say">
-        <p className="sr-only" role="status">{covered ? "" : say}</p>
-        <div aria-hidden="true"><Swap name={words}>{words}</Swap></div>
-      </div>
       <div
         aria-hidden={covered || undefined}
         aria-label={picture}
@@ -225,6 +221,10 @@ export function PayTapScene({ covered = false, picture, say, scene }: { covered?
         </div>
         <Later day={scene.day} transfer={transfer} />
         <div className="tap-corner"><Swap name={corner}>{corner}</Swap></div>
+      </div>
+      <div className="tap-say">
+        <p className="sr-only" role="status">{covered ? "" : say}</p>
+        <div aria-hidden="true"><Swap name={words}>{words}</Swap></div>
       </div>
     </div>
   );
