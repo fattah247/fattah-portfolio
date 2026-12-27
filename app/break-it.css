@@ -1,0 +1,329 @@
+/* "Break it": a signed payment on paper and the machine that reads it, drawn by lab-paper.tsx, and the
+ * Technical details of every case with scenarios. The frame around both is in scenarios.css. */
+
+.lab { --paper-old: #eadfbd; --paper-sticker: #f2c94c; display: flex; flex-direction: column; gap: 16px; padding: var(--instrument-pad); }
+.lab > * { min-inline-size: 0; }
+.lab :is(h3, p, ol, pre) { margin: 0; }
+.lab ol { list-style: none; padding: 0; }
+.lab-head { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+
+/* Text that changes in place keeps the height of the longest line it can show, so nothing below it moves.
+ * That line sits unseen in the same cell; hidden content is not read aloud. */
+.lab [data-reserve] { display: grid; }
+.lab [data-reserve] > *, .lab [data-reserve]::after { grid-area: 1 / 1; }
+.lab [data-reserve]::after { content: attr(data-reserve); visibility: hidden; }
+
+/* The machine: a grey box with a dark screen for its one sentence, and the slot the paper goes into.
+ * The places a paper can be are lengths here; lab-paper.tsx says how far along each one it is. */
+.lab-paper {
+  --paper: 200px;
+  --rest: 22px;
+  --spare: 18px;
+  --words: 14px;
+  --slot: top;
+  --tilt: 1;
+  --in-x: 0px; --in-y: calc(-100% - 28px);
+  --below-x: 0px; --below-y: 130%;
+  /* The two papers of a comparison share the width. In a narrow frame the first lies behind the second. */
+  --aside-x: max(-54%, 50% - 50cqi + 18px); --aside-y: 4px;
+  --beside-x: min(48%, 50cqi - 50% - 18px); --beside-y: 3px;
+  --pile-x: 7px; --pile-y: 2px;
+  --fan-x: 7px; --fan-y: -7px;
+  --late-x: 0px; --late-y: 6px;
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block-start: 12px;
+}
+.paper-machine { background: var(--machine); border: 2px solid var(--line-ink); box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 var(--machine-shade); --machine: #c2d4dc; --machine-shade: #8ba6b3; display: grid; gap: 13px; inline-size: calc(100% - 24px); justify-self: center; max-inline-size: 430px; padding: 14px 14px 13px; }
+.paper-screen { align-items: center; background: var(--line-ink); box-shadow: 0 1px 0 #ffffff; color: var(--raised); font: 500 1.0625rem/1.4 var(--font-game), sans-serif; min-block-size: 78px; padding: 10px 14px; text-align: center; text-wrap: balance; }
+.paper-screen > p { align-content: center; align-self: stretch; display: grid; }
+/* A question covers the sentence for a moment. The sentence stays where it is for a screen reader. */
+.paper-screen > [data-covered] { opacity: 0; }
+.paper-slot { background: var(--line-ink); block-size: 9px; box-shadow: 0 2px 0 #ffffff; inline-size: calc(var(--paper) + 30px); justify-self: center; }
+.paper-floor { block-size: calc(var(--paper) * 1.11 + var(--rest) + var(--spare)); clip-path: inset(0); isolation: isolate; position: relative; user-select: none; -webkit-user-select: none; }
+.paper { block-size: calc(var(--paper) * 1.11); inline-size: var(--paper); inset-block-start: var(--rest); inset-inline-start: calc(50% - var(--paper) / 2); position: absolute; }
+.paper[data-movable] { cursor: grab; }
+.paper[data-held] { cursor: grabbing; }
+.paper svg { block-size: 100%; display: block; inline-size: 100%; overflow: visible; }
+.paper text { fill: var(--ink); font-family: var(--font-mono), monospace; }
+/* The paper's small words. A smaller paper sets them larger, so they stay at least 12px on screen. */
+.paper text[font-size="14"] { font-size: var(--words); }
+.paper text[font-size="15"] { font-size: max(15px, var(--words)); }
+.paper text[data-bad] { fill: var(--adverse-ink); }
+.paper-shade { fill: var(--border); }
+.paper-sheet { fill: #ffffff; stroke: var(--line-ink); stroke-linejoin: round; stroke-width: 2; transition: fill 600ms ease-out; }
+.paper svg[data-old] .paper-sheet { fill: var(--paper-old); }
+.paper-perforation { stroke: var(--line-ink); stroke-dasharray: 4 4; }
+.paper-signature { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3.2; }
+.paper-patch { fill: #ffffff; stroke: var(--line-ink); stroke-width: 1.5; }
+.paper-sticker { fill: var(--paper-sticker); stroke: var(--line-ink); stroke-width: 1.5; }
+.paper-stamp rect { fill: none; stroke: var(--confirmed); stroke-width: 4; }
+.paper .paper-stamp text { fill: var(--confirmed); }
+.paper-stamp[data-stamp="refused"] rect { stroke: var(--adverse-ink); }
+.paper .paper-stamp[data-stamp="refused"] text { fill: var(--adverse-ink); }
+
+/* On a phone the machine, the paper and the controls are on screen together as soon as "Try it" opens. */
+html[data-system-mode="phone"] #replay[data-instrument="trustgate"] { margin-block-start: 0; }
+html[data-system-mode="phone"] .lab { gap: 8px; padding-block: 8px 12px; }
+html[data-system-mode="phone"] .paper-screen { font-size: 1rem; }
+html[data-system-mode="tablet"] .lab { gap: 12px; }
+html[data-system-mode="tablet"] .paper-machine { gap: 10px; padding-block: 10px; }
+html[data-system-mode="tablet"] .paper-screen { min-block-size: 56px; padding-block: 6px; }
+html[data-system-mode="tablet"] .lab-paper { --rest: 14px; }
+/* A tablet on its side keeps the controls above the shelf. */
+@media (min-height: 480px) and (max-height: 799px) {
+  html[data-system-mode="tablet"] .lab-paper { --paper: 180px; --rest: 10px; --spare: 10px; --tilt: .6; }
+}
+@media (max-height: 779px) {
+  html[data-system-mode="phone"] .instrument[data-instrument="trustgate"] .instrument-plate { padding-block: 4px; }
+  html[data-system-mode="phone"] .lab-paper { --paper: 180px; --rest: 14px; }
+  html[data-system-mode="phone"] .paper-machine { gap: 8px; padding: 8px 10px; }
+  html[data-system-mode="phone"] .paper-screen { line-height: 1.3; min-block-size: 54px; padding: 6px 10px; }
+}
+@media (max-height: 699px) {
+  html[data-system-mode="phone"] .lab { gap: 4px; padding-block: 4px 8px; }
+  /* Little room above and below the paper here, so nothing leans far enough to be cut off. */
+  html[data-system-mode="phone"] .lab-paper { --paper: 172px; --rest: 6px; --spare: 5px; --tilt: .45; padding-block-start: 5px; --aside-y: 0px; --beside-y: 0px; --fan-y: -1px; --late-y: 0px; --pile-y: 1px; }
+  html[data-system-mode="phone"] .paper-machine { gap: 6px; inline-size: calc(100% - 10px); padding: 5px 6px 6px; }
+  html[data-system-mode="phone"] .paper-screen { font-size: .9375rem; line-height: 1.25; min-block-size: 44px; padding: 3px 8px; }
+  html[data-system-mode="phone"] .paper-slot { block-size: 7px; }
+}
+/* A low computer window: the controls stay in view under the machine and the paper. */
+@media (min-height: 480px) and (max-height: 779px) {
+  html[data-system-mode="computer"] .lab-paper { --paper: 180px; --rest: 14px; --spare: 14px; padding-block-start: 10px; }
+  html[data-system-mode="computer"] .paper-machine { gap: 8px; padding: 8px 10px; }
+  html[data-system-mode="computer"] .paper-screen { line-height: 1.3; min-block-size: 54px; padding: 6px 10px; }
+}
+/* The smallest phones: the paper is no taller than the list's six rows. */
+@media (min-height: 480px) and (max-height: 599px) {
+  html[data-system-mode="phone"] .instrument[data-instrument="trustgate"] .instrument-plate { padding-block-start: 0; }
+  html[data-system-mode="phone"] .lab-paper { --paper: 158px; --words: 16px; }
+}
+/* A short screen, such as a phone on its side: the paper lies beside the machine and goes in from the right. */
+@media (max-height: 479px) {
+  /* No section tabs here, so "Try it" starts right under the title bar. */
+  html[data-system-mode="phone"] #replay[data-instrument="trustgate"] { scroll-margin-block-start: var(--window-chrome-height); }
+  @container instrument (min-width: 27rem) {
+    html[data-system-mode] .lab-paper {
+      --paper: 172px;
+      --rest: 6px;
+      --spare: 5px;
+      --slot: side;
+      --tilt: .4;
+      --in-x: calc(-100% - 28px); --in-y: 0px;
+      --below-x: 330%; --below-y: 0px;
+      --aside-x: 52%; --aside-y: 0px;
+      --beside-x: 0px; --beside-y: 0px;
+      --fan-x: 6px; --fan-y: 0px;
+      --late-y: 0px;
+      --pile-y: 1px;
+      align-content: center;
+      grid-template-columns: minmax(0, 1fr) calc(var(--paper) * 1.52 + 32px);
+      padding-block-start: 0;
+    }
+    html[data-system-mode] .paper-machine { align-self: center; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; inline-size: auto; justify-self: stretch; margin-inline-start: 8px; }
+    html[data-system-mode] .paper-screen { min-block-size: 0; }
+    html[data-system-mode] .paper-slot { block-size: auto; box-shadow: 2px 0 0 #ffffff; inline-size: 8px; }
+    html[data-system-mode] .paper { inset-inline-start: 18px; }
+  }
+  /* Six rows would be too low for a finger here, so the list has two columns. */
+  @container instrument (min-width: 34rem) {
+    .lab:has(.lab-paper) { --frame: minmax(0, 1fr); grid-template-columns: max(148px, 9.25rem) var(--frame); }
+    .scenario-screen:has(> .lab-paper) { block-size: calc(100dvh - var(--window-chrome-height) - var(--os-phone-nav, 0px) - 48px); }
+    .lab .lab-paper + .scenario-list { grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .lab .lab-paper + .scenario-list button { font-size: .75rem; gap: 8px; padding-inline: 8px; }
+    .lab-paper + .scenario-list .scenario-words > b { font-size: .9375rem; }
+    .lab-paper + .scenario-list .scenario-drawing { block-size: 28px; }
+    .lab-paper + .scenario-list > li:nth-child(4) button { border-block-start: 0; }
+    .lab-paper + .scenario-list > li:nth-child(n + 4) { border-inline-start: 1px solid var(--border); }
+  }
+  @container scenario-screen (max-width: 27rem) {
+    .lab .lab-paper + .scenario-list button { gap: 6px; grid-template-columns: 1ch auto minmax(0, 1fr); }
+    .lab-paper + .scenario-list .scenario-words > b { font-size: .875rem; }
+    .lab-paper + .scenario-list .scenario-drawing { block-size: 24px; }
+    .lab-paper + .scenario-list button > svg:last-child { display: none; }
+  }
+}
+/* Lower still: the name, the details key and three controls need every line, and then only two rows of them fit. */
+@media (max-height: 374px) {
+  @container instrument (min-width: 34rem) {
+    .lab:has(.lab-paper) > .lab-head { row-gap: 4px; }
+    .scenario-screen:has(> .lab-paper) { block-size: calc(100dvh - var(--window-chrome-height) - var(--os-phone-nav, 0px) - 41px); }
+  }
+}
+@media (max-height: 349px) {
+  @container instrument (min-width: 34rem) {
+    html[data-system-mode] .lab-paper { --paper: 142px; --words: 17.5px; }
+    .lab:has(.lab-paper) .scenario-controls { font-size: .8125rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lab:has(.lab-paper) .scenario-controls > :first-child { grid-column: 1 / -1; }
+    .lab:has(.lab-paper) .scenario-controls > :last-child:not(:first-child) { border-inline-start: 1px solid var(--line-ink); }
+  }
+}
+
+/* Without a secure connection there is no paper and nothing to choose, only the machine's sentence. */
+.scenario-frame:not(:has(> .scenario-controls)) .paper-floor { display: none; }
+.lab .scenario-frame:not(:has(> .scenario-controls)) > .scenario-screen { block-size: auto; }
+html[data-system-mode] .scenario-frame:not(:has(> .scenario-controls)) .lab-paper { grid-template-columns: minmax(0, 1fr); padding-block: 12px; }
+html[data-system-mode] .scenario-frame:not(:has(> .scenario-controls)) .paper-machine { margin-inline: 12px; inline-size: auto; justify-self: stretch; max-inline-size: none; }
+
+/* Technical details: one comparison, one sentence, a few lines of code. Quiet and grey while the paper
+ * moves, in full with the answer. */
+.lab-technical {
+  --grow: .7;
+  --number: min(2.875rem, 11cqi);
+  border-block-start: 1px solid var(--line-ink);
+  color: var(--ink-secondary);
+  container: lab-technical / inline-size;
+  font: 400 1.0625rem/1.45 var(--font-body), system-ui, sans-serif;
+  padding-block-start: 18px;
+}
+.lab-technical[data-phase="answered"] { --grow: 1; }
+
+/* What shows and, unseen in the same cell, the largest thing that can. */
+.lab-steady { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lab-steady > * { display: block; grid-area: 1 / 1; min-inline-size: 0; }
+.lab-size { pointer-events: none; visibility: hidden; }
+
+/* New text comes in over the old, which leaves at once. */
+.lab-new, .lab-old { --rise: 6px; }
+.lab-old { opacity: 0; pointer-events: none; translate: 0 calc(var(--rise) * -.6); visibility: hidden; }
+
+/* The numbers grow from their bottom left corner, and the second caption keeps under its number at both sizes. */
+.lab-compare { --column: max(calc(var(--left) * (1ch - .02em)), calc((var(--caption) + 1.5) * .5625rem / .7 - 1ch - .84em)); font: 600 var(--number)/1.05 var(--font-mono), ui-monospace, monospace; letter-spacing: -.02em; white-space: nowrap; }
+.lab-values { display: grid; justify-items: start; scale: var(--grow); transform-origin: 0 100%; }
+.lab-values > span { display: grid; grid-area: 1 / 1; }
+.lab-values > span + span { translate: calc(var(--column) + .42em); }
+.lab-values > span + span + span { translate: calc(var(--column) + 1ch + .84em); }
+.lab-values > span > * { --rise: .32em; grid-area: 1 / 1; }
+.lab-values > .lab-sign { font-weight: 500; inline-size: 1ch; justify-content: center; }
+.lab-captions { block-size: 1.3125rem; display: block; margin-block-start: 4px; position: relative; }
+.lab-captions > span { inset: 0 auto auto 0; position: absolute; }
+.lab-captions > span + span { translate: calc((var(--column) + 1ch + .84em) * var(--grow)); }
+.lab-captions > span > span { color: var(--ink-secondary); display: grid; font: 500 .9375rem/1.4 var(--font-mono), monospace; letter-spacing: 0; }
+.lab-captions > span > span > * { grid-area: 1 / 1; }
+.lab-technical[data-phase="answered"] .lab-values > span:not(.lab-sign) { color: var(--ink); }
+.lab-technical[data-phase="answered"] .lab-values > span[data-wrong]:not(.lab-sign) { color: var(--adverse-ink); }
+
+.lab .lab-sentence { font-weight: 500; margin-block-start: 14px; text-wrap: pretty; }
+.lab-technical[data-phase="answered"] .lab-sentence { color: var(--ink); }
+
+/* The lines the paper has reached. One band lies on the line that is asked, or that decided. */
+.lab-lines { isolation: isolate; margin-block-start: 18px; position: relative; }
+.lab-band { background: var(--recessed); inline-size: 100%; inset: 0 auto auto 0; opacity: 0; position: absolute; z-index: -1; }
+.lab-band[data-on] { opacity: 1; }
+.lab-technical[data-phase="answered"] .lab-band { background: var(--accent-soft); }
+.lab-code { display: block; }
+.lab :is(.lab-technical, .lab-everything) code { font: 500 .8125rem/1.6 var(--font-mono), ui-monospace, monospace; }
+.lab-code-line { display: block; overflow-wrap: anywhere; padding: 1px 8px 1px calc(4.6ch + var(--inset) * 1ch); position: relative; white-space: pre-wrap; }
+.lab-code-line::before { color: var(--ink-secondary); content: attr(data-n); inline-size: 3.4ch; inset-inline-start: 0; position: absolute; text-align: end; }
+.lab-lines .lab-code-line[data-marked], .lab-technical[data-phase="answered"] .lab-lines .lab-code-line { color: var(--ink); }
+.lab-technical[data-phase="answered"] .lab-lines .lab-code-line[data-marked] { font-weight: 600; }
+.lab-whole { white-space: nowrap; }
+
+.lab-foot { align-items: center; display: flex; flex-wrap: wrap; font-size: .9375rem; gap: 4px 20px; justify-content: space-between; margin-block-start: 10px; }
+.lab-foot > :is(a, button) { align-items: center; background: none; border: 0; border-radius: 0; color: var(--accent-deep); cursor: pointer; display: inline-flex; font: inherit; min-block-size: 44px; padding: 0; text-align: start; }
+.lab-foot > :is(a, button) :is(.lab-new, .lab-steady > span:not([class])) { text-decoration: underline; text-underline-offset: 3px; }
+.lab-foot > :is(a, button):hover :is(.lab-new, .lab-steady > span:not([class])) { text-decoration-thickness: 2px; }
+.lab-foot > :is(a, button):active { color: var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-new { transition: opacity 340ms var(--ease-decision) 80ms, translate 340ms var(--ease-decision) 80ms; }
+  .lab-old { transition: opacity 130ms ease-out, translate 130ms ease-out, visibility 0s 130ms; }
+  .lab-values { transition: scale var(--spring-window-duration) var(--spring-window); }
+  .lab-captions > span { transition: translate var(--spring-window-duration) var(--spring-window); }
+  .lab-values > span { transition: color 260ms ease-out, translate var(--spring-window-duration) var(--spring-window); }
+  .lab-sentence, .lab-lines .lab-code-line { transition: color 260ms ease-out; }
+  .lab-band { transition: background-color 260ms ease-out, opacity 200ms ease-out, transform var(--spring-sheet-duration) var(--spring-sheet), block-size var(--spring-sheet-duration) var(--spring-sheet); }
+  .lab-technical { transition: opacity 260ms ease-out 80ms; }
+  .lab > [data-leaving] { transition: opacity 100ms ease-out; }
+  .lab-everything { animation: lab-fade 180ms ease-out; }
+  @starting-style {
+    .lab-new[data-enters] { opacity: 0; translate: 0 var(--rise); }
+    .lab-technical[data-enters] { opacity: 0; }
+  }
+}
+.lab > [data-leaving] { opacity: 0; }
+@keyframes lab-fade { from { opacity: 0; } }
+
+/* Everything behind it: plain lists, parted by thin lines. */
+.lab-everything { color: var(--ink); display: grid; font: 400 .9375rem/1.5 var(--font-body), system-ui, sans-serif; gap: 28px 36px; grid-template-columns: minmax(0, 1fr); }
+.lab-everything > div { align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+.lab-everything h4 { border-block-end: 1px solid var(--line-ink); font: 650 .9375rem/1.4 var(--font-body), system-ui, sans-serif; margin: 0 0 8px; padding-block-end: 6px; }
+.lab-everything > div > * + h4 { margin-block-start: 28px; }
+.lab-everything h4:has(+ .lab-rows) { margin-block-end: 0; }
+.lab-everything code { overflow-wrap: anywhere; }
+.lab-none { color: var(--ink-secondary); }
+.lab ul.lab-rows { list-style: none; margin: 0; padding: 0; }
+.lab-rows { container: lab-rows / inline-size; }
+.lab ol.lab-rows { counter-reset: row; }
+.lab-rows > li { align-items: baseline; display: grid; gap: 0 12px; grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
+.lab-rows > li + li { border-block-start: 1px solid var(--rule); }
+/* The state has the room of its longest word, so a name never wraps differently. */
+.lab-rows-numbered > li { counter-increment: row; grid-template-columns: 1.4ch minmax(0, 1fr) 6.9rem; }
+.lab-rows-numbered > li::before { color: var(--ink-secondary); content: counter(row); }
+.lab-row-name { font-weight: 600; }
+.lab-row-name code { color: var(--ink-secondary); display: inline-block; margin-inline-end: 4px; }
+.lab-row-state { color: var(--ink-secondary); text-align: end; }
+.lab-row-value { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.lab-request .lab-row-value > .lab-steady > code:not(:has(wbr)), .lab-request .lab-size > code:not(:has(wbr)) { word-break: break-all; }
+.lab-rows-numbered .lab-row-value { grid-column: 2 / -1; }
+.lab-rows > li[data-status="passed"] .lab-row-state { color: var(--confirmed); font-weight: 600; }
+.lab-rows > li:is([data-status="idle"], [data-status="unreached"], [data-status="skipped"]) .lab-row-name { color: var(--ink-secondary); }
+/* Stopping a bad request is the server doing its job, so it is cobalt, not red. */
+.lab-rows > li[data-decided] .lab-row-state { color: var(--accent-deep); font-weight: 650; }
+@container lab-rows (max-width: 25em) {
+  .lab-row-name code { display: block; }
+}
+/* With large text a name has no room left beside its state, so the state goes under it. */
+@container lab-rows (max-width: 17em) {
+  .lab-rows > li { grid-template-columns: minmax(0, 1fr); }
+  .lab-rows-numbered > li { grid-template-columns: 1.4ch minmax(0, 1fr); }
+  .lab-row-state { text-align: start; }
+  .lab-rows-numbered .lab-row-state { grid-column: 2; }
+}
+.lab-everything ul:not(.lab-rows) { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.lab-everything ul:not(.lab-rows) span:first-child { display: block; }
+.lab-everything figure { margin: 14px 0 0; }
+.lab-everything figcaption { margin-block-end: 4px; }
+.lab-everything p + p { margin-block-start: 10px; }
+/* The last answer steps back while the next one plays. The checks above it are the new run's. */
+.lab-everything[data-last] :is(p, figure, ul, .lab-request .lab-row-name, .lab-request .lab-row-state) { color: var(--ink-secondary); }
+.lab-excerpt .lab-code-line[data-marked] { background: var(--accent-soft); font-weight: 600; }
+.lab-code-link { color: var(--accent-deep); display: inline-block; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.lab-code-link svg { block-size: 14px; inline-size: 14px; margin-inline-start: 4px; vertical-align: -2px; }
+
+@media (max-height: 929px) {
+  html[data-system-mode="phone"] .lab-technical { padding-block-start: 8px; }
+  html[data-system-mode="phone"] .lab .lab-sentence { margin-block-start: 10px; }
+}
+
+/* From 59rem the details stand beside the frame and are no taller than it, so nothing moves when they are switched on. */
+@media (min-height: 480px) {
+  @container instrument (min-width: 59rem) {
+    .lab > .lab-technical { --number: min(3.25rem, 11cqi); align-self: start; border: 0; grid-column: 2; grid-row: 2; margin-inline-start: 20px; padding-block-start: 4px; position: relative; }
+    .lab .lab-sentence { margin-block-start: 20px; }
+    .lab-lines { margin-block-start: 26px; }
+    .lab-foot { margin-block-start: 16px; }
+    .lab-foot > button > .lab-steady { justify-items: end; }
+    .lab-everything { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .lab-everything > p { grid-column: 1 / -1; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The machine is out of the way before the details show where it stood. */
+  @media (min-height: 480px) {
+    @container instrument (min-width: 59rem) {
+      .lab > .lab-technical:not([data-leaving]) { transition-delay: 170ms; }
+    }
+  }
+}
+
+.lab :is(.lab-code-link, .lab-foot > *):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Links get a 44px touch height without pushing the lines apart. */
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .lab .lab-code-link { margin-block: -11px; padding-block: 11px; }
+
+/* The site cuts durations to 0.01ms, which still draws one frame at the old place. */
+@media (prefers-reduced-motion: reduce) {
+  .lab, .lab *, .lab *::before, .lab *::after { transition-property: none; }
+}

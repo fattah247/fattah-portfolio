@@ -90,7 +90,7 @@ export type Round = {
   trick: string;
   /** One line on the trick's card. */
   hint: string;
-  /** The case's conditions this round plays, so the Result chapter and the address follow it. */
+  /** The case's conditions this round plays, so the address follows it (the Result stays on the story). */
   conditions: Record<string, string>;
   before: Moment[];
   question: string;
@@ -102,6 +102,8 @@ export type Round = {
   why: string;
   /** What the round measures, for the basic system and for Payflow. */
   compare: (end: World) => { measure: string; basic: string; payflow: string };
+  /** The choice the comparison's own books land on, so a guess that matches it can be told so. */
+  basicAnswer: (end: World) => string;
   proof: Proof;
 };
 
@@ -136,7 +138,7 @@ export const rounds: Round[] = [
     conditions: { delivery: "duplicate", amount: "matches", bank: "landed" },
     before: [
       ...paying,
-      { kind: "say", who: "narrator", text: "Payflow's “got it” never reaches the card company: the line is weak." },
+      { kind: "say", who: "narrator", text: "Payflow's “got it” gets lost on the way back to the card company." },
       { kind: "say", who: "provider", text: "No reply… I'll send #1 again. And again." },
     ],
     question: "The card company sends #1 two more times. How much will Payflow's books say the shop got?",
@@ -145,6 +147,7 @@ export const rounds: Round[] = [
     answer: (end) => String(recorded(end.flow)),
     why: "Payflow looks up every message number in its notebook before it changes anything. #1 was already there, so the resends changed nothing. The card was charged once either way: what a resend can break is the books.",
     compare: (end) => ({ measure: "The books say the shop got", basic: amount(basicRecorded(end.naive)), payflow: amount(recorded(end.flow)) }),
+    basicAnswer: (end) => String(basicRecorded(end.naive)),
     proof: {
       request: ["POST /webhooks/provider  evt1 SUCCESS 750000", "POST /webhooks/provider  evt1 SUCCESS 750000  (resent: no reply reached the provider)", "POST /webhooks/provider  evt1 SUCCESS 750000  (resent again)"],
       code: [
@@ -195,6 +198,7 @@ export const rounds: Round[] = [
     answer: (end) => (end.flow.status === "SUCCESS" ? "paid" : "approved"),
     why: "“Approved” always comes before “paid”. Payflow notes the late message, but an older message never undoes a newer one.",
     compare: (end) => ({ measure: "Payflow shows the shop", basic: end.naive.status === "AUTHORIZED" ? "Approved, not paid" : "Paid", payflow: end.flow.status === "SUCCESS" ? "Paid" : "Approved, not paid" }),
+    basicAnswer: (end) => (end.naive.status === "AUTHORIZED" ? "approved" : "paid"),
     proof: {
       request: ["POST /webhooks/provider  evt1 SUCCESS 750000", "POST /webhooks/provider  evt2 AUTHORIZED 750000  (sent earlier, arrives late)"],
       code: [{
@@ -238,6 +242,7 @@ export const rounds: Round[] = [
       basic: end.naive.wrongAmount > 0 ? "Counted as paid in full" : "Held",
       payflow: end.flow.entries.some((entry) => entry.outcome === "SENT_TO_REVIEW") && recorded(end.flow) === PAYMENT_AMOUNT ? `Held, then ${amount(PAYMENT_AMOUNT)} once` : "Counted",
     }),
+    basicAnswer: (end) => (end.naive.wrongAmount > 0 ? "take" : "hold"),
     proof: {
       request: [
         "POST /webhooks/provider  evt1 SUCCESS 740000  (the payment is 750000)",
@@ -283,6 +288,7 @@ export const rounds: Round[] = [
     answer: (end) => (end.flow.payout === "BROKEN" ? "flag" : "done"),
     why: "Payflow calls a sale done only when the card company's report and the bank's own statement agree. A report alone proves nothing.",
     compare: (end) => ({ measure: "The books say", basic: end.naive.status === "RECONCILED" ? "Done, with no money" : "Not done", payflow: end.flow.payout === "BROKEN" ? "Money missing: flagged" : "Done" }),
+    basicAnswer: (end) => (end.naive.status === "RECONCILED" ? "done" : "flag"),
     proof: {
       request: [
         `settlement batch: ${PAYMENT_AMOUNT} − ${PAYOUT_FEE} fee = ${PAYOUT_NET}; payout asked of the provider through the outbox (key payout-<batch>)`,
@@ -330,7 +336,7 @@ export const rounds: Round[] = [
 ];
 
 /** The repo at the commit these excerpts were read from, so every link shows the same lines. */
-export const REPO_AT = "https://github.com/fattah247/Payflow-reliability/blob/b21130a1f7a5c1d81a8e9e128d89c8beab64e4eb";
+export const REPO_AT = "https://github.com/fattah247/Payflow-reliability/blob/a31cccd177b9a241abefccdcf3a0eb597a0cb7b6";
 export const codeLink = (file: string, from: number, to = from) => `${REPO_AT}/${file}#L${from}${to > from ? `-L${to}` : ""}`;
 
 /**

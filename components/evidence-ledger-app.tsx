@@ -63,7 +63,7 @@ export function EvidenceLedgerApp() {
 
   return (
     <>
-      <Wallpaper />
+      <Wallpaper showing={workspace.modeReady && workspace.mode === "computer" && workspace.surface !== "recents"} />
       <PortfolioHeader />
       <ApplicationFrame as="main" windowId="evidence" initialVisible resizeHandleProps={resizeHandleProps}
         className="evidence-page portfolio-window evidence-route-window"

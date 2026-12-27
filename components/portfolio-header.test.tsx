@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CounterfactualHome } from "./counterfactual-home";
 import { PortfolioHeader } from "./portfolio-header";
 import { WorkspaceManagerProvider } from "./workspace-manager";
+import { displayHandle, portfolioIdentity } from "../lib/portfolio-identity";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
@@ -49,6 +50,17 @@ describe("PortfolioHeader", () => {
     fireEvent.click(taskbar.getByRole("button", { name: /Switch to Contact/i }));
     act(() => vi.advanceTimersByTime(0));
     expect(`${window.location.pathname}${window.location.hash}`).toBe("/#contact");
+  });
+
+  it("lets the LinkedIn address break only before the name, and keeps its text whole", () => {
+    render(<WorkspaceManagerProvider><PortfolioHeader /><CounterfactualHome /></WorkspaceManagerProvider>);
+    act(() => vi.advanceTimersByTime(20));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "System taskbar" })).getByRole("button", { name: /Open Contact\. Not running/i }));
+    const row = document.querySelector<HTMLElement>('.contact-window [data-channel="linkedin"]')!;
+    const address = row.querySelector("wbr")!.parentElement!;
+    expect(address.textContent).toBe(displayHandle(portfolioIdentity.linkedin));
+    expect(address.firstChild!.textContent).toBe("linkedin.com/in/");
+    expect(row.querySelector("a")!.getAttribute("href")).toBe(portfolioIdentity.linkedin);
   });
 
   it("opens WhatsApp through the short link and shows no phone number", () => {

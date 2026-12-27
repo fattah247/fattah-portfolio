@@ -5,8 +5,13 @@
  *   timeout 10s, 2 retries); a check is up or down with a reason from the agent's closed set
  *   (`probe.go`: ok, http_5xx, body_mismatch, …), and up-but-slow when its own time passes the
  *   target's `degraded_after` (the demo's slow page: 1 s; it answers in 1.2–1.8 s);
- * - a region's result is unknown once it is older than its stale budget (2 × interval + the worst
- *   case check, 91.5 s); missing data is never down and never 0%;
+ * - a check that fails with a reason a retry might change (`retryable`: http_5xx, body_mismatch) is
+ *   tried again up to twice, 0.5 s then 1 s later, before the agent records it (`checkTarget`);
+ * - the status page asks every agent for its metrics each time (`fetch_snapshots`): an agent it can't
+ *   reach drops out of the vote at once, so its region is unknown, never down (a reachable agent's
+ *   result older than its stale budget, 91.5 s, is unknown too: a stuck agent, not simulated here);
+ * - the alerts vote from Prometheus instead, where `last_over_time(ping_up[2m])` keeps a silent
+ *   agent's last result for 2 minutes, and PingAgentDown fires once an agent can't be scraped for 2m;
  * - the verdict is a majority of the fresh regions (`snapshot.py` `target_status`): down when more
  *   than half are down, slow when more than half of the up regions are slow, a tie counts as up,
  *   and with no fresh region the target is unknown;
@@ -14,7 +19,8 @@
  *   mostly." degraded, "Nope." outage, "Hold on…" unknown;
  * - the alerts (`config/alert.rules.yml`) fire after their `for:` time: TargetDown 1 m (critical,
  *   pages), TargetSlow 5 m, TargetRegionalFailure 5 m, PingAgentDown 2 m (warnings, notify); a
- *   TargetDown mutes the slow and regional alerts for the target (Alertmanager inhibition).
+ *   TargetDown mutes the slow and regional alerts for the target (Alertmanager inhibition), and
+ *   Alertmanager waits `group_wait` (30 s) before the first notification of a firing alert.
  *
  * Alongside it, `naive` reads the same page the way a health-only monitor in one region does. It is
  * a comparison for the site, not code from the repo.
@@ -25,10 +31,18 @@ export const CHECK_TIMEOUT_S = 10;
 /** The demo slow page's threshold (`degraded_after: 1s`). */
 export const DEGRADED_AFTER_MS = 1000;
 export const STALE_AFTER_S = 91.5;
+/** The agent's retries after a failed attempt (`PING_RETRY_COUNT`, default 2) and the pause before each. */
+export const CHECK_RETRIES = 2;
+export const RETRY_BACKOFF_MS = [500, 1000];
+/** How long the alert rules keep an agent's last result (`last_over_time(...[2m])`), in checks. */
+export const ALERT_LOOKBACK_CHECKS = (2 * 60) / CHECK_INTERVAL_S;
+/** Alertmanager's pause before the first notification of a firing alert (`group_wait: 30s`). */
+export const GROUP_WAIT_S = 30;
 export const regions = ["lab-a", "lab-b"] as const;
 export type Region = (typeof regions)[number];
 
-export type PageBehaviour = "quick" | "slow" | "error" | "wrong-content";
+/** "hiccup": the first try fails and the second works. */
+export type PageBehaviour = "quick" | "slow" | "error" | "wrong-content" | "hiccup";
 export type UptimeConditions = { page: PageBehaviour; scope: "both" | "lab-b"; agent: "reporting" | "stopped" };
 
 export type Reason = "ok" | "http_5xx" | "body_mismatch";
@@ -36,13 +50,18 @@ export type RegionState = "up" | "down" | "unknown";
 export type Verdict = "up" | "slow" | "down" | "unknown";
 export type AlertName = "TargetDown" | "TargetSlow" | "TargetRegionalFailure" | "PingAgentDown";
 
-export type CheckResult = { region: Region; up: boolean; latencyMs: number; reason: Reason; slow: boolean; at: number };
-export type RegionView = { region: Region; state: RegionState; slow: boolean; reason: Reason | "pending"; latencyMs: number | null; stale: boolean; reporting: boolean };
+/** One region's check: `attempts` counts the tries, the first plus any retries. */
+export type CheckResult = { region: Region; up: boolean; latencyMs: number; reason: Reason; slow: boolean; at: number; attempts: number };
+export type RegionView = { region: Region; state: RegionState; slow: boolean; reason: Reason | "pending" | "unreachable"; latencyMs: number | null; stale: boolean; reporting: boolean };
 
-/** How long an alert's condition must hold before it fires, in checks (30 s each). */
+/**
+ * Each rule's `for:`, in checks of 30 s. The check that first sees the condition starts the clock at zero, so
+ * the rule fires at the check this many later: `for: 1m` at the third one.
+ */
 export const alertFor: Record<AlertName, number> = { TargetDown: 2, TargetSlow: 10, TargetRegionalFailure: 10, PingAgentDown: 4 };
 export const alertSeverity: Record<AlertName, "critical" | "warning"> = { TargetDown: "critical", TargetSlow: "warning", TargetRegionalFailure: "warning", PingAgentDown: "warning" };
 
+/** `pendingFor`: how many checks in a row have seen the condition, the first included. */
 export type AlertState = { name: AlertName; pendingFor: number; firing: boolean; muted: boolean };
 
 export type Tick = {
@@ -55,12 +74,14 @@ export type Tick = {
   alerts: AlertState[];
 };
 
-/** The page's own time for a check: quick pages wobble around 0.2 s, the slow page sits at 1.2–1.8 s. */
+/** The page's usual times: quick pages wobble around 0.2 s, the slow page sits at 1.2–1.8 s. */
+export const QUICK_MS = 210;
+export const SLOW_MS = 1500;
 function pageTime(behaviour: PageBehaviour, region: Region, n: number) {
   const wobble = [0, 34, -22, 51, -9, 18, -40, 27][(n + (region === "lab-b" ? 3 : 0)) % 8];
-  if (behaviour === "slow") return 1500 + wobble * 6;
+  if (behaviour === "slow") return SLOW_MS + wobble * 6;
   if (behaviour === "error") return 12 + Math.abs(wobble) / 4;
-  return 210 + wobble;
+  return QUICK_MS + wobble;
 }
 
 function check(conditions: UptimeConditions, region: Region, n: number): CheckResult | null {
@@ -68,19 +89,17 @@ function check(conditions: UptimeConditions, region: Region, n: number): CheckRe
   const affected = conditions.scope === "both" || region === "lab-b";
   const behaviour: PageBehaviour = affected ? conditions.page : "quick";
   const latencyMs = Math.round(pageTime(behaviour, region, n));
-  if (behaviour === "error") return { region, up: false, latencyMs, reason: "http_5xx", slow: false, at: n };
-  if (behaviour === "wrong-content") return { region, up: false, latencyMs, reason: "body_mismatch", slow: false, at: n };
-  return { region, up: true, latencyMs, reason: "ok", slow: latencyMs > DEGRADED_AFTER_MS, at: n };
+  // Both failures are retryable, so the agent tries twice more before it records one.
+  const attempts = 1 + CHECK_RETRIES;
+  if (behaviour === "error") return { region, up: false, latencyMs, reason: "http_5xx", slow: false, at: n, attempts };
+  if (behaviour === "wrong-content") return { region, up: false, latencyMs, reason: "body_mismatch", slow: false, at: n, attempts };
+  return { region, up: true, latencyMs, reason: "ok", slow: latencyMs > DEGRADED_AFTER_MS, at: n, attempts: behaviour === "hiccup" ? 2 : 1 };
 }
 
-/** Results older than the stale budget no longer count. */
-const staleAfterChecks = Math.floor(STALE_AFTER_S / CHECK_INTERVAL_S);
-
-function regionView(region: Region, last: CheckResult | undefined, n: number, reporting: boolean): RegionView {
-  if (!last) return { region, state: "unknown", slow: false, reason: "pending", latencyMs: null, stale: false, reporting };
-  const stale = n - last.at > staleAfterChecks;
-  if (stale) return { region, state: "unknown", slow: false, reason: last.reason, latencyMs: null, stale: true, reporting };
-  return { region, state: last.up ? "up" : "down", slow: last.slow, reason: last.reason, latencyMs: last.latencyMs, stale: false, reporting };
+/** The status page's view of a region: this check's result, or unknown when its agent can't be reached. */
+function regionView(region: Region, now: CheckResult | null): RegionView {
+  if (!now) return { region, state: "unknown", slow: false, reason: "unreachable", latencyMs: null, stale: false, reporting: false };
+  return { region, state: now.up ? "up" : "down", slow: now.slow, reason: now.reason, latencyMs: now.latencyMs, stale: false, reporting: true };
 }
 
 /** The majority verdict over fresh regions, as `target_status` computes it. */
@@ -102,20 +121,31 @@ export function runUptime(conditions: UptimeConditions, count: number, from: Tic
   for (let i = 0; i < count; i++) {
     const n = (ticks.at(-1)?.n ?? -1) + 1;
     const previous = ticks.at(-1);
-    const lastOf = (region: Region) => {
-      const now = check(conditions, region, n);
-      if (now) return now;
-      for (let t = ticks.length - 1; t >= 0; t--) { const hit = ticks[t].results.find((result) => result.region === region); if (hit) return hit; }
-      return undefined;
-    };
-    const results = regions.map((region) => check(conditions, region, n)).filter((result): result is CheckResult => result !== null);
-    const views = regions.map((region) => regionView(region, lastOf(region), n, !(region === "lab-b" && conditions.agent === "stopped")));
+    const now = regions.map((region) => check(conditions, region, n));
+    const results = now.filter((result): result is CheckResult => result !== null);
+    const views = regions.map((region, index) => regionView(region, now[index]));
     const verdict = verdictOf(views);
-    const regionalFailure = verdict !== "down" && verdict !== "unknown" && views.some((view) => view.state === "down");
-    const agentDown = views.some((view) => !view.reporting);
-    const holds: Record<AlertName, boolean> = { TargetDown: verdict === "down", TargetSlow: verdict === "slow", TargetRegionalFailure: regionalFailure, PingAgentDown: agentDown };
+    // The alert rules vote from each region's last result within the lookback, so a silent agent's
+    // last word still counts there for 2 minutes after the status page has dropped it.
+    const votes = regions.flatMap((region, index) => {
+      if (now[index]) return [now[index]!];
+      for (let t = ticks.length - 1; t >= 0 && n - ticks[t].n <= ALERT_LOOKBACK_CHECKS; t--) {
+        const hit = ticks[t].results.find((result) => result.region === region);
+        if (hit) return [hit];
+      }
+      return [];
+    });
+    const regionsUp = votes.filter((vote) => vote.up).length;
+    const quorumUp = regionsUp * 2 >= votes.length;
+    const reporting = views.filter((view) => view.reporting).length;
+    const holds: Record<AlertName, boolean> = {
+      TargetDown: votes.length > 0 && !quorumUp,
+      TargetSlow: votes.filter((vote) => vote.slow).length * 2 > regionsUp,
+      TargetRegionalFailure: votes.length > 0 && quorumUp && regionsUp < votes.length,
+      PingAgentDown: reporting < views.length && reporting > 0,
+    };
     const pending = (Object.keys(alertFor) as AlertName[]).map((name) => ({ name, pendingFor: holds[name] ? (previous?.alerts.find((alert) => alert.name === name)?.pendingFor ?? 0) + 1 : 0 }));
-    const fires = (name: AlertName) => (pending.find((alert) => alert.name === name)!.pendingFor >= alertFor[name]);
+    const fires = (name: AlertName) => (pending.find((alert) => alert.name === name)!.pendingFor > alertFor[name]);
     // A target that is down mutes its slow and regional alerts.
     const alerts = pending.map(({ name, pendingFor }) => ({ name, pendingFor, firing: fires(name), muted: fires(name) && fires("TargetDown") && (name === "TargetSlow" || name === "TargetRegionalFailure") }));
     ticks.push({ n, results, views, verdict, headline: headlineOf[verdict], alerts });

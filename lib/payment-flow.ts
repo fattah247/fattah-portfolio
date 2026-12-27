@@ -2,6 +2,11 @@
  * Case 01's model, taken from the Payflow Reliability repo (fattah247/payflow-reliability) so the
  * site says what the code does:
  *
+ * - a payment request carries the shop's key (`PaymentIntentService`): a key not seen before makes a
+ *   payment (201), the same key and order gives the first payment back (200, Idempotent-Replayed),
+ *   and the same key with another order is refused (422 IDEMPOTENCY_KEY_REUSED);
+ * - a message whose signature doesn't match stops before all else (`WebhookSignatureVerifier`):
+ *   401 INVALID_SIGNATURE, and nothing is saved;
  * - a provider webhook runs `ProviderWebhookService`'s decision flow in its order: the event inbox
  *   (same event again → DUPLICATE_IGNORED 200), a payment on hold (→ 409 PAYMENT_ON_HOLD, nothing
  *   recorded, so the provider redelivers), an amount that disagrees (→ SENT_TO_REVIEW 202,
@@ -38,11 +43,15 @@ export const PAYOUT_REFERENCE = "PFB7F3A2C914E";
 export type PaymentStatus = "PENDING" | "AUTHORIZED" | "SUCCESS" | "SETTLED" | "RECONCILED" | "MANUAL_REVIEW";
 export type PayoutStatus = "NONE" | "IN_TRANSIT" | "LANDED" | "BROKEN";
 
-/** The provider's webhooks a visitor can send. */
-export type WebhookKind = "success" | "again" | "new-id" | "late-authorized" | "wrong-amount";
+/** What the repo fingerprints to tell a repeated request from another one under the same key. */
+export type PaymentOrder = { reference: string; amount: number };
+
+/** The provider's webhooks a visitor can send. "forged" only claims to be the provider's. */
+export type WebhookKind = "success" | "again" | "new-id" | "late-authorized" | "wrong-amount" | "forged";
 export type StatementKind = "credit" | "no-credit" | "no-reference" | "reimport";
 
 export type FlowInput =
+  | { kind: "request"; key: string; order: PaymentOrder }
   | { kind: "webhook"; webhook: WebhookKind }
   | { kind: "release" }
   | { kind: "settle" }
@@ -51,6 +60,7 @@ export type FlowInput =
 
 /** The repo's own outcome names. */
 export type FlowOutcome =
+  | "PAYMENT_INTENT_CREATED" | "IDEMPOTENCY_REPLAYED" | "IDEMPOTENCY_KEY_REUSED" | "INVALID_SIGNATURE"
   | "APPLIED" | "DUPLICATE_IGNORED" | "STALE_IGNORED" | "SENT_TO_REVIEW" | "PAYMENT_ON_HOLD"
   | "RELEASED" | "BATCH_CREATED" | "NOTHING_TO_SETTLE"
   | "MATCHED_AWAITING_BANK" | "RECONCILED" | "MATCHED_NO_ACTION" | "ALREADY_RECONCILED" | "MISMATCH"
@@ -64,7 +74,7 @@ export type FlowEntry = {
   n: number;
   input: FlowInput;
   outcome: FlowOutcome;
-  /** The HTTP answer the provider gets, for a webhook. */
+  /** The HTTP answer to a payment request or a webhook. */
   http?: number;
   event?: ProviderEvent;
   tone: FlowTone;
@@ -77,6 +87,8 @@ export type FlowEntry = {
 export type FlowWorld = {
   status: PaymentStatus;
   heldFrom: PaymentStatus | null;
+  /** The payments the shop's requests made, each under its key. */
+  payments: Array<{ key: string; order: PaymentOrder }>;
   /** Inbox rows: event id → its payload, as the repo keeps them. */
   inbox: Record<string, ProviderEvent>;
   /** Statuses recorded on the provider transaction. */
@@ -98,6 +110,7 @@ export type FlowWorld = {
 export const emptyFlow: FlowWorld = {
   status: "PENDING",
   heldFrom: null,
+  payments: [],
   inbox: {},
   recorded: [],
   lastEvent: null,
@@ -159,9 +172,41 @@ function record(world: FlowWorld, input: FlowInput, step: Step, next: Partial<Fl
 
 /** One input against the payment, through the repo's rules. */
 export function flowStep(world: FlowWorld, input: FlowInput): FlowWorld {
+  if (input.kind === "request") {
+    const { key, order } = input;
+    const first = world.payments.find((payment) => payment.key === key);
+    if (!first) {
+      return record(world, input, {
+        outcome: "PAYMENT_INTENT_CREATED", http: 201, tone: "neutral",
+        plain: `The shop asked for ${idr(order.amount)} with a new key, so a payment was made.`,
+        hood: `Idempotency-Key ${key} not seen → 201 · audit PAYMENT_INTENT_CREATED, RISK_DECISION`,
+      }, { payments: [...world.payments, { key, order }], audit: [...world.audit, "PAYMENT_INTENT_CREATED", "RISK_DECISION"] });
+    }
+    if (first.order.reference !== order.reference || first.order.amount !== order.amount) {
+      return record(world, input, {
+        outcome: "IDEMPOTENCY_KEY_REUSED", http: 422, tone: "adverse",
+        plain: "The shop used the same key for another order, so the request was refused.",
+        hood: `Idempotency-Key ${key} seen, another fingerprint → 422 IDEMPOTENCY_KEY_REUSED · no payment, no audit`,
+      }, {});
+    }
+    return record(world, input, {
+      outcome: "IDEMPOTENCY_REPLAYED", http: 200, tone: "confirmed",
+      plain: "The shop asked again with the same key, so it got the first payment back and no second one was made.",
+      hood: `Idempotency-Key ${key} seen, same fingerprint → 200, Idempotent-Replayed: true · audit IDEMPOTENCY_REPLAYED`,
+    }, { audit: [...world.audit, "IDEMPOTENCY_REPLAYED"] });
+  }
+
   if (input.kind === "webhook") {
     const event = eventFor(world, input.webhook);
     if (!event) return world;
+    // The signature is checked before the event is read, so nothing about a forged one is kept.
+    if (input.webhook === "forged") {
+      return record(world, input, {
+        outcome: "INVALID_SIGNATURE", http: 401, event, tone: "adverse",
+        plain: "A message said the order is paid, but the provider didn't sign it. It was refused and nothing was saved.",
+        hood: "signature ≠ HMAC of the body with the shared secret → 401 INVALID_SIGNATURE · no inbox row, no audit",
+      }, {});
+    }
     const nextEvent = input.webhook === "again" ? world.nextEvent : world.nextEvent + 1;
     const says = event.status === "SUCCESS" ? (event.amount === PAYMENT_AMOUNT ? "“paid”" : `“paid ${idr(event.amount)}”`) : "“authorized”";
     const base = { event, lastEvent: event, nextEvent };

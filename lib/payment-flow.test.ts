@@ -55,6 +55,33 @@ describe("payment flow (Payflow's ProviderWebhookService, settlement and bank le
     expect(outcomes([send("success"), { kind: "settle" }, { kind: "statement", statement: "credit" }, { kind: "statement", statement: "reimport" }]).at(-1)).toBe("ALREADY_IMPORTED");
   });
 
+  it("answers a repeated payment request with the first payment (PaymentIntentIdempotencyTest)", () => {
+    const order = { reference: "ORDER-1", amount: 50_000 };
+    const ask = (key: string, asked = order): FlowInput => ({ kind: "request", key, order: asked });
+    const twice = playFlow([ask("same-key-001"), ask("same-key-001")]);
+    expect(outcomes([ask("same-key-001"), ask("same-key-001")])).toEqual(["PAYMENT_INTENT_CREATED 201", "IDEMPOTENCY_REPLAYED 200"]);
+    expect(twice.payments).toEqual([{ key: "same-key-001", order }]);
+    expect(twice.audit).toEqual(["PAYMENT_INTENT_CREATED", "RISK_DECISION", "IDEMPOTENCY_REPLAYED"]);
+
+    // Another order under a used key is refused, and the first payment stays the only one.
+    const reused = playFlow([ask("same-key-002"), ask("same-key-002", { reference: "ORDER-2", amount: 75_000 })]);
+    expect(reused.entries.at(-1)).toMatchObject({ outcome: "IDEMPOTENCY_KEY_REUSED", http: 422 });
+    expect(reused.payments).toEqual([{ key: "same-key-002", order }]);
+    expect(playFlow([ask("key-1"), ask("key-2")]).payments).toHaveLength(2);
+  });
+
+  it("refuses a message with a wrong signature before every other check, and saves nothing (WebhookSignatureTest)", () => {
+    const forged = playFlow([send("forged")]);
+    expect(forged.entries).toMatchObject([{ outcome: "INVALID_SIGNATURE", http: 401 }]);
+    expect({ ...forged, entries: [] }).toEqual(emptyFlow);
+    for (const before of [[send("success")], [send("wrong-amount")]]) {
+      const world = playFlow(before);
+      expect({ ...flowStep(world, send("forged")), entries: world.entries }).toEqual(world);
+    }
+    // The provider's own message still counts afterwards.
+    expect(outcomes([send("forged"), send("success"), send("forged"), send("again")])).toEqual(["INVALID_SIGNATURE 401", "APPLIED 200", "INVALID_SIGNATURE 401", "DUPLICATE_IGNORED 200"]);
+  });
+
   it("shows, beside it, what a system without an inbox that trusts the provider would have done", () => {
     const { flow, naive } = playBoth(paymentStory({ delivery: "duplicate", amount: "matches", bank: "landed" }));
     expect(flow.journals.filter((journal) => journal === "CAPTURE")).toHaveLength(1);

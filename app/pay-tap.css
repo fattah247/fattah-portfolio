@@ -1,0 +1,241 @@
+/* Payflow's "Try it", drawn by pay-tap-scene.tsx: a card tapped on a card machine, and what Payflow does with it. */
+
+.pay-tap { --tap-shade: #a9c0cb; --tap-shadow: #c2d4dc; --tap-yes: #a9d8bb; --tap-yes-soft: #cfe5d3; --tap-yes-line: #5a9a78; }
+.tap-frame { container: tap-frame / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+
+/* The words are the picture's subtitle. Their height is fixed, so the keys never move. Under 18rem the text was made larger. */
+.tap-say { --lines: 2; --room: 15px; align-items: center; background: var(--line-ink); min-block-size: calc(var(--lines) * 1lh + var(--room)); box-sizing: border-box; color: var(--raised); display: grid; font: 500 1rem/1.3 var(--font-game), system-ui, sans-serif; padding: 7px 12px; text-align: center; text-wrap: balance; }
+.tap-say > div { align-items: center; display: grid; }
+.tap-say > div > *, .tap-corner > * { grid-area: 1 / 1; }
+@container tap-frame (min-width: 26rem) {
+  .tap-say { font-size: 1.0625rem; padding: 7px 14px; }
+}
+@container tap-frame (max-width: 18rem) {
+  .tap-say { --lines: 3; }
+}
+@container tap-frame (max-width: 10rem) {
+  .tap-say { --lines: 4; }
+}
+
+/* Every size in the picture is a share of its width, and no text goes below 12px. */
+.tap-stage { aspect-ratio: 560 / 330; background: var(--recessed); box-sizing: border-box; color: var(--ink); container-type: inline-size; forced-color-adjust: none; overflow: hidden; position: relative; }
+.tap-stage > * { font: 700 max(12px, 3cqi)/1.2 var(--font-game), system-ui, sans-serif; }
+.tap-stage p { margin: 0; }
+.tap-corner { color: var(--ink-secondary); display: grid; font-size: max(12px, 2.3cqi); font-weight: 500; inset: 1.8cqi auto auto 3cqi; line-height: 1.55; position: absolute; white-space: nowrap; z-index: 6; }
+
+/* At the shop. Going into Payflow is a zoom until the machine's screen fills the picture. */
+.tap-world { inset: 0; position: absolute; transform-origin: 0 0; }
+.tap-stage[data-place="payflow"] .tap-world { transform: scale(3.14) translate(-56.577%, -32.87%); }
+.tap-world > svg { block-size: 100%; display: block; inline-size: 100%; inset: 0; overflow: visible; position: absolute; }
+.tap-waves { fill: none; stroke: #ffffff; stroke-linecap: round; }
+/* `translate` has rules of its own: the build would fold it into a `transform` beside it, and then they move as one. */
+.tap-receipt { transform: translateY(60px); }
+.tap-stage .tap-receipt { translate: 0 10px; }
+.tap-receipt text { fill: var(--ink); font-family: var(--font-mono), monospace; }
+.tap-stage[data-place="shop"][data-screen="paid"] .tap-receipt { transform: none; }
+.tap-stage[data-place="shop"][data-screen="paid"] .tap-world .tap-receipt { translate: 0 0; }
+.tap-lamp { fill: #5b6f80; }
+.tap-stage:is([data-screen="checking"], [data-screen="paid"]) .tap-lamp { fill: #7fd6a0; }
+.tap-plastic { transform-box: fill-box; transform-origin: 50% 50%; }
+.tap-stage[data-tapping] .tap-plastic { transform: translateX(112px) rotate(4deg); }
+.tap-stage[data-tapping] .tap-world .tap-plastic { translate: 0 42px; }
+.tap-stage[data-tapping] .tap-under { transform: translate(-7px, -7px); }
+.tap-screen { background: var(--raised); block-size: 67.273%; inline-size: 32.143%; inset: 32.727% auto auto 56.429%; overflow: hidden; position: absolute; }
+.tap-shown { align-content: start; display: grid; gap: .5cqi; inset: 0; justify-items: center; opacity: 0; padding-block-start: 1.8cqi; position: absolute; white-space: nowrap; }
+.tap-shown small { color: var(--ink-secondary); font-size: max(12px, 2.6cqi); }
+.tap-shown b { font: 700 max(17px, 5.4cqi)/1.1 var(--font-mono), monospace; letter-spacing: -.04em; }
+.tap-shown span { align-items: center; display: flex; gap: 1cqi; }
+.tap-shown[data-shown="paid"] { background: var(--tap-yes-soft); }
+.tap-hint { inline-size: max(15px, 4.4cqi); }
+.tap-hint .tap-waves { stroke: var(--ink); }
+:is([data-screen="ask"] [data-shown="ask"], [data-screen="checking"] [data-shown="checking"], [data-screen="silent"] [data-shown="silent"], [data-screen="paid"] [data-shown="paid"]) { opacity: 1; }
+.tap-stage[data-place="payflow"] .tap-shown { opacity: 0; }
+
+/* What lies in the picture: white sheets with a light edge and a dark one. */
+.tap-sheet, .tap-arrives, .tap-row, .tap-row i, .tap-badge, .road-money, .road-day, .road-notice { background: #ffffff; border: 1px solid; border-color: var(--border) var(--line-ink) var(--line-ink) var(--border); box-sizing: border-box; }
+.tap-sheet { block-size: 39.5cqi; box-shadow: 2px 2px 0 var(--tap-shadow); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); inline-size: 41cqi; inset-block-start: 11cqi; position: absolute; }
+.tap-sheet > small { background: var(--recessed); border-block-end: 1px solid var(--border); font-size: max(12px, 2.8cqi); line-height: 1.2; padding: .9cqi 1.6cqi; white-space: nowrap; }
+.tap-sheet:is(.tap-known, .tap-list, .road-to) > small { background: var(--accent); border-color: var(--line-ink); color: #ffffff; }
+.tap-arrives { box-shadow: 2px 2px 0 var(--tap-shade); display: grid; gap: .4cqi; inset: 9.5cqi auto auto 6cqi; opacity: 0; padding: 1.4cqi 2.4cqi; position: absolute; transform: translateX(-12cqi); white-space: nowrap; }
+.tap-stage[data-arriving] .tap-arrives { opacity: 1; transform: none; }
+
+/* Inside Payflow, drawn at full size and shrunk into the machine's screen. */
+.tap-inside { background: var(--raised); block-size: 148.65%; inline-size: 311.11%; inset: 0 auto auto 0; opacity: 0; position: absolute; transform: scale(.32143); transform-origin: 0 0; }
+.tap-stage[data-place="payflow"] .tap-inside { opacity: 1; }
+.tap-message { inset-inline-start: 3cqi; opacity: 0; transform: translateX(-14cqi); }
+.tap-stage[data-message] .tap-message { opacity: 1; transform: none; }
+.tap-known { inset-inline-end: 3cqi; opacity: 0; transform: translateX(6cqi); }
+:is([data-check="signature"] [data-is="signature"], [data-check="new"] [data-is="new"], [data-check="amount"] [data-is="amount"], [data-check="unpaid"] [data-is="unpaid"]) { opacity: 1; transform: none; }
+.tap-body { align-content: center; display: grid; gap: .6cqi; justify-items: start; padding: 1cqi 2.4cqi; position: relative; }
+.tap-body b { font-size: max(14px, 4.4cqi); font-weight: 700; line-height: 1.1; margin-inline-start: -.8cqi; padding: .4cqi .8cqi; white-space: nowrap; }
+.tap-body b[data-amount] { font-family: var(--font-mono), monospace; font-size: max(17px, 5.8cqi); letter-spacing: -.03em; }
+.tap-body .tap-due { font-weight: 600; }
+.tap-sign { border-block-end: 1px solid var(--border); box-sizing: border-box; display: block; inline-size: 24cqi; margin-inline-start: -.8cqi; padding: 0 .8cqi; }
+.tap-sign path { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.3; }
+.tap-file { display: grid; gap: 1cqi; inline-size: 100%; }
+.tap-file .tap-sign { inline-size: 100%; margin: 0; }
+.tap-before { background: #ffffff; border: 1px solid; border-color: var(--border) var(--line-ink) var(--line-ink) var(--border); box-shadow: -1cqi -1cqi 0 -1px #ffffff, -1cqi -1cqi 0 var(--border); box-sizing: border-box; display: grid; font-size: max(12px, 3.2cqi); inline-size: 92%; justify-self: end; padding: 1cqi 1.6cqi; }
+.tap-before .tap-paid { font: 700 max(14px, 4.4cqi)/1.2 var(--font-mono), monospace; letter-spacing: -.03em; }
+.tap-before .tap-sign { border: 0; inline-size: 17cqi; }
+
+/* What a check compares has the same tint on both sides. */
+:is([data-check="amount"] [data-amount], [data-check="unpaid"] .tap-word, [data-check="signature"] .tap-message .tap-sign) { background: var(--accent-soft); }
+.tap-stage[data-verdict="hold"] [data-differs] { color: var(--adverse-ink); }
+.tap-stage[data-verdict="refused"] .tap-message .tap-sign path { stroke: var(--adverse-ink); }
+
+.tap-track { display: grid; font-size: max(13px, 3.6cqi); gap: 2.6cqi; padding-inline-start: 6cqi; position: relative; }
+.tap-track::before { background: var(--border); content: ""; inline-size: 1px; inset: 1.8cqi auto 1.8cqi 1.8cqi; position: absolute; }
+.tap-track i { background: var(--border); block-size: 1.8cqi; inline-size: 1.8cqi; margin-inline-start: -5.1cqi; position: absolute; translate: 0 max(4px, 1.2cqi); }
+.tap-track::after { background: var(--accent); block-size: 3.6cqi; content: ""; inline-size: 3.6cqi; inset: max(1.5px, .3cqi) auto auto 0; position: absolute; }
+.tap-track[data-paid]::after { transform: translateY(calc(max(15.6px, 4.32cqi) + 2.6cqi)); }
+
+.tap-badge { block-size: 8.4cqi; display: grid; inline-size: 8.4cqi; inset: 26.6cqi auto auto 45.8cqi; opacity: 0; place-items: center; position: absolute; transform: scale(.7); z-index: 4; }
+.tap-badge svg { grid-area: 1 / 1; inline-size: 72%; opacity: 0; }
+.tap-frame [data-mark] path { fill: none; stroke: var(--line-ink); stroke-width: 3; }
+.tap-stage[data-verdict] .tap-badge { opacity: 1; transform: none; }
+:is([data-verdict="pass"] .tap-badge [data-mark="pass"], [data-verdict="hold"] .tap-badge [data-mark="hold"], [data-verdict="refused"] .tap-badge [data-mark="refused"]) { opacity: 1; }
+.tap-stage[data-verdict="pass"] .tap-badge { background: var(--tap-yes); }
+.tap-stage[data-verdict="hold"] .tap-badge { background: #f2c94c; }
+.tap-stage[data-verdict="refused"] .tap-badge path { stroke: var(--adverse-ink); }
+.tap-tag { background: #ffffff; border: 1px solid; box-sizing: border-box; color: var(--uncertain); font-size: max(13px, 3.4cqi); inset: 48.2cqi auto auto 23.5cqi; opacity: 0; padding: .8cqi 2.2cqi; position: absolute; scale: 1.15; translate: -50% 0; white-space: nowrap; }
+.tap-stage:is([data-verdict="hold"], [data-verdict="refused"]) .tap-tag { opacity: 1; scale: 1; }
+.tap-stage[data-verdict="refused"] .tap-tag { color: var(--adverse-ink); }
+.tap-count { color: var(--ink-secondary); font-size: max(12px, 2.3cqi); inset: 1.8cqi 3cqi auto auto; opacity: 0; padding-inline: 1px; position: absolute; white-space: nowrap; }
+.tap-count[data-on] { opacity: 1; }
+
+/* Paying twice: both taps in the list of payments. The second one is dashed, because it takes no money. */
+.tap-list { block-size: 46cqi; inline-size: auto; inset: 8.6cqi 3cqi auto; opacity: 0; }
+.tap-stage[data-taps] .tap-list { opacity: 1; }
+.tap-rows { align-content: center; display: grid; gap: 2.4cqi; padding: 0 2.4cqi; }
+.tap-row { align-items: center; background: var(--tap-yes-soft); block-size: 15.4cqi; display: grid; gap: 2.4cqi; grid-template-columns: max(47px, 11cqi) auto minmax(0, 1fr) auto; padding: 0 2.4cqi; }
+.tap-row span { white-space: nowrap; }
+.tap-row b { font: 700 max(17px, 5.6cqi)/1.1 var(--font-mono), monospace; letter-spacing: -.04em; padding: .4cqi .6cqi; }
+.tap-row .tap-result { justify-self: end; }
+.tap-row i { background: var(--tap-yes); block-size: 7cqi; display: grid; inline-size: 7cqi; place-items: center; }
+.tap-row i svg { inline-size: 74%; }
+.tap-row[data-second] { background: #ffffff; opacity: 0; transform: translateY(9cqi); }
+.tap-row[data-second] :is(.tap-result, i) { opacity: 0; scale: 1.15; }
+.tap-row[data-second] i { background: var(--tap-shadow); }
+.tap-stage:is([data-taps="asking"], [data-taps="refused"]) .tap-row b { background: var(--accent-soft); }
+.tap-stage:is([data-taps="asking"], [data-taps="refused"]) .tap-row[data-second] { opacity: 1; transform: none; }
+.tap-stage[data-taps="refused"] .tap-row[data-second] { background: var(--surface); border: 1px dashed #6d8594; }
+.tap-stage[data-taps="refused"] .tap-row[data-second] :is(.tap-result, i) { opacity: 1; scale: 1; }
+
+/* Days later: the money leaves the card company. One dot for each day that it is late. */
+.road { background: var(--surface); inset: 0; opacity: 0; position: absolute; visibility: hidden; }
+.tap-stage[data-place="later"] .road { opacity: 1; visibility: visible; }
+.road-in { inset: 2.4cqi 0 0; position: absolute; }
+.road-from, .road-to { block-size: 27cqi; inline-size: 30cqi; inset-block-start: 7cqi; overflow: hidden; z-index: 2; }
+.road-from { inset-inline-start: 2.4cqi; }
+.road-to { inset-inline-end: 2.4cqi; }
+.road :is(.road-from, .road-to) > small { padding-inline: 1cqi; }
+.road-in .tap-sheet > div { position: relative; }
+.road-in .tap-sheet p { inset: 13.4cqi 0 auto; position: absolute; text-align: center; translate: 0 -50%; }
+.road-card { inline-size: 12.4cqi; inset: 1.2cqi auto auto 50%; position: absolute; translate: -50% 0; }
+.road-in .tap-sheet .road-list { border-block-end: 1px solid var(--border); inset: 5cqi 2.4cqi auto; padding-block-end: 1cqi; text-align: start; }
+.road-state { color: var(--ink-secondary); }
+.tap-stage[data-transfer="lost"] .road-state { color: var(--adverse-ink); }
+.road-money { align-items: center; background: var(--tap-yes); block-size: 10.6cqi; display: grid; font-size: max(12px, 3.4cqi); font-weight: 700; inline-size: 19.6cqi; inset: 20.7cqi auto auto 0; justify-items: center; opacity: 0; position: absolute; transform: translateX(9cqi); white-space: nowrap; z-index: 1; }
+.road-money > * { grid-area: 1 / 1; }
+.road-money svg { block-size: 100%; inline-size: 100%; }
+.road-money path { fill: none; stroke: var(--tap-yes-line); }
+.road-money span { font-family: var(--font-mono), monospace; letter-spacing: -.03em; }
+.tap-stage:is([data-transfer="moving"], [data-transfer="lost"]) .road-money { opacity: 1; transform: translateX(34.2cqi); }
+.tap-stage[data-transfer="lost"] .road-money { background: var(--surface); border: 1px dashed; color: var(--adverse-ink); }
+.tap-stage[data-transfer="lost"] .road-money svg { opacity: 0; }
+.road-dots { display: flex; gap: 2cqi; inset: 24.9cqi auto auto 55.4cqi; position: absolute; }
+.road-dots i { background: var(--accent); block-size: 2.2cqi; border-radius: 50%; inline-size: 2.2cqi; opacity: 0; }
+.road-dots i[data-on] { opacity: 1; }
+.tap-stage[data-transfer="lost"] .road-dots i { background: var(--adverse-ink); }
+.road-day { box-shadow: 2px 2px 0 var(--tap-shadow); display: grid; inline-size: 14cqi; inset: 4.4cqi auto auto 43cqi; opacity: 0; position: absolute; text-align: center; }
+.road-day[data-on] { opacity: 1; }
+.road-day small { background: var(--accent); color: #ffffff; font-size: max(12px, 2.6cqi); line-height: 1.25; }
+.road-day b { font: 700 max(18px, 6.2cqi)/1.25 var(--font-mono), monospace; }
+.road-notice { box-shadow: 3px 3px 0 var(--border); display: grid; inline-size: 92cqi; inset: 39.5cqi auto auto 4cqi; opacity: 0; position: absolute; transform: translateY(5cqi); z-index: 5; }
+.tap-stage[data-told] .road-notice { opacity: 1; transform: none; }
+.road-notice small { background: var(--accent); color: #ffffff; font-size: max(12px, 2.8cqi); padding: .8cqi 1.6cqi; }
+.road-notice span { font-size: max(13px, 3.4cqi); padding: 1.2cqi 1.6cqi; }
+
+/* The list's own drawings. */
+.tap-slip { fill: #ffffff; stroke: var(--border); }
+.scenario-drawing text { font-family: var(--font-mono), monospace; }
+
+.pay-tap > .lab-everything { gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.pay-tap > .lab-everything :is(p, h4) { margin: 0; }
+
+@container instrument (max-width: 40em) {
+  .pay-tap .lab-compare { font-size: clamp(1.375rem, 8.6cqi, 2.25rem); }
+}
+@media (max-height: 699px) {
+  html[data-system-mode="phone"] .pay-tap { gap: 6px; padding-block: 6px 8px; }
+  html[data-system-mode="phone"] .tap-say { --room: 7px; font-size: .9375rem; line-height: 1.25; padding: 3px 10px; }
+}
+/* A tablet on its side keeps the controls above the shelf. */
+@media (min-height: 480px) and (max-height: 799px) {
+  html[data-system-mode="tablet"] .pay-tap > .scenario-frame { max-inline-size: min(470px, var(--frame, 470px)); }
+}
+/* A phone on its side: the picture is as large as the room between the bars. */
+@media (max-height: 479px) {
+  html[data-system-mode="phone"] #replay[data-instrument="payflow"] { scroll-margin-block-start: var(--window-chrome-height); }
+  html[data-system-mode="phone"] .instrument[data-instrument="payflow"] .instrument-plate { padding-block: 4px; }
+  html[data-system-mode="phone"] .pay-tap {
+    --room-for-picture: calc(100dvh - var(--window-chrome-height) - var(--os-phone-nav) - 31px - 12px - 2.35rem - 9px);
+    --frame: clamp(296px, var(--room-for-picture) * 560 / 330 + 2px, 560px);
+  }
+}
+@media (min-height: 480px) {
+  @container instrument (min-width: 59rem) {
+    .pay-tap > .lab-everything { grid-row: 4; }
+  }
+  /* No higher than the frame, so switching the details moves nothing. */
+  @container instrument (min-width: 62rem) {
+    .pay-tap .lab-sentence { margin-block-start: 14px; }
+    .pay-tap .lab-lines { margin-block-start: 18px; }
+    .pay-tap .lab-foot { margin-block-start: 10px; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tap-stage { --arrive: cubic-bezier(.22, .8, .3, 1); }
+  .tap-world { transition: transform 760ms cubic-bezier(.55, 0, .15, 1); }
+  .tap-inside { transition: opacity 110ms ease-out; }
+  .tap-stage[data-place="payflow"] .tap-inside { transition-duration: 320ms; }
+  /* The days cover the shop first. Behind them it goes back unseen. */
+  .tap-stage[data-place="later"] :is(.tap-world, .tap-inside) { transition-delay: 200ms; transition-duration: 0s; }
+  .tap-under { transition: transform 480ms cubic-bezier(.3, .1, .2, 1); }
+  /* Sideways and down have their own pace, so the card moves in a curve. On the way in it pulls back first. */
+  .tap-plastic { transition: transform 480ms cubic-bezier(.45, .05, .25, 1), translate 480ms cubic-bezier(.2, .3, .2, 1); }
+  .tap-stage[data-tapping] .tap-plastic { transition-timing-function: cubic-bezier(.4, -.4, .2, 1), cubic-bezier(.55, -.35, .35, 1); }
+  .tap-receipt { transition: 700ms cubic-bezier(.3, .6, .3, 1) 500ms; transition-property: transform, translate; }
+  /* The last bit is on a spring that stops short of that, so the paper goes 3 to 4px too far, not more. */
+  .tap-stage[data-place="shop"][data-screen="paid"] .tap-receipt { transition-timing-function: var(--spring-pop), var(--spring-window); }
+  .tap-shown { transition: opacity 90ms ease-out; }
+  :is([data-screen="ask"] [data-shown="ask"], [data-screen="checking"] [data-shown="checking"], [data-screen="silent"] [data-shown="silent"], [data-screen="paid"] [data-shown="paid"]) { transition: opacity 160ms ease-out 90ms; }
+  .tap-arrives { transition: opacity 200ms ease-out, transform 380ms var(--arrive); }
+  .tap-message { transition: opacity 200ms ease-out, transform 380ms var(--arrive), translate 120ms ease-out; }
+  .tap-known { transition: opacity 100ms ease-out, transform 0s 120ms; }
+  :is([data-check="signature"] [data-is="signature"], [data-check="new"] [data-is="new"], [data-check="amount"] [data-is="amount"], [data-check="unpaid"] [data-is="unpaid"]) { transition: opacity 180ms ease-out 100ms, transform 360ms var(--arrive) 100ms; }
+  .tap-badge { transition: opacity 120ms ease-out, transform 240ms var(--arrive); }
+  .tap-badge svg, .tap-count, .road-money svg { transition: opacity 180ms ease-out; }
+  /* They land like a stamp, and fade out where they are. */
+  .tap-tag, .tap-row :is(.tap-result, i) { transition: opacity 180ms ease-out, scale 0s 180ms; }
+  .tap-stage:is([data-verdict="hold"], [data-verdict="refused"]) .tap-tag, .tap-stage[data-taps="refused"] .tap-row[data-second] :is(.tap-result, i) { transition: opacity 180ms ease-out, scale var(--spring-pop-duration) var(--spring-pop); }
+  .tap-body b, .tap-sign, .tap-row b { transition: background-color 200ms ease-out; }
+  .tap-track::after { transition: transform 460ms var(--arrive); }
+  .tap-list, .road-day { transition: opacity 160ms ease-out; }
+  .tap-row[data-second] { transition: opacity 180ms ease-out, transform 420ms var(--arrive), translate 120ms ease-out, background-color 200ms ease-out; }
+  /* What is refused shakes once: 6, 5, 4, 3 and 1.5px. It ends a tenth of a pixel aside, and the easing swings that far past it. */
+  .tap-stage[data-verdict="refused"] .tap-message, .tap-stage[data-taps="refused"] .tap-row[data-second] {
+    --shake: linear(0, 8.8, 30, 51.2, 60, 43.9, 5, -33.9, -50, -36.8, -5, 26.8, 40, 29.7, 5, -19.7, -30, -23.4, -7.5, 8.4, 15, 12.9, 8, 3.1, 1);
+    translate: .1px;
+  }
+  .tap-stage[data-verdict="refused"] .tap-message { transition: opacity 200ms ease-out, transform 380ms var(--arrive), translate 420ms var(--shake); }
+  .tap-stage[data-taps="refused"] .tap-row[data-second] { transition: opacity 180ms ease-out, transform 420ms var(--arrive), translate 420ms var(--shake), background-color 200ms ease-out; }
+  .road { transition: opacity 200ms ease-out, visibility 0s 200ms; }
+  .tap-stage[data-place="later"] .road { transition: opacity 200ms ease-out; }
+  /* A new press fades the money out where it is. Only then does it go back to the start. */
+  .road-money { transition: opacity 130ms ease-out, transform 0s 150ms; }
+  .tap-stage:is([data-transfer="moving"], [data-transfer="lost"]) .road-money { transition: opacity 160ms ease-out, transform 1100ms cubic-bezier(.4, .1, .25, 1), background-color 200ms ease-out; }
+  .road-dots i { transition: opacity 200ms ease-out, background-color 200ms ease-out; }
+  .road-notice { transition: opacity 160ms ease-out, transform 360ms var(--arrive); }
+}

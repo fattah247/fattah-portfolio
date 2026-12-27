@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, MouseEvent, RefObject } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { ArrowIcon, ChevronIcon } from "./icons";
-import { CaseCover } from "./case-cover";
-import { CaseInstrument, controlLabel } from "./case-instrument";
+import { CaseInstrument } from "./case-instrument";
+import type { Shown } from "./scenario-player";
 import { useSound } from "./sound-provider";
 import { readableOutcome } from "../lib/instruments";
-import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springTo } from "../lib/motion";
+import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springAt, springDuration, springTo, windowSpring } from "../lib/motion";
+import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow, liftToStart, liftToTop, type Course } from "../lib/scroll-glide";
 import { FrontWindowProvider, WindowTitle, findScrollOwner } from "./application-frame";
 import { useWindowFrame, windowResizeEdges } from "./use-window-frame";
 import { WindowChrome } from "./window-chrome";
@@ -28,6 +29,10 @@ import {
 } from "../lib/scenarios";
 
 type CaseSectionId = "context" | "replay" | "decision" | "evidence";
+
+const chapterJump: Course = { duration: 360, at: (ms) => 1 - Math.pow(1 - ms / 360, 4) };
+/** The spring that changes the machine's size in break-it.css, so both read as one movement. */
+const withTheMachine: Course = { duration: springDuration(windowSpring), at: (ms) => springAt(windowSpring, ms / 1000) };
 
 /**
  * The case reads as a complete account before it asks for interaction: the story (failure and
@@ -411,7 +416,7 @@ export function DebuggerWorkspace({
   const resolvedConditions = useMemo(() => resolveScenarioConditions(scenario, conditions), [conditions, scenario]);
   const resolvedSelectedConditions = useMemo(() => resolveScenarioConditions(scenario, selectedConditions), [scenario, selectedConditions]);
   const timers = useRef<number[]>([]);
-  const caseScrollFrame = useRef<number | null>(null);
+  const stopCaseScroll = useRef(() => {});
   const embeddedFrameRef = useRef<HTMLDivElement>(null);
   const evidenceTriggerRef = useRef<HTMLElement | null>(null);
   const previousScenarioSlugRef = useRef(scenario.slug);
@@ -511,7 +516,7 @@ export function DebuggerWorkspace({
 
   useEffect(() => () => {
     timers.current.forEach(window.clearTimeout);
-    if (caseScrollFrame.current) window.cancelAnimationFrame(caseScrollFrame.current);
+    stopCaseScroll.current();
   }, []);
 
   useEffect(() => {
@@ -603,7 +608,8 @@ export function DebuggerWorkspace({
           nextActive = section.id;
         }
       }
-      setActiveSection(nextActive);
+      // At the very top it is always the first one, however short the story is.
+      setActiveSection(container && container.scrollTop < 2 ? caseSections[0].id : nextActive);
     };
 
     const requestRead = () => {
@@ -709,23 +715,25 @@ export function DebuggerWorkspace({
   }
 
   /** Applies new conditions at once: a key the visitor pressed answers immediately. */
-  function settle(next: Conditions, message: string) {
+  function settle(next: Conditions, message: string | null) {
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
     setConditions(next);
     updateUrl(next);
-    setStatusMessage(message);
+    if (message !== null) setStatusMessage(message);
   }
 
-  /** Applies one or several changes (a preset sets several at once) and announces them together. */
+  /**
+   * Applies conditions a world sets as a round starts. The world says what happens in its own live
+   * region, as it happens, so the case stays quiet rather than announcing the outcome ahead of it.
+   */
   function changeConditions(changes: Conditions) {
     const keys = Object.keys(changes).filter((key) => targetConditions.current[key] !== changes[key]);
     if (!keys.length) return;
     const next = { ...targetConditions.current, ...changes };
     targetConditions.current = next;
     setSelectedConditions(next);
-    const what = keys.length > 1 ? `${keys.length} settings` : controlLabel(scenario, keys[0], technical);
-    settle(next, `${what} changed. Result: ${resultFor(next, approach)}.`);
+    settle(next, null);
   }
 
   function changeCondition(key: string, value: string) {
@@ -751,27 +759,65 @@ export function DebuggerWorkspace({
     if (!container || !target) return;
 
     const containerRect = container.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
+    const targetTop = atRest(container, () => target.getBoundingClientRect().top);
     const chromeHeight = container.querySelector<HTMLElement>(embedded ? ".portfolio-window-chrome" : ".case-workspace-chrome")?.getBoundingClientRect().height ?? 0;
     const progressHeight = container.querySelector<HTMLElement>(".case-progress")?.getBoundingClientRect().height ?? 0;
-    const top = container.scrollTop + targetRect.top - containerRect.top - chromeHeight - progressHeight - 24;
+    // On a phone, "Try it" starts right under the tabs: its picture and keys need the whole screen.
+    const gap = sectionId === "replay" && document.documentElement.dataset.systemMode === "phone" ? 0 : 24;
+    const top = container.scrollTop + targetTop - containerRect.top - chromeHeight - progressHeight - gap;
     const destination = Math.max(0, top);
-    if (caseScrollFrame.current) window.cancelAnimationFrame(caseScrollFrame.current);
-    if (behavior === "auto" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      container.scrollTop = destination;
-    } else {
-      const start = container.scrollTop;
-      const distance = destination - start;
-      const startedAt = performance.now();
-      const step = (now: number) => {
-        const progress = Math.min(1, (now - startedAt) / 360);
-        const eased = 1 - Math.pow(1 - progress, 4);
-        container.scrollTop = start + distance * eased;
-        if (progress < 1) caseScrollFrame.current = window.requestAnimationFrame(step);
-        else caseScrollFrame.current = null;
+    moveCase(container, destination, behavior === "auto" ? null : chapterJump);
+  }
+
+  /** The later of two moves wins, so they never pull the page two ways. */
+  function moveCase(container: HTMLElement, destination: number, course: Course | null, onRest?: () => void) {
+    stopCaseScroll.current();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stopCaseScroll.current = glideScroll(container, destination, still ? null : course, onRest);
+  }
+
+  function pressTechnical(next: boolean) {
+    // Drawn at once, so the page can start up in the same frame as the picture's change of size.
+    flushSync(() => setTechnical(next));
+    const container = scrollFrame();
+    const lab = container?.querySelector<HTMLElement>(".lab");
+    const phone = document.documentElement.dataset.systemMode === "phone";
+    if (!next || !container || !lab || (phone && window.innerHeight <= window.innerWidth)) return;
+    const lift = atRest(lab, () => {
+      const edges = {
+        bottom: container.getBoundingClientRect().bottom,
+        captions: lab.querySelector(".lab-captions")?.getBoundingClientRect().bottom ?? 0,
+        machine: lab.querySelector(".scenario-frame")?.getBoundingClientRect().top ?? 0,
+        tabs: container.querySelector(".case-progress")?.getBoundingClientRect().bottom ?? 0,
       };
-      caseScrollFrame.current = window.requestAnimationFrame(step);
-    }
+      if (phone) return liftFor(edges);
+      const picture = lab.querySelector(".scenario-frame")?.getBoundingClientRect().bottom ?? 0;
+      return liftIfItHelps({ ...edges, picture, room: container.scrollHeight - container.clientHeight - container.scrollTop });
+    });
+    if (lift > 0) moveCase(container, container.scrollTop + lift, withTheMachine);
+  }
+
+  /** After a choice in "Try it", when the controls, the list or the top of the game can lie out of sight. */
+  function showPlayer(onRest: () => void, what: Shown) {
+    const container = scrollFrame();
+    const lab = container?.querySelector<HTMLElement>(".lab");
+    if (!container || !lab) return onRest();
+    const lift = atRest(lab, () => {
+      const edges = (element: Element | null | undefined) => element?.getBoundingClientRect() ?? { bottom: 0, top: 0 };
+      // On a phone on its side the frame has no box of its own, and only the title bar stays over the page.
+      const [picture, controls, page] = [lab.querySelector(".scenario-screen"), lab.querySelector(".scenario-controls"), container].map(edges);
+      const player = { bottom: Math.max(picture.bottom, controls.bottom), top: Math.min(picture.top, controls.top) };
+      const view = { bottom: page.bottom, top: Math.max(page.top, ...[...container.querySelectorAll(".window-chrome, .case-progress")].map((bar) => edges(bar).bottom)) };
+      if (what === "top") return liftToTop({ player, view });
+      return (what === "start" ? liftToStart : liftToShow)({
+        focused: edges(document.activeElement),
+        part: edges(document.activeElement?.closest(".scenario-controls") ?? document.activeElement),
+        player,
+        view,
+      });
+    });
+    if (lift === 0) onRest();
+    else moveCase(container, container.scrollTop + lift, withTheMachine, onRest);
   }
 
   function scrollToCaseSection(event: MouseEvent<HTMLAnchorElement>, sectionId: CaseSectionId) {
@@ -840,23 +886,14 @@ export function DebuggerWorkspace({
           ))}
         </nav>
         <section className="case-intro" data-case={scenario.slug} id="context">
-          <header className="case-thesis">
-            <p className="case-position">Case {scenarios.findIndex((item) => item.slug === scenario.slug) + 1} of {scenarios.length}</p>
-            <WindowTitle ref={workspaceTitleRef} tabIndex={-1} style={{ viewTransitionName: `case-title-${scenario.slug}` } as CSSProperties}>{scenario.title}</WindowTitle>
-            <p className="case-consequence">{scenario.consequence}</p>
+          <header className="opening">
+            <WindowTitle className="t-title" ref={workspaceTitleRef} tabIndex={-1} style={{ viewTransitionName: `case-title-${scenario.slug}` } as CSSProperties}>{scenario.title}</WindowTitle>
+            <p className="t-lead">{scenario.lead}</p>
+            <p className="t-text">{scenario.rules}</p>
           </header>
-          <div className="case-narrative">
-            <p className="case-situation">{scenario.premise}</p>
-            <p className="case-decision-line"><span>Decision</span>{scenario.decision}</p>
-          </div>
-          <figure className="case-figure">
-            <CaseCover slug={scenario.slug} />
-            <figcaption>Schematic, not measured data.</figcaption>
-          </figure>
         </section>
 
         <div className="mobile-outcome-strip case-result" id="decision" role="group" aria-label="Result">
-          <p className="case-result-note">{scenario.outcome}</p>
           {storyRows.map((row) => (
             <div data-path={row.path} data-tone={"tone" in row ? row.tone : undefined} key={row.path}><span>{row.label}</span><strong>{row.value}</strong></div>
           ))}
@@ -872,7 +909,8 @@ export function DebuggerWorkspace({
           onChange={changeCondition}
           onChanges={changeConditions}
           onReset={reset}
-          onTechnicalChange={setTechnical}
+          onShow={showPlayer}
+          onTechnicalChange={pressTechnical}
           scenario={scenario}
           selectedConditions={resolvedSelectedConditions}
           technical={technical}

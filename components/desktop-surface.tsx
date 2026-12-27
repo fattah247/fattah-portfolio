@@ -395,7 +395,7 @@ export function DesktopSurface({
 
   return (
     <section className="desktop-surface" aria-labelledby="desktop-surface-title">
-      <Wallpaper />
+      <Wallpaper showing={workspace.modeReady && workspace.mode === "computer" && workspace.surface !== "recents"} />
       <h2 className="sr-only" id="desktop-surface-title">Desktop</h2>
       {/* A pinned desk accessory, in the chrome language of the windows: it names whose computer
           this is and carries the two things a visitor most often wants, the CV and an address. */}

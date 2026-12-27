@@ -57,13 +57,12 @@ describe("interface glyphs", () => {
         <MoreIcon />
         <PairIcon />
         <DownloadIcon />
-        {(["back", "home", "overview"] as const).map((name) => <SystemIcon key={name} name={name} />)}
         {(["shopee", "amazon", "tokopedia", "tiktok"] as const).map((marketplace) => <MarketplaceIcon key={marketplace} marketplace={marketplace} />)}
         <SoundControl />
       </>,
     );
     const glyphs = Array.from(container.querySelectorAll("svg"));
-    expect(glyphs).toHaveLength(24);
+    expect(glyphs).toHaveLength(21);
     for (const svg of glyphs) {
       expect(svg.classList.contains("pixel-glyph")).toBe(true);
       expect(svg.getAttribute("viewBox")).toBe("0 0 16 16");
@@ -76,6 +75,22 @@ describe("interface glyphs", () => {
       }
     }
     expect(glyphPath(["##..#"])).toBe("M0 0h2v1h-2zM4 0h1v1h-1z");
+  });
+
+  it("draws the system's Back, Home and Recents as three smooth shapes in the text colour", () => {
+    const signs = (["back", "home", "overview"] as const).map((name) => render(<SystemIcon name={name} />).container.querySelector("svg")!);
+    expect(new Set(signs.map((svg) => svg.innerHTML)).size).toBe(3);
+    for (const svg of signs) {
+      // The class that sizes and colours the glyphs in every bar.
+      expect(svg.classList.contains("pixel-glyph")).toBe(true);
+      expect(svg.getAttribute("viewBox")).toBe("0 0 32 32");
+      expect(svg.hasAttribute("shape-rendering")).toBe(false);
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
+      for (const path of svg.querySelectorAll("path")) {
+        // One paint each: a filled shape must refuse the stroke that the bars' styles give every SVG.
+        expect([path.getAttribute("fill"), path.getAttribute("stroke")].sort()).toEqual(["currentColor", "none"]);
+      }
+    }
   });
 
   it("turns the right chevron for the other three, so all four weigh the same", () => {

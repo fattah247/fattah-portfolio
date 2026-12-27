@@ -13,6 +13,7 @@ import { ChevronIcon, CloseIcon, DownloadIcon, PairIcon, SystemIcon } from "./ic
 import { AppIcon, OwnerMark } from "./app-icons";
 import { CaseCover } from "./case-cover";
 import { Wallpaper } from "./wallpaper";
+import { WallpaperMotionControl } from "./wallpaper-motion";
 import { SoundControl } from "./sound-control";
 import { useSound } from "./sound-provider";
 import { hop, leaveSpring, springDuration, springTo, windowSpring } from "../lib/motion";
@@ -442,8 +443,9 @@ export function SystemShell() {
         <div className="system-active-app" aria-live="polite">
           {workspace.surface === "home" ? workspace.mode === "computer" ? "Desktop" : "Home" : workspace.surface === "recents" ? "Recents" : activeEntry?.label ?? "Desktop"}
         </div>
-        {/* The tray: the sound level beside the clock, in the bar's last slot. */}
+        {/* The tray: the wallpaper's pause button and the sound level beside the clock, in the bar's last slot. */}
         <div className="system-tray">
+          <WallpaperMotionControl />
           <SoundControl />
           <div className="system-status" role="group" aria-label={`Local time ${clock.time}, ${clock.utc}`}>
             <time>
@@ -457,7 +459,7 @@ export function SystemShell() {
       </header>
 
       <section className="system-home-screen" data-mode={workspace.mode} aria-label="Portfolio home screen" aria-hidden={workspace.surface !== "home"} inert={workspace.surface !== "home"}>
-        <Wallpaper />
+        <Wallpaper showing={workspace.modeReady && workspace.mode !== "computer" && workspace.surface === "home"} />
         <div className="home-layout" data-resume={runningApps.length ? "true" : undefined}>
           <div className="home-identity" role="group" aria-label={`${portfolioIdentity.name}, ${portfolioIdentity.role}`}>
             <OwnerMark className="home-identity-mark" />
@@ -541,13 +543,14 @@ export function SystemShell() {
       </section>
 
       <section className="system-recents" aria-label="Recent applications" aria-hidden={workspace.surface !== "recents"} inert={workspace.surface !== "recents"}>
-        <Wallpaper />
+        <Wallpaper showing={workspace.modeReady && workspace.surface === "recents"} />
         <header>
           <div>
             <h2 aria-level={1}>Recents</h2>
             <p>{runningApps.length ? `${runningApps.length} ${runningApps.length === 1 ? "app" : "apps"} open` : "No apps open"}</p>
           </div>
-          {/* A landscape phone hides the status bar, so its sound level lives here instead. */}
+          {/* A landscape phone hides the status bar, so its tray controls live here instead. */}
+          <WallpaperMotionControl className="wallpaper-motion-recents" />
           <SoundControl className="sound-control-recents" />
           <button className="system-recents-home" onClick={workspace.goHome} type="button">Return home</button>
         </header>
