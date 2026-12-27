@@ -1,4 +1,5 @@
-import { checksFor, HEADER, serverChecks, type CheckId, type Delivery, type LabAnswer } from "./lab";
+import { inWords } from "./in-words";
+import { checksFor, HEADER, HELD_BACK, RAPID_PAYMENT_TRIES, REFERENCE_AMOUNT, serverChecks, type CheckId, type Delivery, type LabAnswer } from "./lab";
 
 // What the paper and the machine play: a finished run, decided by `lab.ts`, in the order it happened.
 
@@ -34,8 +35,6 @@ export type PaperRun = {
   closing: string;
 };
 
-export const RESTING = "Slide the payment in, or try to cheat.";
-
 /** The sentence that needs the most room. */
 export const LONGEST = "The signature is broken. Someone changed it.";
 
@@ -64,6 +63,20 @@ function tripFor(endpoint: LabAnswer["endpoint"], { answer, request, signedBody 
   });
   return { arrived: totalOf(request.body), signed: totalOf(signedBody), code: request.headers[HEADER.nonce].slice(0, 6), asks, accepted: answer.kind !== "rejected", say };
 }
+
+/** The total on every payment before anyone changes it. */
+export const TOTAL = REFERENCE_AMOUNT / 100;
+const tries = inWords(RAPID_PAYMENT_TRIES);
+
+/** What the list offers, in the order "Play all" runs them. */
+export const labScenarios: Array<{ id: PaperRun["move"]; name: string; line: string }> = [
+  { id: "own", name: "Normal payment", line: "Nothing is wrong with it" },
+  { id: "replay", name: "Copied payment", line: "The same one is sent twice" },
+  { id: "changed", name: "Changed total", line: `${printed(TOTAL)} becomes ${printed(TOTAL * 10)}` },
+  { id: "late", name: "Late payment", line: `It arrives ${inWords(HELD_BACK / 60_000)} minutes later` },
+  { id: "rapid", name: "Too many at once", line: `${tries[0].toUpperCase()}${tries.slice(1)} payments in one go` },
+  { id: "lie", name: "Hacked phone", line: "It says that it is safe" },
+];
 
 let runs = 0;
 

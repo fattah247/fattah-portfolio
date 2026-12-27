@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LabPaper, planScene, sceneAt } from "./lab-paper";
-import type { PaperRun, PaperTrip } from "../lib/lab-run";
+import { labDrawings, LabPaper, planScene, sceneAt } from "./lab-paper";
+import { labScenarios, type PaperRun, type PaperTrip } from "../lib/lab-run";
 
 const trip = (part: Partial<PaperTrip> = {}): PaperTrip => ({ accepted: true, arrived: 1250, code: "a1b2c3", asks: ["Still fresh?", "Unchanged?", "First use?"], signed: 1250, ...part });
 const runOf = (move: PaperRun["move"], part: Partial<PaperRun> = {}): PaperRun => ({ id: move, move, endpoint: "pay", reads: 6, trips: [trip()], waiting: 0, opening: [], closing: "Done.", ...part });
@@ -101,12 +101,12 @@ describe("the paper and the machine", () => {
   afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
   const pass = (frames: number) => act(() => { vi.advanceTimersByTime(frames); });
   const papers = () => Array.from(document.querySelectorAll(".paper"));
-  const base = { longest: "The longest sentence.", playing: false, say: "Slide the payment in, or try to cheat.", total: 1250 };
-  const slide = (dx: number, dy: number) => {
+  const base = { longest: "The longest sentence.", playing: false, say: "Accepted. Nothing was wrong.", total: 1250 };
+  const slide = (dx: number, dy: number, pointerType = "mouse") => {
     const paper = document.querySelector(".paper[data-movable]")!;
-    fireEvent.pointerDown(paper, { clientX: 100, clientY: 100, pointerId: 1 });
-    fireEvent.pointerMove(paper, { clientX: 100 + dx, clientY: 100 + dy, pointerId: 1 });
-    fireEvent.pointerUp(paper, { clientX: 100 + dx, clientY: 100 + dy, pointerId: 1 });
+    fireEvent.pointerDown(paper, { clientX: 100, clientY: 100, pointerId: 1, pointerType });
+    fireEvent.pointerMove(paper, { clientX: 100 + dx, clientY: 100 + dy, pointerId: 1, pointerType });
+    fireEvent.pointerUp(paper, { clientX: 100 + dx, clientY: 100 + dy, pointerId: 1, pointerType });
   };
 
   it("waits with one unstamped paper, and with none until a payment is signed", () => {
@@ -158,9 +158,9 @@ describe("the paper and the machine", () => {
     expect(onSay).not.toHaveBeenCalled();
   });
 
-  it("sends the waiting paper when it is slid towards the slot, and not for a small pull", () => {
+  it("sends the accepted paper again when it is slid towards the slot, and not for a small pull", () => {
     const onSend = vi.fn();
-    render(<LabPaper {...base} onSend={onSend} run={null} />);
+    render(<LabPaper {...base} onSend={onSend} run={own} used />);
     slide(0, -20);
     pass(60);
     expect(onSend).not.toHaveBeenCalled();
@@ -173,45 +173,101 @@ describe("the paper and the machine", () => {
     expect(document.querySelector(".paper[data-movable]")).toBeNull();
   });
 
-  it("puts a finished paper away when it is slid off, but sends an accepted one of your own again", () => {
-    const [onClear, onSend] = [vi.fn(), vi.fn()];
-    const { rerender } = render(<LabPaper {...base} onClear={onClear} onSend={onSend} run={changed} />);
-    slide(80, 0);
-    expect(onClear).toHaveBeenCalledTimes(1);
-    rerender(<LabPaper {...base} onClear={onClear} onSend={onSend} playing={false} run={own} used />);
+  it("lets only an accepted paper of your own be held, not one that waits or was refused", () => {
+    const onSend = vi.fn();
+    const { rerender } = render(<LabPaper {...base} onSend={onSend} run={null} />);
+    expect(document.querySelector(".paper[data-movable]")).toBeNull();
+    rerender(<LabPaper {...base} onSend={onSend} run={changed} used />);
+    expect(document.querySelector(".paper[data-movable]")).toBeNull();
+    rerender(<LabPaper {...base} onSend={onSend} run={own} used />);
     slide(0, -90);
     expect(onSend).toHaveBeenCalledTimes(1);
-    expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it("lets go of a held paper when a key starts a run, so the next one can be held", () => {
-    const onClear = vi.fn();
-    const { rerender } = render(<LabPaper {...base} onClear={onClear} run={null} onSend={vi.fn()} />);
-    fireEvent.pointerDown(document.querySelector(".paper[data-movable]")!, { clientX: 100, clientY: 100, pointerId: 7 });
-    rerender(<LabPaper {...base} onClear={onClear} playing run={changed} />);
+  it("goes in again only with a mouse, since a finger or a pen on it scrolls the page", () => {
+    const onSend = vi.fn();
+    render(<LabPaper {...base} onSend={onSend} run={own} used />);
+    slide(0, -90, "touch");
+    slide(0, -90, "pen");
+    expect([onSend.mock.calls.length, document.querySelector("[data-held]")]).toEqual([0, null]);
+    slide(0, -90);
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets go of a held paper when a run starts, so the next one can be held", () => {
+    const onSend = vi.fn();
+    const { rerender } = render(<LabPaper {...base} onSend={onSend} run={own} used />);
+    fireEvent.pointerDown(document.querySelector(".paper[data-movable]")!, { clientX: 100, clientY: 100, pointerId: 7, pointerType: "mouse" });
+    rerender(<LabPaper {...base} onSend={onSend} playing run={{ ...own, id: "again" }} used />);
     pass(400);
-    rerender(<LabPaper {...base} onClear={onClear} run={changed} />);
-    slide(80, 0);
-    expect(onClear).toHaveBeenCalledTimes(1);
+    rerender(<LabPaper {...base} onSend={onSend} run={{ ...own, id: "again" }} used />);
+    slide(0, -90);
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  const stamps = () => papers().map((paper) => paper.getAttribute("data-stamp")).filter(Boolean);
+  const places = () => papers().map((paper) => paper.getAttribute("style"));
+
+  it.each([["All scenarios", null], ["Next scenario", own]])("leaves from where it is when %s cuts a run short, with only the stamps it has", (_, next) => {
+    for (const [run, frames, had] of [[late, 20, []], [six, 20, []], [copy, 80, ["accepted"]]] as const) {
+      const { rerender, unmount } = render(<LabPaper {...base} playing run={run} />);
+      pass(frames);
+      const before = places();
+      expect(stamps(), run.move).toEqual(had);
+      rerender(<LabPaper {...base} playing={next !== null} run={next} say="" />);
+      expect(stamps(), run.move).toEqual(had);
+      expect(places().slice(0, before.length), run.move).toEqual(before);
+      unmount();
+    }
+  });
+
+  it.each([["Next scenario", own], ["Play again", { ...copy, id: "again" }], ["All scenarios", null]])("leaves from its end when %s follows a run that was found again finished", (_, next) => {
+    const { rerender } = render(<LabPaper {...base} run={copy} />);
+    const before = places();
+    expect(stamps()).toEqual(["accepted", "refused"]);
+    rerender(<LabPaper {...base} playing={next !== null} run={next} say="" />);
+    expect(stamps()).toEqual(["accepted", "refused"]);
+    expect(places().slice(0, before.length)).toEqual(before);
+  });
+
+  it("leaves from its end after a run that ended on screen", () => {
+    const { rerender } = render(<LabPaper {...base} playing run={copy} />);
+    pass(400);
+    rerender(<LabPaper {...base} run={copy} />);
+    const before = places();
+    rerender(<LabPaper {...base} playing run={own} say="" />);
+    expect(stamps()).toEqual(["accepted", "refused"]);
+    expect(places().slice(0, before.length)).toEqual(before);
+  });
+
+  it("hides its picture from a screen reader while the list covers it", () => {
+    const { rerender } = render(<LabPaper {...base} covered run={null} />);
+    expect(screen.queryByRole("img")).toBeNull();
+    rerender(<LabPaper {...base} run={null} />);
+    expect(screen.getByRole("img")).not.toBeNull();
+  });
+
+  it("has a drawing for every scenario on the list", () => {
+    expect(Object.keys(labDrawings)).toEqual(labScenarios.map(({ id }) => id));
   });
 
   it("springs back when Technical details are switched under the hand, and can be held again", () => {
-    const onClear = vi.fn();
-    const shown = (detailed: boolean) => <LabPaper detailed={detailed} longest="" onClear={onClear} playing={false} run={changed} say="" total={1250} />;
+    const onSend = vi.fn();
+    const shown = (detailed: boolean) => <LabPaper detailed={detailed} longest="" onSend={onSend} playing={false} run={own} say="" total={1250} used />;
     const { rerender } = render(shown(false));
     const paper = document.querySelector(".paper[data-movable]")!;
     const resting = paper.getAttribute("style");
-    fireEvent.pointerDown(paper, { clientX: 100, clientY: 100, pointerId: 1 });
-    fireEvent.pointerMove(paper, { clientX: 130, clientY: 100, pointerId: 1 });
+    fireEvent.pointerDown(paper, { clientX: 100, clientY: 100, pointerId: 1, pointerType: "mouse" });
+    fireEvent.pointerMove(paper, { clientX: 130, clientY: 100, pointerId: 1, pointerType: "mouse" });
     expect(paper.getAttribute("style")).not.toBe(resting);
     rerender(shown(true));
     // The hand is still down, but it holds nothing any more.
-    fireEvent.pointerMove(paper, { clientX: 300, clientY: 100, pointerId: 1 });
-    fireEvent.pointerUp(paper, { clientX: 300, clientY: 100, pointerId: 1 });
-    expect(onClear).not.toHaveBeenCalled();
+    fireEvent.pointerMove(paper, { clientX: 300, clientY: 100, pointerId: 1, pointerType: "mouse" });
+    fireEvent.pointerUp(paper, { clientX: 300, clientY: 100, pointerId: 1, pointerType: "mouse" });
+    expect(onSend).not.toHaveBeenCalled();
     pass(400);
     expect(paper.getAttribute("style")).toBe(resting);
-    fireEvent.pointerDown(paper, { clientX: 100, clientY: 100, pointerId: 2 });
+    fireEvent.pointerDown(paper, { clientX: 100, clientY: 100, pointerId: 2, pointerType: "mouse" });
     expect(paper.getAttribute("data-held")).toBe("true");
   });
 

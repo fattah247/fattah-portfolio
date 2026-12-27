@@ -1,0 +1,98 @@
+/* The frame of a "Try it" with scenarios, drawn by scenario-player.tsx: the game, the list over it and the controls. */
+
+.scenario-now { display: grid; flex: 1; font: 600 1.0625rem/1.2 var(--font-body), system-ui, sans-serif; min-inline-size: 0; }
+.scenario-now > span { color: var(--ink-secondary); font-size: .8125rem; font-weight: 400; }
+/* On the right also without the line, and as wide when it is pressed. */
+.lab-head > .instrument-technical { font-weight: 600; margin-inline-start: auto; }
+
+.scenario-frame { align-self: center; border: 1px solid var(--line-ink); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; max-inline-size: 560px; }
+/* The game and the list share one cell. The closed list still takes its room, so the frame keeps one size. */
+.scenario-screen { container: scenario-screen / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); }
+.scenario-screen > * { grid-area: 1 / 1; }
+
+.lab .scenario-list { background: var(--raised); display: grid; grid-auto-rows: minmax(min-content, 1fr); opacity: 0; visibility: hidden; z-index: 8; }
+.lab .scenario-list[data-open] { opacity: 1; visibility: visible; }
+.scenario-list > li { display: grid; }
+.scenario-list > li + li button { border-block-start: 1px solid var(--border); }
+.scenario-list button { align-items: center; background: none; border: 0; border-radius: 0; color: var(--ink); cursor: pointer; display: grid; font: 400 .8125rem/1.25 var(--font-body), system-ui, sans-serif; gap: 14px; grid-template-columns: 1ch auto minmax(0, 1fr) auto; padding: 2px 16px; text-align: start; }
+.scenario-list button:hover { background: var(--accent-soft); }
+.scenario-list button:active { background: var(--recessed); }
+.scenario-number { color: var(--ink-secondary); font-size: .9375rem; }
+.scenario-drawing { block-size: min(48px, 9cqi); forced-color-adjust: none; inline-size: auto; }
+.scenario-words { color: var(--ink-secondary); display: grid; gap: 1px; text-wrap: balance; }
+.scenario-words > b { color: var(--ink); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
+.scenario-list button > svg:last-child { block-size: 14px; color: var(--ink-secondary); inline-size: 14px; }
+
+/* Three joined keys that keep their places, with room for two lines each, so none moves under a finger. */
+.scenario-controls { block-size: max(48px, 2lh + 8px); border-block-start: 1px solid var(--line-ink); box-sizing: border-box; display: grid; font: 600 .9375rem/1.15 var(--font-body), system-ui, sans-serif; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+.scenario-controls > button { background: var(--raised); border: 0; border-radius: 0; box-shadow: var(--bevel-raised); color: var(--ink); cursor: pointer; font: inherit; padding: 2px 6px; }
+.scenario-controls > button + button { border-inline-start: 1px solid var(--line-ink); }
+.scenario-controls > button:hover { background: var(--accent-soft); }
+.scenario-controls > button:active { background: var(--recessed); box-shadow: var(--bevel-inset); }
+:is(.scenario-list, .scenario-controls) button:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; }
+
+@container scenario-screen (max-width: 25rem) {
+  .scenario-list button { gap: 10px; padding-inline: 10px; }
+  .scenario-words > b { font-size: .9375rem; }
+  .scenario-drawing { block-size: 32px; }
+}
+@container instrument (max-width: 28rem) {
+  .scenario-controls { font-size: .875rem; }
+}
+/* The longest name stays on one line beside the details key, or the frame would move down. */
+@container instrument (max-width: 22rem) {
+  .scenario-now { font-size: .9375rem; }
+}
+/* Zoomed in, or with large text: the words need the whole row, and the controls a row each. */
+@container scenario-screen (max-width: 15rem) {
+  .scenario-list button { grid-template-columns: 1ch minmax(0, 1fr); }
+  .scenario-list button > svg { display: none; }
+}
+@container instrument (max-width: 17rem) {
+  .scenario-controls { block-size: calc(3 * max(46px, 1lh + 12px)); grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
+  .scenario-controls > button + button { border-block-start: 1px solid var(--line-ink); border-inline-start: 0; }
+}
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .scenario-list button { min-block-size: 44px; }
+
+@media (min-height: 480px) and (max-height: 599px) {
+  @container instrument (min-width: 17rem) {
+    html[data-system-mode="phone"] .scenario-controls { block-size: max(45px, 2lh + 6px); }
+  }
+}
+
+/* A short screen, such as a phone on its side: the game has the whole height, the controls stand under the name. */
+@media (max-height: 479px) {
+  @container instrument (min-width: 34rem) {
+    .lab { display: grid; grid-template-columns: minmax(0, 1fr) var(--frame, minmax(0, 1.2fr)); grid-template-rows: auto 1fr; }
+    .lab > :is(.lab-technical, .lab-everything) { grid-column: 1 / -1; }
+    .lab > .lab-head { align-items: start; }
+    .lab > .scenario-frame { display: contents; }
+    .scenario-screen { align-self: start; border: 1px solid var(--line-ink); grid-column: 2; grid-row: 1 / span 2; }
+    .scenario-controls { align-self: end; block-size: auto; border: 1px solid var(--line-ink); grid-auto-flow: row; grid-auto-rows: 44px; grid-column: 1; grid-row: 2; }
+    .scenario-controls > button + button { border-block-start: 1px solid var(--line-ink); border-inline-start: 0; }
+    html[data-system-mode="phone"] .lab { column-gap: 12px; padding-block-start: 4px; }
+  }
+}
+/* Beside the details the frame keeps its size and its height, and only glides aside. */
+@media (min-height: 480px) {
+  @container instrument (min-width: 59rem) {
+    .lab { --frame: 460px; display: grid; grid-template-columns: var(--frame) minmax(0, 1fr); }
+    .lab > * { grid-column: 1 / -1; }
+    .lab > .scenario-frame { align-self: start; grid-row: 2; justify-self: start; max-inline-size: var(--frame); translate: round(calc((100cqi - 2 * var(--instrument-pad) - 100%) / 2), 1px); }
+    .lab:has(> .lab-technical:not([data-leaving])) > .scenario-frame { translate: 0px; }
+  }
+  /* A smaller frame leaves the code the width that keeps it on as few lines. */
+  @container instrument (59rem <= width < 62rem) {
+    .lab { --frame: 430px; }
+    .lab > .lab-technical { margin-inline-start: 12px; }
+    .lab .lab-sentence { margin-block-start: 10px; }
+    .lab .lab-lines { margin-block-start: 14px; }
+    .lab .lab-foot { margin-block-start: 6px; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scenario-frame { transition: translate var(--spring-window-duration) var(--spring-window); }
+  .lab .scenario-list { transition: opacity 160ms ease-out, visibility 0s 160ms; }
+  .lab .scenario-list[data-open] { transition: opacity 200ms ease-out; }
+}

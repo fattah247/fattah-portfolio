@@ -80,44 +80,24 @@ describe("sound", () => {
     expect(screen.queryByRole("group", { name: "Sound" })).toBeNull();
   });
 
-  it("lands each receipt's sound as it reaches Payflow, marks the guess, and jolts the missing money", () => {
-    const { play, cues } = withSound(caseOf(0));
-    expect(cues()).toEqual(["sys.file-open"]);
-    const until = (phase: string) => {
-      for (let turn = 0; turn < 160 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== phase; turn += 1) act(() => vi.advanceTimersByTime(500));
-      act(() => vi.advanceTimersByTime(0));
-    };
-    const trick = (name: string) => fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${name}`) }));
-
-    trick("Sent twice");
-    expect(cues().at(-1)).toBe("pay.start-over");
-    until("ask");
-    // Message #1 is heard as it lands in Payflow's notebook.
-    expect(play).toHaveBeenCalledWith("pay.let-in");
-    play.mockClear();
-    // The two resends go out 0.45 s apart, each crossing in 1.8 s and turned away as it lands: each cue
-    // starts 120 ms ahead of its knock.
-    fireEvent.click(screen.getByRole("button", { name: "750,000" }));
-    const stopped = () => cues().filter((cue) => cue === "pay.stopped").length;
-    act(() => vi.advanceTimersByTime(1_679));
-    expect(stopped()).toBe(0);
-    act(() => vi.advanceTimersByTime(2));
-    expect(stopped()).toBe(1);
-    act(() => vi.advanceTimersByTime(450));
-    expect(stopped()).toBe(2);
-    until("result");
-    expect(cues().at(-1)).toBe("pay.check-on");
-
-    // Lost money: Payflow's payout request reaches the card company, its report reaches Payflow, and the missing credit lands sour, with a jolt.
-    fireEvent.click(screen.getByRole("button", { name: "All tricks" }));
-    trick("Lost money");
-    until("ask");
-    expect(cues().slice(-2)).toEqual(["pay.book-back", "sys.file-open"]);
-    fireEvent.click(screen.getByRole("button", { name: "Yes, the report says it was sent" }));
-    until("result");
-    expect(cues().slice(-2)).toEqual(["pay.book-down", "pay.check-off"]);
-    expect(document.querySelector(".pw-bubble")?.getAttribute("data-hit")).toBe("bad");
-  });
+  it("sounds each of Payflow's answers once, as it is given, and nothing on the way", () => {
+    const { cues } = withSound(caseOf(0));
+    const said = () => document.querySelector('[data-instrument="payflow"] [role="status"]')?.textContent;
+    for (const [name, closing, cue] of [
+      ["Normal payment", "Every check passed. Order 12 is paid.", "pay.let-in"],
+      ["Paying twice", "Order 12 is already paid, so the card is not charged again.", "pay.stopped"],
+      ["Wrong amount", "The amount is wrong, so a person checks it first.", "pay.report-differs"],
+      ["Fake message", "It is a fake, so order 12 stays unpaid.", "pol.block"],
+      ["Lost money", "So the money is lost somewhere in between.", "pay.book-down"],
+    ]) {
+      const start = cues().length;
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(said()).toBe(closing);
+      expect(cues().slice(start)).toEqual([cue]);
+      fireEvent.click(screen.getByRole("button", { name: "All scenarios" }));
+    }
+  }, 30_000);
 
   it("lands each inspector's knock as a stopwatch reading, and buzzes when the page is closed", () => {
     const { cues } = withSound(caseOf(1));
@@ -143,20 +123,19 @@ describe("sound", () => {
     vi.stubGlobal("cancelAnimationFrame", clearTimeout);
     try {
       const { cues } = withSound(caseOf(2));
-      const send = screen.getByRole("button", { name: "Send it" });
-      const ready = () => waitFor(() => expect(send.getAttribute("aria-disabled")).toBeNull(), { timeout: 4000 });
-      await ready();
+      const ended = () => waitFor(() => expect(screen.getByRole("button", { name: "Play again" })).toBeTruthy(), { timeout: 12_000 });
       const start = cues().length;
-      for (const [move, heard] of [["Change the total", ["pol.block"]], ["Send it", ["pol.block", "pol.let-through"]]] as const) {
-        fireEvent.click(screen.getByRole("button", { name: move }));
-        await waitFor(() => expect(cues().slice(start)).toEqual(heard), { timeout: 4000 });
-        await ready();
+      for (const [move, heard] of [["Changed total", ["pol.block"]], ["Normal payment", ["pol.block", "pol.let-through"]]] as const) {
+        fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${move}`) }));
+        await waitFor(() => expect(cues().slice(start)).toEqual(heard), { timeout: 12_000 });
+        await ended();
         expect(cues().slice(start)).toEqual(heard);
+        fireEvent.click(screen.getByRole("button", { name: "All scenarios" }));
       }
     } finally {
       vi.unstubAllGlobals();
     }
-  });
+  }, 30_000);
 
   it("hears every way of opening and closing an app the same, from the workspace's own state", () => {
     const { cues } = withSound(<WorkspaceManagerProvider><SystemShell /></WorkspaceManagerProvider>);

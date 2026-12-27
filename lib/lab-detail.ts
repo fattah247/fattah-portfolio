@@ -1,38 +1,14 @@
+import { linesOf, type Detail as SharedDetail, type DetailLines } from "./detail";
 import { trustgateCodeLink, TRUSTGATE_REPO } from "./device-proof";
 import { HELD_BACK, PAYMENT_LIMIT, REFERENCE_AMOUNT, TIME_WINDOW } from "./lab";
 import { chargeOnceExcerpt, codeExcerpt, countExcerpt, invalidExcerpt, paymentCodeExcerpt, reusedExcerpt, signatureExcerpt, timeExcerpt } from "./lab-proof";
 import { printed, questions, type PaperRun } from "./lab-run";
-import type { CodeExcerpt } from "./pay-rounds";
 
 // What Technical details says beside the paper. `planScene` decides when, on the paper's own clock.
 
 export type DetailCode = "check" | "pay" | "again" | "signature" | "repeated" | "reused" | "time" | "limit" | "google";
-export type Detail = {
-  phase: "waiting" | "running" | "answered";
-  left: string;
-  sign: "=" | "≠" | "<" | "?";
-  /** "?" while it isn't known. */
-  right: string;
-  captions: [left: string, right: string];
-  sentence: string;
-  code: DetailCode;
-  /** The line the band lies on. */
-  line: number | null;
-  /** The right value is what failed. Only with the answer. */
-  wrong: boolean;
-};
-
-export type DetailLines = { file: string; lines: Array<{ number: number; text: string }> };
-
-/** Lines by their number in the repo. One that isn't quoted there stops the build. */
-function linesOf(...picks: Array<[excerpt: CodeExcerpt, ...numbers: number[]]>): DetailLines {
-  const lines = picks.flatMap(([{ file, from, lines: quoted }, ...numbers]) => numbers.map((number) => {
-    const text = quoted[number - from];
-    if (text === undefined) throw new Error(`${file} line ${number} isn't quoted in lab-proof.ts`);
-    return { number, text };
-  }));
-  return { file: picks[0][0].file, lines };
-}
+export type Detail = SharedDetail<DetailCode, "=" | "≠" | "<" | "?">;
+export type { DetailLines };
 
 /** While it runs: a line for each of the machine's questions, in its order. With the answer: the lines that decided. */
 export const detailLines: Record<DetailCode, DetailLines> = {

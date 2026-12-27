@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { REPO_AT, roundEnd, rounds } from "../lib/pay-rounds";
 import { roundEnd as monitorEnd, rounds as monitorRounds } from "../lib/monitor-rounds";
 import { IYUP_REPO } from "../lib/uptime-proof";
 import { scenarios } from "../lib/scenarios";
@@ -24,34 +23,14 @@ function installBrowserStubs() {
 }
 
 
-/** Lets the pay world play until it reaches a phase: the question ("ask") or the "result". */
-function untilPhase(phase: string) {
-  for (let turn = 0; turn < 160 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== phase; turn += 1) act(() => vi.advanceTimersByTime(500));
-  // One act holds every render until it ends, so the last beat's render needs one more.
-  act(() => vi.advanceTimersByTime(0));
-}
-
-/** Picks a trick in the pay world, answers its question, and plays on to the result. */
-function playTrick(trick: string, answer: string) {
+const suggestedTrick = () => document.querySelector('[data-world="monitor"] .pw-trick[data-suggested] b')?.textContent;
+const pickTrick = (trick: string) => {
   fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${trick}`) }));
-  untilPhase("ask");
-  fireEvent.click(screen.getByRole("button", { name: answer }));
-  untilPhase("result");
-}
+  act(() => vi.advanceTimersByTime(0));
+};
 
-/** The one line the pay world says now: who says it, the stamp on Payflow's answer, and the words. */
-function lineNow() {
-  const bubble = document.querySelector(".pw-bubble");
-  if (!bubble) return document.querySelector(".pw-narration")?.textContent ?? "";
-  const stamp = bubble.querySelector(".pw-bubble-stamp")?.textContent;
-  return `${bubble.querySelector(".pw-bubble-head b")?.textContent}${stamp ? ` [${stamp}]` : ""}: ${bubble.querySelector(".pw-bubble-text")?.textContent}`;
-}
-
-const text = (selector: string) => document.querySelector(selector)?.textContent;
-const suggestedTrick = () => text(".pw-trick[data-suggested] b");
-
-function ScenarioRoundTripHost() {
-  const [slug, setSlug] = useState(scenarios[0].slug);
+function ScenarioRoundTripHost({ first = 0 }: { first?: number }) {
+  const [slug, setSlug] = useState(scenarios[first].slug);
   const scenario = scenarios.find((item) => item.slug === slug) ?? scenarios[0];
   return (
     <WorkspaceManagerProvider>
@@ -118,10 +97,10 @@ describe("DebuggerWorkspace", () => {
     }
   });
 
-  it("brings the machine up once when Technical details is pressed on a short phone, and only then", () => {
+  it.each([["Payflow", 0], ["TrustGate", 2]] as const)("brings %s's picture up once when Technical details is pressed on a short phone, and only then", (_, index) => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 664 });
-    const edges: Record<string, Partial<DOMRect>> = { "#case-workspace": { bottom: 614, top: 30 }, ".case-progress": { bottom: 127, height: 45 }, ".paper-machine": { top: 210 }, ".lab-captions": { bottom: 672 } };
+    const edges: Record<string, Partial<DOMRect>> = { "#case-workspace": { bottom: 614, top: 30 }, ".case-progress": { bottom: 127, height: 45 }, ".scenario-frame": { top: 210 }, ".lab-captions": { bottom: 672 } };
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function rect(this: Element) {
       const known = Object.keys(edges).find((selector) => this.matches(selector));
       return { bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0, ...(known && edges[known]) } as DOMRect;
@@ -129,7 +108,7 @@ describe("DebuggerWorkspace", () => {
     try {
       render(
         <WorkspaceManagerProvider>
-          <DebuggerWorkspace initialConditions={scenarios[2].defaults} initialTechnical onClose={vi.fn()} scenario={scenarios[2]} />
+          <DebuggerWorkspace initialConditions={scenarios[index].defaults} initialTechnical onClose={vi.fn()} scenario={scenarios[index]} />
         </WorkspaceManagerProvider>,
       );
       document.documentElement.dataset.systemMode = "phone";
@@ -148,6 +127,91 @@ describe("DebuggerWorkspace", () => {
     }
   });
 
+  it.each([["Payflow", 0], ["TrustGate", 2]] as const)("brings %s's picture up on a tablet and a computer only when that shows the comparison", (_, index) => {
+    const edges: Record<string, Partial<DOMRect>> = { "#case-workspace": { bottom: 700, top: 30 }, ".case-progress": { bottom: 129, height: 51 }, ".scenario-frame": { bottom: 658, top: 269 }, ".lab-captions": {} };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function rect(this: Element) {
+      const known = Object.keys(edges).find((selector) => this.matches(selector));
+      return { bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0, ...(known && edges[known]) } as DOMRect;
+    });
+    try {
+      render(
+        <WorkspaceManagerProvider>
+          <DebuggerWorkspace initialConditions={scenarios[index].defaults} onClose={vi.fn()} scenario={scenarios[index]} />
+        </WorkspaceManagerProvider>,
+      );
+      const page = document.querySelector<HTMLElement>("#case-workspace")!;
+      Object.defineProperty(page, "scrollHeight", { configurable: true, value: 4000 });
+      const key = () => screen.getByRole("button", { name: "Technical details" });
+      const press = () => { fireEvent.click(key()); act(() => { vi.advanceTimersByTime(700); }); return page.scrollTop; };
+      /** Where the page ends with the details on, then off again. */
+      const ends = (mode: string, captions: number) => {
+        document.documentElement.dataset.systemMode = mode;
+        edges[".lab-captions"] = { bottom: captions };
+        page.scrollTop = 1000;
+        return [press(), press()];
+      };
+      expect([ends("tablet", 824), ends("computer", 824)]).toEqual([[1132, 1132], [1132, 1132]]);
+      expect(ends("tablet", 690)).toEqual([1000, 1000]);
+      expect(ends("tablet", 900)).toEqual([1000, 1000]);
+      // The test's window is wider than high: a phone on its side.
+      expect(ends("phone", 824)).toEqual([1000, 1000]);
+    } finally {
+      vi.restoreAllMocks();
+      delete document.documentElement.dataset.systemMode;
+    }
+  });
+
+  it("brings the scenario player into sight after a choice made with a key, before the story moves, and only then", () => {
+    const edges: Record<string, Partial<DOMRect>> = { "#case-workspace": { bottom: 760, top: 30 }, ".case-progress": { bottom: 129, height: 51 }, ".scenario-screen": { bottom: 805, top: 380 }, ".scenario-controls": { bottom: 884, top: 805 }, ".scenario-controls button": { bottom: 868, top: 821 } };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function rect(this: Element) {
+      const known = Object.keys(edges).find((selector) => this.matches(selector));
+      return { bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0, ...(known && edges[known]) } as DOMRect;
+    });
+    try {
+      render(
+        <WorkspaceManagerProvider>
+          <DebuggerWorkspace initialConditions={scenarios[0].defaults} onClose={vi.fn()} scenario={scenarios[0]} />
+        </WorkspaceManagerProvider>,
+      );
+      const page = document.querySelector<HTMLElement>("#case-workspace")!;
+      const choose = (name: string | RegExp, detail: number) => {
+        page.scrollTop = 1000;
+        const key = screen.getByRole("button", { name });
+        key.focus();
+        fireEvent.click(key, { detail });
+        act(() => { vi.advanceTimersByTime(900); });
+        const { scrollTop } = page;
+        fireEvent.click(screen.getByRole("button", { name: "All scenarios" }), { detail: 1 });
+        return scrollTop;
+      };
+      expect([choose(/^Paying twice/, 0), choose("Play all five", 0)]).toEqual([1136, 1136]);
+      expect([choose(/^Paying twice/, 1), choose("Play all five", 1)]).toEqual([1000, 1000]);
+      edges[".scenario-controls button"] = { bottom: 760, top: 713 };
+      expect(choose(/^Paying twice/, 0)).toBe(1000);
+      // A phone on its side: no tabs, and the controls beside the picture.
+      Object.assign(edges, { "#case-workspace": { bottom: 345, top: 0 }, ".case-progress": {}, ".scenario-screen": { bottom: 400, top: 60 }, ".scenario-controls": { bottom: 400, top: 250 }, ".scenario-controls button": { bottom: 400, top: 356 } });
+      expect(choose(/^Paying twice/, 0)).toBe(1067);
+      // Back to a row behind the tabs, in a list too high for the window.
+      Object.assign(edges, { "#case-workspace": { bottom: 345, top: 0 }, ".case-progress": { bottom: 127, height: 45 }, ".scenario-list button": { bottom: 94, top: 26 } });
+      fireEvent.click(screen.getByRole("button", { name: /^Paying twice/ }), { detail: 1 });
+      page.scrollTop = 1000;
+      screen.getByRole("button", { name: "All scenarios" }).focus();
+      fireEvent.click(screen.getByRole("button", { name: "All scenarios" }), { detail: 0 });
+      act(() => { vi.advanceTimersByTime(900); });
+      expect(page.scrollTop).toBe(887);
+      // On its side again, where only the title bar stays over the top.
+      Object.assign(edges, { ".case-progress": {}, ".window-chrome": { bottom: 52, top: 0 } });
+      fireEvent.click(screen.getByRole("button", { name: /^Paying twice/ }), { detail: 1 });
+      page.scrollTop = 1000;
+      screen.getByRole("button", { name: "All scenarios" }).focus();
+      fireEvent.click(screen.getByRole("button", { name: "All scenarios" }), { detail: 0 });
+      act(() => { vi.advanceTimersByTime(900); });
+      expect(page.scrollTop).toBe(962);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it("preserves a direct chapter URL while the project workspace settles", () => {
     window.history.replaceState(null, "", "/case/payflow#evidence");
 
@@ -163,177 +227,7 @@ describe("DebuggerWorkspace", () => {
     expect(screen.getByRole("navigation", { name: "Case chapters" }).querySelector('a[href="#evidence"]')?.getAttribute("aria-current")).toBe("step");
   });
 
-  /** The pay world: pick a trick, answer its question, and read the result back. */
-  const notebookLines = () => Array.from(document.querySelectorAll(".pw-note"), (note) => note.textContent);
-  const textOnScreen = () => document.querySelectorAll(".pw-bubble, .pw-narration").length;
-  const result = () => ({ verdict: text(".pw-verdict"), basic: text('.pw-compare-side[data-side="basic"] b'), payflow: text('.pw-compare-side[data-side="payflow"] b') });
-  const renderPayflow = (initialConditions: Record<string, string> = scenarios[0].defaults) => render(
-    <WorkspaceManagerProvider>
-      <DebuggerWorkspace scenario={scenarios[0]} initialConditions={initialConditions} onClose={vi.fn()} />
-    </WorkspaceManagerProvider>,
-  );
-
-  it("offers four tricks, sets the scene one line at a time, asks, then shows Payflow next to a basic system", () => {
-    renderPayflow();
-    expect(Array.from(document.querySelectorAll(".pw-trick b"), (name) => name.textContent)).toEqual(["Sent twice", "Old message", "Wrong amount", "Lost money"]);
-    expect(suggestedTrick()).toBe("Sent twice");
-    expect(document.querySelector(".pw-trick[data-suggested] .pw-option-hand")).toBeTruthy();
-    expect(text(".pw-goal")).toBe("Try to break the payment. Get Payflow’s books wrong, or lose the shop’s money.");
-    expect(notebookLines()).toEqual(["empty"]);
-
-    // The scene plays one line at a time, each held long enough to read: the card company charges the card and tells Payflow, which writes #1 down.
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
-    const heard: string[] = [];
-    for (let turn = 0; turn < 120 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== "ask"; turn += 1) {
-      act(() => vi.advanceTimersByTime(250));
-      expect(textOnScreen()).toBeLessThanOrEqual(1);
-      const now = lineNow();
-      if (now && heard.at(-1) !== now) heard.push(now);
-    }
-    act(() => vi.advanceTimersByTime(0));
-    expect(heard).toEqual([
-      "Customer: Here's my card: 750,000.",
-      "Card company: Card charged: 750,000. Telling Payflow.",
-      "Payflow [New]: New message #1. I note it and record the 750,000.",
-      "Payflow's “got it” gets lost on the way back to the card company.",
-      "Card company: No reply… I'll send #1 again. And again.",
-    ]);
-    expect(notebookLines()).toEqual(["#1 paid"]);
-    expect(textOnScreen()).toBe(0);
-    expect(text(".pw-question")).toBe("The card company sends #1 two more times. How much will Payflow's books say the shop got?");
-    expect(Array.from(document.querySelectorAll(".pw-choice"), (choice) => choice.textContent)).toEqual(["750,000", "1,500,000", "2,250,000"]);
-
-    fireEvent.click(screen.getByRole("button", { name: "1,500,000" }));
-    untilPhase("result");
-    expect(lineNow()).toBe("Payflow [Already noted]: #1 is already in my notebook. Nothing changes.");
-    expect(result()).toEqual({ verdict: "Not quite: it's “750,000”.", basic: "2,250,000", payflow: "750,000" });
-    expect(text('.pw-chip[data-chip="books"] b')).toBe("750,000");
-    expect(screen.getByRole("button", { name: /^Next trick: old message/ })).toBeTruthy();
-
-    // How Payflow decided: the repo's lines that decided it, its answer, and the test that holds it, linked at one commit.
-    expect(screen.queryByRole("region", { name: "How Payflow decided" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "How Payflow decided" }));
-    const proof = within(screen.getByRole("region", { name: "How Payflow decided" }));
-    expect(proof.getByRole("link", { name: /^ProviderWebhookService\.java:93–98/ }).getAttribute("href")).toBe(`${REPO_AT}/src/main/java/id/fatarc/portfolio/payflowreliability/payment/ProviderWebhookService.java#L93-L98`);
-    expect(proof.getByText("shouldIgnoreAnExactRedeliveryWithoutOpeningAReviewCaseOrPostingTwice")).toBeTruthy();
-    expect(proof.getByText(/^evt1: 200 APPLIED/)).toBeTruthy();
-
-    // The next trick doesn't make the visitor sit through the same opening: the sale is recalled in one line.
-    fireEvent.click(screen.getByRole("button", { name: /^Next trick: old message/ }));
-    const next: string[] = [];
-    for (let turn = 0; turn < 120 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== "ask"; turn += 1) {
-      act(() => vi.advanceTimersByTime(250));
-      const now = lineNow();
-      if (now && next.at(-1) !== now) next.push(now);
-    }
-    expect(next).toEqual([
-      "Same sale again: the card company charged 750,000, and #1 is in Payflow's notebook.",
-      "The card company's earlier message, “card approved”, got stuck on a slow line.",
-    ]);
-    expect(notebookLines()).toEqual(["#1 paid"]);
-  });
-
-  it("hides the answer while asking, keeps the guess pressed, and names the comparison when the guess is its answer", () => {
-    renderPayflow();
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
-    untilPhase("ask");
-    // The books would give the answer away, so they read "?" while the question is open.
-    expect(text('.pay-world [data-chip="books"] b')).toBe("?");
-    // Three times the sale is what the comparison's books say, not Payflow's.
-    fireEvent.click(screen.getByRole("button", { name: "2,250,000" }));
-    act(() => vi.advanceTimersByTime(100));
-    expect(screen.getByRole("button", { name: "2,250,000" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "750,000" }).hasAttribute("disabled")).toBe(true);
-    expect(text(".pw-band-note")).toBe("Your guess: “2,250,000”. Watch.");
-    untilPhase("result");
-    expect(text(".pw-verdict")).toBe("Not quite: it's “750,000”.");
-    expect(text(".pw-echo")).toBe("That's what the comparison, trusting every message, would do.");
-  });
-
-  it("plays on after a guess made while paused, and ignores a tap that lands on Skip ahead as it appears", () => {
-    renderPayflow();
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
-    act(() => vi.advanceTimersByTime(100));
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    // Paused, Skip ahead steps a beat at a time up to the question.
-    for (let turn = 0; turn < 60 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== "ask"; turn += 1) {
-      fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }));
-      act(() => vi.advanceTimersByTime(10));
-    }
-    expect(document.querySelector(".pw-view")?.hasAttribute("data-paused")).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "750,000" }));
-    expect(document.querySelector(".pw-view")?.hasAttribute("data-paused")).toBe(false);
-    const beat = () => document.querySelector(".pw-view")?.getAttribute("data-beat");
-    const before = beat();
-    // A second tap of the same finger, a moment later, on what's now under it.
-    fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }), { detail: 1 });
-    expect(beat()).toBe(before);
-    act(() => vi.advanceTimersByTime(500));
-    expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
-  });
-
-  it("finishes a moving message with Skip ahead, while a tap on the scene does nothing", () => {
-    renderPayflow();
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
-    // Wait for message #1 to set off from the card company.
-    for (let turn = 0; turn < 200 && !document.querySelector('.pw-move [class="pw-move-tag"]'); turn += 1) act(() => vi.advanceTimersByTime(50));
-    expect(notebookLines()).toEqual(["empty"]);
-    fireEvent.click(document.querySelector(".pw-view")!);
-    expect(document.querySelector(".pw-move")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }));
-    expect(document.querySelector(".pw-move")).toBeNull();
-    expect(notebookLines()).toEqual(["#1 paid"]);
-    expect(lineNow()).toBe("Payflow [New]: New message #1. I note it and record the 750,000.");
-  });
-
-  it("steps exactly one beat with Skip ahead while paused, and stays paused", () => {
-    renderPayflow();
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Sent twice/ }));
-    for (let turn = 0; turn < 200 && !document.querySelector(".pw-bubble, .pw-narration"); turn += 1) act(() => vi.advanceTimersByTime(50));
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    const beat = () => Number(document.querySelector(".pw-view")?.getAttribute("data-beat"));
-    const before = beat();
-    const said = lineNow();
-    act(() => vi.advanceTimersByTime(5000));
-    expect(beat()).toBe(before);
-    fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }));
-    expect(beat()).toBe(before + 1);
-    expect(lineNow()).not.toBe(said);
-    // Still held: time passes and nothing moves on until Resume.
-    act(() => vi.advanceTimersByTime(5000));
-    expect(beat()).toBe(before + 1);
-    expect(screen.getByRole("button", { name: "Resume" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
-    act(() => vi.advanceTimersByTime(5000));
-    expect(beat()).toBeGreaterThan(before + 1);
-  });
-
-  it.each(rounds.map((round) => [round.trick, round] as const))("says Right when the guess for “%s” matches what Payflow does", (trick, round) => {
-    renderPayflow();
-    const end = roundEnd(round);
-    playTrick(trick, round.choices.find((choice) => choice.id === round.answer(end))!.label);
-    const { basic, payflow } = round.compare(end);
-    expect(result()).toEqual({ verdict: "Right.", basic, payflow });
-    // The trick's conditions become the case's, so the address follows it.
-    expect(Object.entries(round.conditions).every(([key, value]) => new URLSearchParams(window.location.search).get(key) === value || scenarios[0].defaults[key as keyof typeof scenarios[0]["defaults"]] === value)).toBe(true);
-  });
-
-  it("speaks in everyday words until the visitor asks for technical details", () => {
-    renderPayflow();
-    const toggle = screen.getByRole("button", { name: "Technical details" });
-    playTrick("Sent twice", "750,000");
-    expect(toggle.getAttribute("aria-pressed")).toBe("false");
-    expect(text(".pw-frame")).not.toMatch(/evt\d|SUCCESS|APPLIED|DUPLICATE|\b200\b|inbox/);
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-pressed")).toBe("true");
-    expect([text(".pw-notebook-title"), ...notebookLines()]).toEqual(["provider_events", "evt1 SUCCESS 750000"]);
-    expect(text(".pw-bubble-stamp")).toBe("200 DUPLICATE_IGNORED");
-    // With technical details, the proof is open from the start.
-    expect(screen.getByRole("region", { name: "How Payflow decided" })).toBeTruthy();
-  });
-
-  it("replays a condition, opens and closes evidence, and switches projects", () => {
+  it("plays a move, opens and closes evidence, and switches projects", () => {
     const onSelectScenario = vi.fn();
     render(
       <WorkspaceManagerProvider>
@@ -346,10 +240,10 @@ describe("DebuggerWorkspace", () => {
       </WorkspaceManagerProvider>,
     );
 
-    // Picking a trick sets its conditions; the world tells what happens, so the workspace stays quiet.
-    fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: /^Old message/ }));
+    // The picture tells what happens, so the workspace stays quiet.
+    fireEvent.click(screen.getByRole("button", { name: /^Paying twice/ }));
     act(() => vi.advanceTimersByTime(900));
-    expect(screen.getByRole("status").textContent).not.toMatch(/Result:/);
+    expect(document.querySelector('.sr-only[role="status"]')?.textContent).not.toMatch(/Result:/);
 
     const evidenceButton = screen.getAllByText("Open evidence")[0].closest("button");
     expect(evidenceButton).toBeTruthy();
@@ -395,6 +289,22 @@ describe("DebuggerWorkspace", () => {
     expect(proof.getAllByRole("link")[0].getAttribute("href")).toContain(IYUP_REPO);
   });
 
+  it("draws Payflow's card machine, not a pixel world, and leaves the address's conditions alone", () => {
+    window.history.replaceState(null, "", "/case/payflow");
+    render(
+      <WorkspaceManagerProvider>
+        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={{ ...scenarios[0].defaults, amount: "differs" }} onClose={vi.fn()} />
+      </WorkspaceManagerProvider>,
+    );
+    const replay = within(document.querySelector<HTMLElement>('[data-instrument="payflow"]')!);
+    expect(document.querySelector('[data-instrument="payflow"] [data-world]')).toBeNull();
+    expect(replay.getByText("5 scenarios")).toBeTruthy();
+    fireEvent.click(replay.getByRole("button", { name: /^Paying twice/ }));
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(replay.getByRole("status").textContent).toBe("Order 12 is already paid, so the card is not charged again.");
+    expect(window.location.search).toContain("amount=differs");
+  });
+
   it("draws TrustGate's payment, not a pixel world, whatever phone the address names", () => {
     window.history.replaceState(null, "", "/case/trustgate");
     render(
@@ -403,8 +313,8 @@ describe("DebuggerWorkspace", () => {
       </WorkspaceManagerProvider>,
     );
     expect(document.querySelector('[data-instrument="trustgate"] [data-world]')).toBeNull();
-    expect(screen.getByText("Slide the payment in, or try to cheat.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Fake a safe phone" })).toBeTruthy();
+    expect(screen.getByText("6 scenarios")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Hacked phone/ })).toBeTruthy();
     expect(new URLSearchParams(window.location.search).get("root_package")).toBe("found");
   });
 
@@ -478,21 +388,19 @@ describe("DebuggerWorkspace", () => {
   });
 
   it("round-trips non-default controls with their owning scenario only", () => {
-    render(<ScenarioRoundTripHost />);
-
-    playTrick("Old message", "Paid");
-    // The late “authorized” trick is now the case's setting, so the next one on offer is the wrong amount.
-    expect(screen.getByRole("button", { name: /^Next trick: wrong amount/ })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Next: Service observability" }));
-    act(() => vi.advanceTimersByTime(0));
-    expect(screen.getByRole("heading", { name: scenarios[1].title })).toBeTruthy();
-    expect(document.querySelector('[data-world="monitor"] .pw-trick[data-suggested] b')?.textContent).toBe("Slow the page");
+    render(<ScenarioRoundTripHost first={1} />);
+    const trick = monitorRounds[3].trick;
+    expect(suggestedTrick()).not.toBe(trick);
+    pickTrick(trick);
 
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     act(() => vi.advanceTimersByTime(0));
     expect(screen.getByRole("heading", { name: scenarios[0].title })).toBeTruthy();
-    expect(suggestedTrick()).toBe("Old message");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next: Service observability" }));
+    act(() => vi.advanceTimersByTime(0));
+    expect(screen.getByRole("heading", { name: scenarios[1].title })).toBeTruthy();
+    expect(suggestedTrick()).toBe(trick);
   });
 
   it("keeps Technical details to the case it was turned on in", () => {
@@ -517,23 +425,22 @@ describe("DebuggerWorkspace", () => {
   });
 
   it("persists reset controls when a case is reopened after switching scenarios", () => {
-    render(<ScenarioRoundTripHost />);
-
-    playTrick("Old message", "Paid");
-    expect(screen.getByRole("button", { name: "Reset" })).toBeTruthy();
+    render(<ScenarioRoundTripHost first={1} />);
+    const story = suggestedTrick();
+    pickTrick(monitorRounds[3].trick);
 
     // Reset returns the case to its story, and the tricks are offered again from the first.
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     act(() => vi.advanceTimersByTime(900));
-    expect(suggestedTrick()).toBe("Sent twice");
+    expect(suggestedTrick()).toBe(story);
     expect(screen.queryByRole("button", { name: "Reset" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Next: Service observability" }));
-    act(() => vi.advanceTimersByTime(0));
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     act(() => vi.advanceTimersByTime(0));
+    fireEvent.click(screen.getByRole("button", { name: "Next: Service observability" }));
+    act(() => vi.advanceTimersByTime(0));
 
-    expect(suggestedTrick()).toBe("Sent twice");
+    expect(suggestedTrick()).toBe(story);
   });
 
   it.each(scenarios)("renders the complete $slug chapter and evidence journey", (scenario) => {

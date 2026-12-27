@@ -16,6 +16,8 @@ import "./design-tokens.css";
 import "./window-system.css";
 import "./environment.css";
 import "./break-it.css";
+import "./scenarios.css";
+import "./pay-tap.css";
 
 export const metadata: Metadata = {
   title: {

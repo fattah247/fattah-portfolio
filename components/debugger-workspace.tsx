@@ -11,7 +11,7 @@ import { CaseInstrument } from "./case-instrument";
 import { useSound } from "./sound-provider";
 import { readableOutcome } from "../lib/instruments";
 import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springAt, springDuration, springTo, windowSpring } from "../lib/motion";
-import { atRest, glideScroll, liftFor, type Course } from "../lib/scroll-glide";
+import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow, type Course } from "../lib/scroll-glide";
 import { FrontWindowProvider, WindowTitle, findScrollOwner } from "./application-frame";
 import { useWindowFrame, windowResizeEdges } from "./use-window-frame";
 import { WindowChrome } from "./window-chrome";
@@ -769,26 +769,51 @@ export function DebuggerWorkspace({
   }
 
   /** The later of two moves wins, so they never pull the page two ways. */
-  function moveCase(container: HTMLElement, destination: number, course: Course | null) {
+  function moveCase(container: HTMLElement, destination: number, course: Course | null, onRest?: () => void) {
     stopCaseScroll.current();
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    stopCaseScroll.current = glideScroll(container, destination, still ? null : course);
+    stopCaseScroll.current = glideScroll(container, destination, still ? null : course, onRest);
   }
 
   function pressTechnical(next: boolean) {
-    // Drawn at once, so the page can start up in the same frame as the machine's change of size.
+    // Drawn at once, so the page can start up in the same frame as the picture's change of size.
     flushSync(() => setTechnical(next));
     const container = scrollFrame();
     const lab = container?.querySelector<HTMLElement>(".lab");
-    const upright = document.documentElement.dataset.systemMode === "phone" && window.innerHeight > window.innerWidth;
-    if (!next || !container || !lab || !upright) return;
+    const phone = document.documentElement.dataset.systemMode === "phone";
+    if (!next || !container || !lab || (phone && window.innerHeight <= window.innerWidth)) return;
     const lift = atRest(lab, () => {
-      const captions = lab.querySelector(".lab-captions")?.getBoundingClientRect().bottom ?? 0;
-      const machine = lab.querySelector(".paper-machine")?.getBoundingClientRect().top ?? 0;
-      const tabs = container.querySelector(".case-progress")?.getBoundingClientRect().bottom ?? 0;
-      return liftFor({ bottom: container.getBoundingClientRect().bottom, captions, machine, tabs });
+      const edges = {
+        bottom: container.getBoundingClientRect().bottom,
+        captions: lab.querySelector(".lab-captions")?.getBoundingClientRect().bottom ?? 0,
+        machine: lab.querySelector(".scenario-frame")?.getBoundingClientRect().top ?? 0,
+        tabs: container.querySelector(".case-progress")?.getBoundingClientRect().bottom ?? 0,
+      };
+      if (phone) return liftFor(edges);
+      const picture = lab.querySelector(".scenario-frame")?.getBoundingClientRect().bottom ?? 0;
+      return liftIfItHelps({ ...edges, picture, room: container.scrollHeight - container.clientHeight - container.scrollTop });
     });
     if (lift > 0) moveCase(container, container.scrollTop + lift, withTheMachine);
+  }
+
+  /** After a key moved the focus to the controls or back to the list, which can lie out of sight. */
+  function showPlayer(onRest: () => void) {
+    const container = scrollFrame();
+    const lab = container?.querySelector<HTMLElement>(".lab");
+    if (!container || !lab) return onRest();
+    const lift = atRest(lab, () => {
+      const edges = (element: Element | null | undefined) => element?.getBoundingClientRect() ?? { bottom: 0, top: 0 };
+      // On a phone on its side the frame has no box of its own, and only the title bar stays over the page.
+      const [picture, controls, page] = [lab.querySelector(".scenario-screen"), lab.querySelector(".scenario-controls"), container].map(edges);
+      return liftToShow({
+        focused: edges(document.activeElement),
+        part: edges(document.activeElement?.closest(".scenario-controls") ?? document.activeElement),
+        player: { bottom: Math.max(picture.bottom, controls.bottom), top: Math.min(picture.top, controls.top) },
+        view: { bottom: page.bottom, top: Math.max(page.top, ...[...container.querySelectorAll(".window-chrome, .case-progress")].map((bar) => edges(bar).bottom)) },
+      });
+    });
+    if (lift === 0) onRest();
+    else moveCase(container, container.scrollTop + lift, withTheMachine, onRest);
   }
 
   function scrollToCaseSection(event: MouseEvent<HTMLAnchorElement>, sectionId: CaseSectionId) {
@@ -889,6 +914,7 @@ export function DebuggerWorkspace({
           onChange={changeCondition}
           onChanges={changeConditions}
           onReset={reset}
+          onShow={showPlayer}
           onTechnicalChange={pressTechnical}
           scenario={scenario}
           selectedConditions={resolvedSelectedConditions}

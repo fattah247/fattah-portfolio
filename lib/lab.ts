@@ -9,7 +9,7 @@ const MINUTE = 60_000;
 export const TIME_WINDOW = 5 * MINUTE;
 /** `PaymentLimits.development()`. */
 export const PAYMENT_LIMIT = { count: 3, window: MINUTE } as const;
-const RAPID_PAYMENT_TRIES = 6;
+export const RAPID_PAYMENT_TRIES = 6;
 /** The app dates its held-back copy the window plus `LATE_DELIVERY_MARGIN` (1 minute) ago. */
 export const HELD_BACK = TIME_WINDOW + MINUTE;
 

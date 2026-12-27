@@ -5,6 +5,7 @@ import { assessDevice } from "./device-risk";
 import { createPhone, runMove, serverChecks, type MoveId } from "./lab";
 import { checkSource, labProofFor } from "./lab-proof";
 import { codeLink, REPO_AT } from "./pay-rounds";
+import { answerDetails, detailLines, detailLink, payAnswers, type PayOutcome } from "./pay-tap-detail";
 import { runUptime } from "./uptime";
 import { iyupCodeLink, IYUP_REPO, uptimeProofFor } from "./uptime-proof";
 
@@ -38,6 +39,20 @@ describe("repo proofs", () => {
 
   it("pin a source for each of Break it's six checks", () => {
     for (const { id } of serverChecks) for (const endpoint of ["check", "pay"] as const) expect(checkSource(id, endpoint).link.startsWith(TRUSTGATE_REPO)).toBe(true);
+  });
+
+  it.each<[PayOutcome, string, string]>([
+    ["APPLIED", "ProviderWebhookService.java#L165", "ledgerService.capture("],
+    ["IDEMPOTENCY_REPLAYED", "PaymentIntentService.java#L200", "replay(existing, request, idempotencyKey, caller)"],
+    ["SENT_TO_REVIEW", "ProviderWebhookService.java#L116", "ReviewReason.AMOUNT_MISMATCH"],
+    ["INVALID_SIGNATURE", "WebhookSignatureVerifier.java#L55", "reject(\"signature_mismatch\""],
+    ["MISSING_CREDIT", "ThreeWayReconciliationService.java#L138", "BrokenReason.MISSING_CREDIT"],
+  ])("quote the line that decided Payflow's %s answer, and a test for it", (outcome, link, text) => {
+    const { code, line } = answerDetails[outcome];
+    expect(detailLink(code, line).startsWith(REPO_AT)).toBe(true);
+    expect(detailLink(code, line).endsWith(link)).toBe(true);
+    expect(detailLines[code].lines.find(({ number }) => number === line)?.text).toContain(text);
+    expect(payAnswers[outcome].test.file).toMatch(/^src\/test\/java\/.+Test\.java$/);
   });
 
   it("quote iYup's slow rule only for the slow page", () => {

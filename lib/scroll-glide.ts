@@ -5,19 +5,25 @@ const interruptions = ["wheel", "touchstart", "pointerdown", "keydown"] as const
 
 /**
  * Scrolls a window's scroll owner to `to`, frame by frame, or at once without a course. The visitor's
- * touch, wheel or key stops it where it is. Returns the way to stop it from code.
+ * touch, wheel or key stops it where it is. Returns the way to stop it from code. `onRest`: the page is
+ * still again, there or stopped on the way.
  */
-export function glideScroll(owner: HTMLElement, to: number, course: Course | null) {
+export function glideScroll(owner: HTMLElement, to: number, course: Course | null, onRest = () => {}) {
   if (!course) {
     owner.scrollTop = to;
+    onRest();
     return () => {};
   }
   const from = owner.scrollTop;
   const began = performance.now();
   let frame = 0;
+  let moving = true;
   const stop = () => {
+    if (!moving) return;
+    moving = false;
     cancelAnimationFrame(frame);
     for (const type of interruptions) window.removeEventListener(type, stop, true);
+    onRest();
   };
   const step = (now: number) => {
     const ms = Math.max(0, now - began);
@@ -35,12 +41,16 @@ export function glideScroll(owner: HTMLElement, to: number, course: Course | nul
 export function atRest<T>(root: Element, read: () => T): T {
   const running = (root.getAnimations?.({ subtree: true }) ?? []).filter((animation) => "transitionProperty" in animation);
   const times = running.map(({ currentTime }) => currentTime);
+  // A size change can cancel one on the way. A new time would bring it back, paused, over the CSS.
+  const wind = (time: (animation: Animation, index: number) => CSSNumberish | null) => running.forEach((animation, index) => {
+    if (animation.playState !== "idle") animation.currentTime = time(animation, index);
+  });
   // Just short of the end: a transition that reaches it is over and can't be put back.
-  for (const animation of running) animation.currentTime = Number(animation.effect?.getComputedTiming().endTime ?? 0) - 0.01;
+  wind((animation) => Number(animation.effect?.getComputedTiming().endTime ?? 0) - 0.01);
   try {
     return read();
   } finally {
-    running.forEach((animation, index) => { animation.currentTime = times[index]; });
+    wind((_, index) => times[index]);
   }
 }
 
@@ -53,4 +63,26 @@ export function liftFor({ bottom, captions, machine, tabs }: { bottom: number; c
   const [usual, tight] = [8, 4].map((gap) => machine - tabs - gap);
   const shows = (lift: number) => captions - lift <= bottom;
   return Math.max(0, !shows(usual) && shows(tight) ? tight : usual);
+}
+
+/**
+ * The same lift, or nothing unless it brings the captions into view and leaves the whole picture there.
+ * `room`: how far the page can still go. `picture`: the bottom of the picture that starts at `machine`.
+ */
+export function liftIfItHelps({ picture, room, ...edges }: Parameters<typeof liftFor>[0] & { picture: number; room: number }) {
+  const lift = Math.min(liftFor(edges), room);
+  return Math.max(edges.captions, picture) - lift <= edges.bottom ? lift : 0;
+}
+
+type Edges = { bottom: number; top: number };
+/**
+ * How far to move the page, down or up, so what just got the focus is in sight, and nothing if it is. The whole
+ * `player` comes along where it fits, otherwise only the `part` with the focus and what fits beside it.
+ */
+export function liftToShow({ focused, part, player, view }: Record<"focused" | "part" | "player" | "view", Edges>) {
+  if (focused.top >= view.top && focused.bottom <= view.bottom) return 0;
+  // The strip that resizes a window lies over its last 12px.
+  const gap = 12;
+  const shown = player.bottom - player.top + 2 * gap <= view.bottom - view.top ? player : part;
+  return shown.top < view.top ? shown.top - view.top - gap : shown.bottom - view.bottom + gap;
 }

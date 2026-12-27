@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { atRest, glideScroll, liftFor } from "./scroll-glide";
+import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow } from "./scroll-glide";
 
 const steady = { duration: 100, at: (ms: number) => ms / 100 };
 
@@ -46,6 +46,45 @@ describe("a scroll the visitor asked for", () => {
   });
 });
 
+describe("the end of a scroll", () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] }); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("is told once: on arrival, at the visitor's touch, or at once when nothing travels", () => {
+    const page = document.createElement("div");
+    const onRest = vi.fn();
+    const stop = glideScroll(page, 110, steady, onRest);
+    vi.advanceTimersByTime(48);
+    expect(onRest).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
+    stop();
+    window.dispatchEvent(new Event("wheel"));
+    expect(onRest).toHaveBeenCalledTimes(1);
+    glideScroll(page, 0, steady, onRest);
+    window.dispatchEvent(new Event("wheel"));
+    expect(onRest).toHaveBeenCalledTimes(2);
+    glideScroll(page, 0, null, onRest);
+    expect(onRest).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("how far to a control that got the focus", () => {
+  // Like TrustGate at 1280x800: the tabs end at 129, the window at 729.
+  const view = { top: 129, bottom: 729 };
+  const below = { focused: { top: 827, bottom: 874 }, part: { top: 826, bottom: 875 }, player: { top: 420, bottom: 875 }, view };
+  it("stays while it is in sight, also where the picture is not", () => {
+    expect(liftToShow({ ...below, focused: { top: 682, bottom: 729 } })).toBe(0);
+  });
+  it("brings the whole player in, from below or from above", () => {
+    expect(liftToShow(below)).toBe(158);
+    expect(liftToShow({ ...below, focused: { top: 50, bottom: 97 }, part: { top: 49, bottom: 98 }, player: { top: -357, bottom: 98 } })).toBe(-498);
+  });
+  it("shows the controls, and what fits beside them, where the player is too high", () => {
+    expect(liftToShow({ ...below, part: { top: 826, bottom: 865 }, player: { top: 290, bottom: 875 } })).toBe(148);
+    expect(liftToShow({ ...below, focused: { top: 50, bottom: 97 }, part: { top: 49, bottom: 98 }, player: { top: -600, bottom: 98 } })).toBe(-92);
+  });
+});
+
 describe("how far the page comes up", () => {
   // Measured in the browser: tabs end at 127, the machine starts at 210.
   const phone = { captions: 672, machine: 210, tabs: 127 };
@@ -61,6 +100,24 @@ describe("how far the page comes up", () => {
   });
 });
 
+describe("how far it comes up on a tablet and a computer", () => {
+  // Payflow at 1024x768: the tabs end at 129, the picture goes from 269 to 658.
+  const tablet = { bottom: 700, captions: 824, machine: 269, picture: 658, room: 1749, tabs: 129 };
+  it("goes as far as on a phone where that shows the captions", () => {
+    expect(liftIfItHelps(tablet)).toBe(132);
+    expect(liftIfItHelps({ ...tablet, captions: 835 })).toBe(136);
+  });
+  it("stays where the captions show already", () => {
+    expect(liftIfItHelps({ ...tablet, captions: 700 })).toBe(0);
+  });
+  it("stays where it can't show them, or not together with the whole picture", () => {
+    expect(liftIfItHelps({ ...tablet, captions: 837 })).toBe(0);
+    expect(liftIfItHelps({ ...tablet, picture: 837 })).toBe(0);
+    expect(liftIfItHelps({ ...tablet, room: 123 })).toBe(0);
+    expect(liftIfItHelps({ ...tablet, room: 124 })).toBe(124);
+  });
+});
+
 describe("the layout at rest", () => {
   it("reads it near the end of every transition and puts each back where it was", () => {
     const transition = { currentTime: 40, effect: { getComputedTiming: () => ({ endTime: 530 }) }, transitionProperty: "gap" };
@@ -68,5 +125,13 @@ describe("the layout at rest", () => {
     const root = Object.assign(document.createElement("div"), { getAnimations: () => [transition, other] });
     expect(atRest(root, () => [transition.currentTime, other.currentTime])).toEqual([529.99, 7]);
     expect([transition.currentTime, other.currentTime]).toEqual([40, 7]);
+  });
+
+  it("leaves a transition alone that was cancelled on the way", () => {
+    const transition = (playState: string) => ({ currentTime: 40 as number | null, effect: { getComputedTiming: () => ({ endTime: 530 }) }, playState, transitionProperty: "transform" });
+    const [before, during] = [transition("idle"), transition("running")];
+    const root = Object.assign(document.createElement("div"), { getAnimations: () => [before, during] });
+    atRest(root, () => { Object.assign(during, { currentTime: null, playState: "idle" }); });
+    expect([before.currentTime, during.currentTime]).toEqual([40, null]);
   });
 });

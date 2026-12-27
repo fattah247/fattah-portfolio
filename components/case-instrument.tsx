@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { LabInstrument } from "./lab-instrument";
 import { MonitorWorld } from "./monitor-world";
-import { PayWorld } from "./pay-world";
+import { PayTap } from "./pay-tap";
+import type { ShowPlayer } from "./scenario-player";
 import { useSound } from "./sound-provider";
 import { type Conditions, type ProjectionMode, type Scenario } from "../lib/scenarios";
 
@@ -15,7 +16,7 @@ const simName: Record<Scenario["slug"], string> = {
 };
 
 /**
- * The "Try it" of every case: its world, played in rounds, or for TrustGate the app's own Lab, with
+ * The "Try it" of every case: Payflow's card machine, TrustGate's Lab, or iYup's world in rounds, with
  * "Technical details" kept among its actions. Conditions live above this component, so resizing never resets them.
  */
 export function CaseInstrument({
@@ -26,6 +27,7 @@ export function CaseInstrument({
   onChange,
   onChanges,
   onReset,
+  onShow,
   onTechnicalChange,
   scenario,
   technical: controlledTechnical,
@@ -40,6 +42,8 @@ export function CaseInstrument({
   /** Several changes made as one, such as a preset; falls back to one `onChange` each. */
   onChanges?: (changes: Conditions) => void;
   onReset?: () => void;
+  /** Moves the page until the scenario player's controls are in sight. */
+  onShow?: ShowPlayer;
   onTechnicalChange?: (technical: boolean) => void;
   scenario: Scenario;
   selectedConditions: Conditions;
@@ -66,9 +70,9 @@ export function CaseInstrument({
         <p className="instrument-plate-name"><span>{simName[scenario.slug]}</span> <small>Simulated</small></p>
       </header>
       {/* Each world says its goal once, inside its own frame (no lead above it). */}
-      {scenario.slug === "payflow" ? <PayWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onChanges={changeMany} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
+      {scenario.slug === "payflow" ? <PayTap foreground={foreground} onShow={onShow} technical={technical} technicalKey={technicalKey} /> : null}
       {scenario.slug === "iyup" ? <MonitorWorld conditions={conditions} isDefault={isDefault} onChange={onChange} onChanges={changeMany} onReset={onReset} technical={technical} technicalKey={technicalKey} /> : null}
-      {scenario.slug === "trustgate" ? <LabInstrument foreground={foreground} technical={technical} technicalKey={technicalKey} /> : null}
+      {scenario.slug === "trustgate" ? <LabInstrument foreground={foreground} onShow={onShow} technical={technical} technicalKey={technicalKey} /> : null}
     </section>
   );
 }

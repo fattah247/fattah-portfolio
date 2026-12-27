@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
 import { createPhone, LabBench, runMove, type LabPhone, type MoveId } from "./lab";
-import { LONGEST, paperRunFor, type PaperRun } from "./lab-run";
+import { labScenarios, LONGEST, paperRunFor, type PaperRun } from "./lab-run";
 
 const START = Date.parse("2026-12-22T05:00:00.000Z");
 let phone: LabPhone;
@@ -12,6 +12,17 @@ const play = async (move: MoveId) => paperRunFor(await runMove(move, crypto, pho
 const seen = ({ trips }: PaperRun) => trips.map(({ accepted, asks }) => `${asks.join(" ")} ${accepted ? "ACCEPTED" : "REFUSED"}`);
 const ACCEPTED = "Still fresh? Unchanged? First use? ACCEPTED";
 const REFUSED = "Still fresh? Unchanged? First use? REFUSED";
+
+it("offers the six scenarios in the order they play, with the model's own numbers", () => {
+  expect(labScenarios.map(({ id, line, name }) => [id, name, line])).toEqual([
+    ["own", "Normal payment", "Nothing is wrong with it"],
+    ["replay", "Copied payment", "The same one is sent twice"],
+    ["changed", "Changed total", "1,250 becomes 12,500"],
+    ["late", "Late payment", "It arrives six minutes later"],
+    ["rapid", "Too many at once", "Six payments in one go"],
+    ["lie", "Hacked phone", "It says that it is safe"],
+  ]);
+});
 
 describe("the runs the paper and the machine play", () => {
   it("accepts an honest payment, and answers the same paper from the ledger without charging again", async () => {

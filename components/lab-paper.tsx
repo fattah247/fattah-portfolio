@@ -1,8 +1,9 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { RAPID_PAYMENT_TRIES } from "../lib/lab";
 import { answerDetail, LATE_MINUTES, lineBehind, minutes, openingDetail, sentenceOf, type Detail, type DetailSentence } from "../lib/lab-detail";
-import { printed, type PaperRun } from "../lib/lab-run";
+import { printed, TOTAL, type PaperRun } from "../lib/lab-run";
 import { leaveSpring, pointerTrail, rubberband, springAt, springDuration, type Spring } from "../lib/motion";
 
 /**
@@ -273,6 +274,23 @@ const Drawing = memo(function Drawing({ fallen, hacked, landed, old, patch, patc
   );
 });
 
+const smallPaper = (x: number, old = false) => (
+  <g key={x} transform={`translate(${x} 6)`}>
+    <path d="M0 0H34V46L29.75 42.5L25.5 46L21.25 42.5L17 46L12.75 42.5L8.5 46L4.25 42.5L0 46Z" fill={old ? "var(--paper-old)" : "#ffffff"} stroke="var(--line-ink)" strokeWidth="1.4" />
+    <path d="M6 9H28M6 15H20" stroke="var(--border)" strokeWidth="2.6" />
+    <path d="M7 34C10 27 13 27 12 32C16 26 19 27 18 32C22 27 24 29 27 31" fill="none" stroke="var(--accent)" strokeLinecap="round" strokeWidth="1.8" />
+  </g>
+);
+/** What sets each scenario apart, drawn with the paper's own parts for the list, on 96 by 60. */
+export const labDrawings: Record<PaperRun["move"], ReactNode> = {
+  own: <>{smallPaper(22)}<path d="M50 30H76V56H50Z" fill="#a9d8bb" stroke="var(--line-ink)" /><path d="M56 43L61 48L71 37" fill="none" stroke="var(--line-ink)" strokeWidth="3" /></>,
+  replay: <>{smallPaper(14)}{smallPaper(48)}</>,
+  changed: <>{smallPaper(14)}<g transform="rotate(-4 58 24)"><path d="M28 12H92V36H28Z" fill="#ffffff" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--adverse-ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="60" y="30">{printed(TOTAL * 10)}</text></g></>,
+  late: <>{smallPaper(14, true)}<circle cx="66" cy="30" fill="#ffffff" r="18" stroke="var(--line-ink)" strokeWidth="1.8" /><path d="M66 30V18M66 30L75 35" fill="none" stroke="var(--line-ink)" strokeLinecap="round" strokeWidth="2.6" /></>,
+  rapid: <>{Array.from({ length: RAPID_PAYMENT_TRIES }, (_, n) => smallPaper(50 - 9 * n))}</>,
+  lie: <><path d="M30 2H60V58H30Z" fill="var(--line-ink)" /><path d="M33.5 8H56.5V50H33.5Z" fill="#46566a" /><g transform="rotate(-6 50 30)"><path d="M22 19H78V41H22Z" fill="var(--paper-sticker)" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="50" y="36">safe</text></g></>,
+};
+
 /** The places as lengths, and what each adds to the tilt in degrees. */
 const tilts: Partial<Record<Place, number>> = { aside: -6, late: -3 };
 function transformOf({ fan, pose }: Sheet) {
@@ -293,20 +311,20 @@ type Hand = { x: number; y: number };
  * One signed payment on paper and the machine that reads it. The paper comes back stamped, and only
  * then does the machine say why. The run is decided in lib/lab.ts; this only shows it.
  */
-export function LabPaper({ detailed = false, longest, onClear, onDetail, onDone, onRead, onSay, onSend, onStamp, paused = false, playing, run, say, total, used = false }: {
+export function LabPaper({ covered = false, detailed = false, longest, onDetail, onDone, onRead, onSay, onSend, onStamp, paused = false, playing, run, say, total, used = false }: {
+  /** Something lies over the machine, so a screen reader passes its picture by. */
+  covered?: boolean;
   /** Technical details are on. Switching them moves the machine, so a held paper is let go. */
   detailed?: boolean;
   /** The sentence that needs the most room, so the machine never grows. */
   longest: string;
-  /** A finished paper was slid away. */
-  onClear?: () => void;
   /** What Technical details show from now on. */
   onDetail?: (detail: Detail) => void;
   onDone?: (id: string) => void;
   /** How many of the server's six checks the machine has gone through. */
   onRead?: (count: number) => void;
   onSay?: (sentence: string) => void;
-  /** The waiting paper was slid in; it stays in the hand's place until the new run arrives. */
+  /** The accepted paper was slid in again; it stays in the hand's place until the new run arrives. */
   onSend?: () => void;
   onStamp?: (accepted: boolean) => void;
   paused?: boolean;
@@ -333,7 +351,10 @@ export function LabPaper({ detailed = false, longest, onClear, onDetail, onDone,
     // On arrival the paper simply lies there.
     return arrival ? { ...planned, end: 0, sheets: planned.sheets.map((sheet) => ({ ...sheet, from: rest, legs: [] })) } : planned;
   }, [arrival, stage, total]);
-  const over = stage.run !== null && !playing;
+  // `playing` is about `run`. A run that is just being replaced leaves as it was last drawn, cut short or ended.
+  const [ended, setEnded] = useState(run !== null && !playing);
+  const over = run?.id === stage.run?.id ? run !== null && !playing : ended;
+  if (over !== ended) setEnded(over);
   const t = over ? plan.end : clock.key === stage.key ? clock.t : 0;
   const scene = sceneAt(plan, t, still);
   const front = scene.reduce<Sheet | null>((top, sheet) => (!top || sheet.z >= top.z ? sheet : top), null);
@@ -387,7 +408,7 @@ export function LabPaper({ detailed = false, longest, onClear, onDetail, onDone,
 
   const grip = useRef<{ pointer: number; sideways: boolean; trail: ReturnType<typeof pointerTrail>; x: number; y: number } | null>(null);
   const back = useRef(0);
-  // A key can start a run while a finger holds the paper. That paper is gone, so its pointerup never comes.
+  // A key can start a run while a hand holds the paper. That paper is gone, so its pointerup never comes.
   useEffect(() => () => { grip.current = null; cancelAnimationFrame(back.current); }, [stage.key]);
 
   const letBack = (from: Hand) => {
@@ -421,11 +442,11 @@ export function LabPaper({ detailed = false, longest, onClear, onDetail, onDone,
   }, [thrown]);
 
   const idle = stage.run === null ? t >= plan.end : over;
-  const sends = Boolean(onSend) && idle && !thrown && (stage.run === null || (used && stage.run.move === "own"));
-  const clears = Boolean(onClear) && idle && !thrown && stage.run !== null && !sends;
+  const sends = Boolean(onSend) && idle && !thrown && used && stage.run?.move === "own";
 
   const take = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button > 0 || grip.current) return;
+    // A finger or a pen on the paper scrolls the page.
+    if (event.pointerType !== "mouse" || event.button > 0 || grip.current) return;
     cancelAnimationFrame(back.current);
     const now = hand ?? { x: 0, y: 0 };
     const sideways = getComputedStyle(floor.current!).getPropertyValue("--slot").trim() === "side";
@@ -439,7 +460,6 @@ export function LabPaper({ detailed = false, longest, onClear, onDetail, onDone,
     held.trail.add(event.clientX, event.clientY, event.timeStamp);
     const x = event.clientX - held.x;
     const y = event.clientY - held.y;
-    if (clears) return setHand({ x, y });
     // It runs freely towards the slot, and gives like a rubber band everywhere else.
     const towards = (pull: number) => (pull < 0 ? pull : rubberband(pull, 120));
     setHand(held.sideways ? { x: towards(x), y: rubberband(y, 160) } : { x: rubberband(x, 160), y: towards(y) });
@@ -453,7 +473,6 @@ export function LabPaper({ detailed = false, longest, onClear, onDetail, onDone,
     // Where it would come to rest, so a short flick counts as surely as a long pull.
     const end = { x: hand.x + speed.x * 120, y: hand.y + speed.y * 120 };
     if (event.type !== "pointercancel") {
-      if (clears && Math.hypot(end.x, end.y) > 60) return onClear?.();
       if (sends && (held.sideways ? end.x : end.y) < -40) {
         const length = (held.sideways ? event.currentTarget.offsetWidth : event.currentTarget.offsetHeight) || 200;
         setThrown({ speed: Math.min(12, Math.max(0, (-(held.sideways ? speed.x : speed.y) * 1000) / length)) });
@@ -474,9 +493,9 @@ export function LabPaper({ detailed = false, longest, onClear, onDetail, onDone,
         </div>
         <span aria-hidden="true" className="paper-slot" />
       </div>
-      <div aria-label="A signed payment on paper, and the machine that takes it or gives it back." className="paper-floor" ref={floor} role="img">
+      <div aria-hidden={covered || undefined} aria-label="A signed payment on paper, and the machine that takes it or gives it back." className="paper-floor" ref={floor} role="img">
         {papers.map((sheet) => {
-          const movable = sheet.z === front?.z && (sends || clears);
+          const movable = sheet.z === front?.z && sends;
           return (
             <div
               className="paper"
