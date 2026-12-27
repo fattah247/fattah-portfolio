@@ -1927,12 +1927,14 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .claim-evidence
 
 /* App icons carry their own fills and strokes; legacy system-bar rules that stroke every SVG
  * must not reach them. */
-svg.app-icon,
-svg.owner-mark {
+svg.app-icon {
   fill: none;
   stroke: none !important;
   stroke-width: 1;
 }
+
+/* The painted portrait, in a white mount like a small print. */
+.owner-mark { background: #ffffff; border: 1px solid var(--line-ink); box-sizing: border-box; flex: none; object-fit: cover; padding: 2px; }
 
 /* ------------------------------------------------------------ Type authority */
 

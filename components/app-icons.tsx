@@ -149,11 +149,11 @@ export function AppIcon({ app, className = "", size, variant = "large" }: { app:
 }
 
 /**
- * The colours of the pixel maps: the owner's portrait here, and the sprites in pixel-objects.tsx.
+ * The colours of the pixel maps, the sprites in pixel-objects.tsx.
  *
  * Map key: . clear, k ink, w white, p paper, g/G sky shades, s/S border blue and slate,
- * b/B/D cobalt light, face, deep, A accent, N navy, t/T/Y mint pale, face, deep.
- * The owner's portrait adds l/f/F/E skin light, face, shade, deep, m mouth, h/H hair and its sheen.
+ * b/B/D cobalt light, face, deep, A accent, N navy, t/T/Y mint pale, face, deep,
+ * l/f/F/E skin light, face, shade, deep, m mouth, h/H hair and its sheen.
  */
 export const appIconPalette: Record<string, string> = {
   k: "#2a2433", w: "#ffffff", p: "#ffffff", g: "#d9ecfa", G: "#b9d6ec",
@@ -181,55 +181,8 @@ export function compilePixels(rows: PixelMap, palette: Record<string, string> = 
   return Array.from(runs, ([colour, d]) => ({ colour, d, fill: palette[colour] }));
 }
 
-/**
- * The owner's picture, drawn like an account photo printed with a white border (light top-left,
- * shade bottom-right). It is a portrait from the owner's own description, not a photograph:
- * short wavy dark hair swept to one side, slate glasses, a light warm (kuning langsat) skin tone,
- * a squared jaw and broad shoulders in a navy collared shirt. It has an ink
- * outline, flat fills, and light from the top left. The backdrop is a block cloud over
- * stepped rice terraces.
- */
-export const ownerPortrait: PixelMap = [
-  "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
-  "kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
-  "kwbbbbbbbbbbkkkkbkkkkbbbbbbbbbGk",
-  "kwbbwwbbbbkkHHHhkhhhhkkbbbbbbbGk",
-  "kwbwwwwbkhhhhHHHhhhhHHhkbbbbbbGk",
-  "kwbbbbbkhhhhhhhHHHhhhHHhkbbbbbGk",
-  "kwbbbbbkhhHHHhhhhhHHhhhhkbbbbbGk",
-  "kwbbbbbkhhhhHHHhhhhhhhhhkbbbbbGk",
-  "kwbbbbbkhllffhhHhhhhhhhhkbbbbbGk",
-  "kwbbbbbkhlffffhhffffhhhhkbbbbbGk",
-  "kwbbbbbkhlfhhhffffhhhffhkbbbbbGk",
-  "kwbbbbbkSSSSSSSffSSSSSSSkbbbbbGk",
-  "kwbbbbklfSfkkfSSSSfkkfSfFkbbbbGk",
-  "kwbbbbkEfSffffSffSffffSfEkbbbbGk",
-  "kwbbbbkffSSSSSSfFSSSSSSFFkbbbbGk",
-  "kwbbbbbkffffffffFfffffFFkbbbbbGk",
-  "kwbbbbbkfffffffFFfffffFFkwwwwwGk",
-  "kwbbbbbbkffffmffffmfffFkggggggGk",
-  "kwbbbbbbkfffffmmmmffffFkggggggGk",
-  "kwbbbbbbbkfffffffffffFkgggggggGk",
-  "kwbbbbbbbbkffffffffFFkggggggggGk",
-  "kwbbbbbbbbbkkkkkkkkkkgggggggggGk",
-  "kwwwwwwkkkkkFFFFFFFFkkkkkgggggGk",
-  "kwggkkkAAAAppffffffppAAAAkkkggGk",
-  "kwkkAAANNNNNppffffppNNNNNAAAkkGk",
-  "kwkANNNNNNNNNppffppNNNNNNNNNNkGk",
-  "kwkANNNNNNNNNNpNNpNNNNNNNNNNNkGk",
-  "kwkANNNNNNNNNNNNNNNNNNNNNNNNNkGk",
-  "kwkANNNNNNNNNNNNNNNNNNNNNNNNNkGk",
-  "kwkANNNNNNNNNNNNNNNNNNNNNNNNNkGk",
-  "kwGGGGGGGGGGGGGGGGGGGGGGGGGGGGGk",
-  "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
-];
-
-const compiledPortrait = compilePixels(ownerPortrait);
-
+/** The owner's portrait, a painting. Their name stands beside it everywhere, so it says nothing itself. */
 export function OwnerMark({ className = "" }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={`owner-mark ${className}`.trim()} focusable="false" shapeRendering="crispEdges" viewBox="0 0 32 32">
-      {compiledPortrait.map(({ colour, d, fill }) => <path d={d} fill={fill} key={colour} />)}
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img alt="" aria-hidden="true" className={`owner-mark ${className}`.trim()} decoding="async" height={288} src="/portrait.webp" width={288} />;
 }

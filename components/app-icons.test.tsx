@@ -1,6 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
+import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppIcon, appIconPalette, OwnerMark, ownerPortrait } from "./app-icons";
+import { AppIcon, OwnerMark } from "./app-icons";
 
 describe("application icon family", () => {
   afterEach(cleanup);
@@ -35,22 +36,12 @@ describe("application icon family", () => {
     expect(container.querySelectorAll('[stroke="currentColor"]')).toHaveLength(1);
   });
 
-  it("draws the owner as a framed pixel portrait with a face, not initials", () => {
-    expect(ownerPortrait).toHaveLength(32);
-    for (const row of ownerPortrait) {
-      expect(row).toHaveLength(32);
-      for (const pixel of row) expect(appIconPalette[pixel], `portrait uses ${pixel}`).toBeDefined();
-    }
-    // A print: ink outline on every edge, around a face (skin, hair, mouth) and a navy shirt.
-    expect(ownerPortrait[0]).toBe("k".repeat(32));
-    expect(ownerPortrait[31]).toBe("k".repeat(32));
-    expect(ownerPortrait.every((row) => row[0] === "k" && row[31] === "k")).toBe(true);
-    for (const pixel of ["f", "h", "m", "N"]) expect(ownerPortrait.join("")).toContain(pixel);
-
-    const { container } = render(<OwnerMark />);
-    const svg = container.querySelector("svg")!;
-    expect(svg.getAttribute("viewBox")).toBe("0 0 32 32");
-    expect(svg.querySelector("text")).toBeNull();
-    for (const path of svg.querySelectorAll("path")) expect(path.getAttribute("d")).toMatch(/^(M\d+ \d+h\d+v1h-\d+z)+$/);
+  it("shows the owner's portrait as a sized picture that is there, silent beside the name", () => {
+    const { container } = render(<OwnerMark className="who-mark" />);
+    const portrait = container.querySelector("img")!;
+    expect(portrait.className).toBe("owner-mark who-mark");
+    expect([portrait.alt, portrait.getAttribute("aria-hidden")]).toEqual(["", "true"]);
+    expect([portrait.width, portrait.height]).toEqual([288, 288]);
+    expect(existsSync(`public${portrait.getAttribute("src")}`)).toBe(true);
   });
 });
