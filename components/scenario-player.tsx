@@ -15,24 +15,28 @@ export function ScenarioNow<Id extends string>({ player: { place, scenarios } }:
   );
 }
 
-/** Brings the player into sight, and calls back once the page is still, at once if it needn't move. */
-export type ShowPlayer = (onRest: () => void) => void;
+/** What has to come into sight. "start" is the top of the game, as far as the focus stays in sight. */
+export type Shown = "focus" | "start" | "top";
+/** Moves the page for that, and calls back once it is still, at once if it needn't move. */
+export type ShowPlayer = (onRest: () => void, what: Shown) => void;
 
 /**
  * The frame of a case's "Try it": a list of scenarios that lies over the game (`children`) until one is
  * chosen, and the controls under both. The game hides its own content from a screen reader while it is covered.
- * `drawings` are the insides of an svg of 96 by 60. `onShow` moves the page until the focus is in sight and
- * calls back once it is still; it is asked only after a choice, or a return to the list, made with a key.
+ * `drawings` are the insides of an svg of 96 by 60. `onShow` moves the page. It is asked after a key
+ * started a scenario or opened the list, and after a tap that left the game less high than the list was.
  */
 export function ScenarioPlayer<Id extends string>({ children, drawings, onShow, player }: { children: ReactNode; drawings: Record<Id, ReactNode>; onShow?: ShowPlayer; player: ScenarioPlayerModel<Id> }) {
   const { choose, hold, main, next, openList, place, playAll, pressMain, scenarios } = player;
   const open = place === null;
   const frame = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const cameFrom = useRef(0);
   const focusFollows = useRef(false);
   const byKeyboard = useRef(false);
+  const height = useRef(0);
 
   /** The pressed button goes away, so the focus moves on, but only if it was there. */
   const leave = (event: MouseEvent, press: () => void) => {
@@ -40,22 +44,37 @@ export function ScenarioPlayer<Id extends string>({ children, drawings, onShow, 
     byKeyboard.current = event.detail === 0;
     focusFollows.current = frame.current?.contains(document.activeElement) ?? false;
     cameFrom.current = place ?? 0;
+    height.current = stage.current?.offsetHeight ?? 0;
     press();
   };
-  const moveOn = useEffectEvent(() => {
-    if (!focusFollows.current) return;
-    focusFollows.current = false;
-    const button = open ? list.current?.querySelectorAll("button")[cameFrom.current] : controls.current?.querySelector("button");
-    button?.focus({ preventScroll: true });
-    if (!byKeyboard.current || !onShow) return;
+  /** The story waits while the page moves. */
+  const show = (what: Shown) => {
+    if (!onShow) return;
     hold(true);
-    onShow(() => hold(false));
+    onShow(() => hold(false), what);
+  };
+  const goNext = (event: MouseEvent) => {
+    next();
+    if (event.detail === 0 && frame.current?.contains(document.activeElement)) show("start");
+  };
+  const moveOn = useEffectEvent(() => {
+    const focuses = focusFollows.current;
+    focusFollows.current = false;
+    if (focuses) {
+      const button = open ? list.current?.querySelectorAll("button")[cameFrom.current] : controls.current?.querySelector("button");
+      button?.focus({ preventScroll: true });
+    }
+    // With large text the list is higher than the game, whose top can then end up above the page.
+    const shrank = !open && (stage.current?.offsetHeight ?? 0) < height.current;
+    if (byKeyboard.current) {
+      if (focuses) show(open ? "focus" : "start");
+    } else if (shrank) show("top");
   });
   useLayoutEffect(() => moveOn(), [open]);
 
   return (
     <div className="scenario-frame" ref={frame}>
-      <div className="scenario-screen">
+      <div className="scenario-screen" ref={stage}>
         {children}
         <ol aria-label="Scenarios" className="scenario-list" data-open={open || undefined} inert={!open} ref={list}>
           {scenarios.map(({ id, line, name }, index) => (
@@ -74,7 +93,7 @@ export function ScenarioPlayer<Id extends string>({ children, drawings, onShow, 
         {open ? <button key="all" onClick={(event) => leave(event, playAll)} type="button">Play all {inWords(scenarios.length)}</button> : (
           <>
             <button key="main" onClick={pressMain} type="button">{main}</button>
-            <button key="next" onClick={next} type="button">Next scenario</button>
+            <button key="next" onClick={goNext} type="button">Next scenario</button>
             <button key="list" onClick={(event) => leave(event, openList)} type="button">All scenarios</button>
           </>
         )}

@@ -75,14 +75,25 @@ export function liftIfItHelps({ picture, room, ...edges }: Parameters<typeof lif
 }
 
 type Edges = { bottom: number; top: number };
+/** The strip that resizes a window lies over its last 12px. */
+const GAP = 12;
 /**
  * How far to move the page, down or up, so what just got the focus is in sight, and nothing if it is. The whole
  * `player` comes along where it fits, otherwise only the `part` with the focus and what fits beside it.
  */
 export function liftToShow({ focused, part, player, view }: Record<"focused" | "part" | "player" | "view", Edges>) {
   if (focused.top >= view.top && focused.bottom <= view.bottom) return 0;
-  // The strip that resizes a window lies over its last 12px.
-  const gap = 12;
-  const shown = player.bottom - player.top + 2 * gap <= view.bottom - view.top ? player : part;
-  return shown.top < view.top ? shown.top - view.top - gap : shown.bottom - view.bottom + gap;
+  const shown = player.bottom - player.top + 2 * GAP <= view.bottom - view.top ? player : part;
+  return shown.top < view.top ? shown.top - view.top - GAP : shown.bottom - view.bottom + GAP;
 }
+
+/** The same, and then up to the top of the `player` too, as far as the focus stays in sight. */
+export function liftToStart(edges: Parameters<typeof liftToShow>[0]) {
+  const { focused, player, view } = edges;
+  const lift = liftToShow(edges);
+  if (player.top - lift >= view.top) return lift;
+  return Math.min(lift, Math.max(player.top - view.top - GAP, focused.bottom - view.bottom + GAP));
+}
+
+/** How far to move the page up so the `player` starts in sight, and nothing if it does. */
+export const liftToTop = ({ player, view }: Record<"player" | "view", Edges>) => (player.top < view.top ? player.top - view.top - GAP : 0);

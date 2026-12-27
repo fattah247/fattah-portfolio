@@ -91,7 +91,7 @@ describe("The scenario player", () => {
 
   it.each([/^Wind/, "Play all three"])("asks for the controls to be shown after %s with a key, and holds the story until the page is still", (name) => {
     let rest = () => {};
-    const [hold, onShow] = [vi.fn(), vi.fn((onRest: () => void) => { rest = onRest; })];
+    const [hold, onShow] = [vi.fn(), vi.fn<ShowPlayer>((onRest) => { rest = onRest; })];
     render(<Game on={{ hold }} onShow={onShow} />);
     focusOn(name);
     press(name);
@@ -99,11 +99,14 @@ describe("The scenario player", () => {
     expect(hold.mock.calls).toEqual([[true]]);
     rest();
     expect(hold.mock.calls).toEqual([[true], [false]]);
+    focusOn("Next scenario");
     press("Next scenario");
-    expect(onShow).toHaveBeenCalledTimes(1);
+    expect(hold.mock.calls).toEqual([[true], [false], [true]]);
+    rest();
     focusOn("All scenarios");
     press("All scenarios");
-    expect(onShow).toHaveBeenCalledTimes(2);
+    // The list only needs the row that gets the focus.
+    expect(onShow.mock.calls.map(([, what]) => what)).toEqual(["start", "start", "focus"]);
   });
 
   it.each([/^Wind/, "Play all three"])("leaves the page where it is after %s with a mouse or a finger", (name) => {
@@ -112,9 +115,33 @@ describe("The scenario player", () => {
     focusOn(name);
     fireEvent.click(screen.getByRole("button", { name }), { detail: 1 });
     expect(focused()).toBe("Pause");
+    focusOn("Next scenario");
+    fireEvent.click(screen.getByRole("button", { name: "Next scenario" }), { detail: 1 });
     focusOn("All scenarios");
     fireEvent.click(screen.getByRole("button", { name: "All scenarios" }), { detail: 1 });
     expect(onShow).not.toHaveBeenCalled();
+  });
+
+  it.each(["Pause", "Resume", "Play again"] as const)("never moves the page for %s, with a key or without", (main) => {
+    const onShow = vi.fn();
+    render(<Game at={0} main={main} onShow={onShow} />);
+    focusOn(main);
+    press(main);
+    fireEvent.click(screen.getByRole("button", { name: main }), { detail: 1 });
+    expect(onShow).not.toHaveBeenCalled();
+  });
+
+  it("asks for the top of the game after a tap that left it less high than the list was, also where a tap doesn't focus", () => {
+    const heights = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(() => (list().hasAttribute("data-open") ? 900 : 500));
+    const [hold, onShow] = [vi.fn(), vi.fn((onRest: () => void) => onRest())];
+    render(<Game on={{ hold }} onShow={onShow} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Snow/ }), { detail: 1 });
+    expect(onShow.mock.calls).toEqual([[expect.any(Function), "top"]]);
+    expect(hold.mock.calls).toEqual([[true], [false]]);
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.click(screen.getByRole("button", { name: "All scenarios" }), { detail: 1 });
+    expect(onShow).toHaveBeenCalledTimes(1);
+    heights.mockRestore();
   });
 
   it("leaves the focus alone when it was elsewhere", () => {

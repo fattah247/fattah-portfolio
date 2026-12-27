@@ -7,10 +7,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal, flushSync } from "react-dom";
 import { ArrowIcon, ChevronIcon } from "./icons";
 import { CaseInstrument } from "./case-instrument";
+import type { Shown } from "./scenario-player";
 import { useSound } from "./sound-provider";
 import { readableOutcome } from "../lib/instruments";
 import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springAt, springDuration, springTo, windowSpring } from "../lib/motion";
-import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow, type Course } from "../lib/scroll-glide";
+import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow, liftToStart, liftToTop, type Course } from "../lib/scroll-glide";
 import { FrontWindowProvider, WindowTitle, findScrollOwner } from "./application-frame";
 import { useWindowFrame, windowResizeEdges } from "./use-window-frame";
 import { WindowChrome } from "./window-chrome";
@@ -796,8 +797,8 @@ export function DebuggerWorkspace({
     if (lift > 0) moveCase(container, container.scrollTop + lift, withTheMachine);
   }
 
-  /** After a key moved the focus to the controls or back to the list, which can lie out of sight. */
-  function showPlayer(onRest: () => void) {
+  /** After a choice in "Try it", when the controls, the list or the top of the game can lie out of sight. */
+  function showPlayer(onRest: () => void, what: Shown) {
     const container = scrollFrame();
     const lab = container?.querySelector<HTMLElement>(".lab");
     if (!container || !lab) return onRest();
@@ -805,11 +806,14 @@ export function DebuggerWorkspace({
       const edges = (element: Element | null | undefined) => element?.getBoundingClientRect() ?? { bottom: 0, top: 0 };
       // On a phone on its side the frame has no box of its own, and only the title bar stays over the page.
       const [picture, controls, page] = [lab.querySelector(".scenario-screen"), lab.querySelector(".scenario-controls"), container].map(edges);
-      return liftToShow({
+      const player = { bottom: Math.max(picture.bottom, controls.bottom), top: Math.min(picture.top, controls.top) };
+      const view = { bottom: page.bottom, top: Math.max(page.top, ...[...container.querySelectorAll(".window-chrome, .case-progress")].map((bar) => edges(bar).bottom)) };
+      if (what === "top") return liftToTop({ player, view });
+      return (what === "start" ? liftToStart : liftToShow)({
         focused: edges(document.activeElement),
         part: edges(document.activeElement?.closest(".scenario-controls") ?? document.activeElement),
-        player: { bottom: Math.max(picture.bottom, controls.bottom), top: Math.min(picture.top, controls.top) },
-        view: { bottom: page.bottom, top: Math.max(page.top, ...[...container.querySelectorAll(".window-chrome, .case-progress")].map((bar) => edges(bar).bottom)) },
+        player,
+        view,
       });
     });
     if (lift === 0) onRest();

@@ -126,4 +126,6 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .scenario-list 
 
 @media (forced-colors: active) {
   .scenario-list button > svg:last-child { color: ButtonText; }
+  /* Without this the browser's backing behind the name cuts off the line above it. */
+  .scenario-now > b { color: CanvasText; forced-color-adjust: none; }
 }

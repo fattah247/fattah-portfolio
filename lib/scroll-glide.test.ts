@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow } from "./scroll-glide";
+import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow, liftToStart, liftToTop } from "./scroll-glide";
 
 const steady = { duration: 100, at: (ms: number) => ms / 100 };
 
@@ -82,6 +82,42 @@ describe("how far to a control that got the focus", () => {
   it("shows the controls, and what fits beside them, where the player is too high", () => {
     expect(liftToShow({ ...below, part: { top: 826, bottom: 865 }, player: { top: 290, bottom: 875 } })).toBe(148);
     expect(liftToShow({ ...below, focused: { top: 50, bottom: 97 }, part: { top: 49, bottom: 98 }, player: { top: -600, bottom: 98 } })).toBe(-92);
+  });
+});
+
+describe("after a key starts a scenario", () => {
+  const view = { top: 127, bottom: 794 };
+  const at = (top: number, height: number, key: number) => ({ view, player: { top, bottom: top + height }, part: { top: top + key, bottom: top + key + 48 }, focused: { top: top + key, bottom: top + key + 48 } });
+  it("stays where the game's top and the focus are in sight", () => {
+    expect(liftToStart(at(127, 372, 324))).toBe(0);
+  });
+  it("goes up to the game's top, 12px under the tabs", () => {
+    expect(liftToStart(at(-100, 372, 324))).toBe(-239);
+  });
+  it("goes only as far as the focused key stays in sight, where both don't fit", () => {
+    // The key ends 700px below the top, and the view is 667 high.
+    const small = at(-100, 760, 652);
+    const lift = liftToStart(small);
+    expect(small.focused.bottom - lift).toBe(view.bottom - 12);
+    expect(lift).toBe(-182);
+    expect(small.player.top - lift).toBeLessThan(view.top);
+  });
+  it("never pushes a focused key out that is in the last 12px already", () => {
+    expect(liftToStart(at(94, 760, 652))).toBe(0);
+  });
+  it("brings the focus in first, from below", () => {
+    expect(liftToStart(at(500, 372, 324))).toBe(liftToShow(at(500, 372, 324)));
+  });
+});
+
+describe("bringing the game's top into sight", () => {
+  const view = { top: 127, bottom: 614 };
+  it("goes up to it, 12px under the tabs, however high the game is", () => {
+    expect(liftToTop({ player: { top: -200, bottom: 300 }, view })).toBe(-339);
+    expect(liftToTop({ player: { top: -200, bottom: 900 }, view })).toBe(-339);
+  });
+  it("stays where the game starts in sight", () => {
+    expect(liftToTop({ player: { top: 127, bottom: 900 }, view })).toBe(0);
   });
 });
 
