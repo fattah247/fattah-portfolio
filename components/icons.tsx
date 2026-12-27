@@ -3,8 +3,8 @@
  * compiled to one path of whole-unit runs and drawn with crisp edges in the current text colour.
  * They are shown at 16 px, or 32 px on the tablet shelf, so each square lands on a screen pixel;
  * nothing is stroked, curved or smoothed. Each glyph shows what its control does: Start over goes
- * back to the start, Reset puts things back as they were, Home is a house, Recents is the board of
- * open windows.
+ * back to the start, Reset puts things back as they were. Only the system's Back, Home and Recents
+ * (SystemIcon) are smooth shapes, like the app icons.
  */
 
 type GlyphName = keyof typeof glyphMaps;
@@ -281,42 +281,6 @@ export const glyphMaps = {
     "................",
     "................",
   ],
-  "home": [
-    "................",
-    ".......##.......",
-    "......####......",
-    ".....##..##.....",
-    "....##....##....",
-    "...##......##...",
-    "..##........##..",
-    ".###........###.",
-    "...##......##...",
-    "...##......##...",
-    "...##..##..##...",
-    "...##..##..##...",
-    "...##..##..##...",
-    "...##########...",
-    "................",
-    "................",
-  ],
-  "recents": [
-    "................",
-    "................",
-    ".######..######.",
-    ".######..######.",
-    ".#....#..#....#.",
-    ".#....#..#....#.",
-    ".######..######.",
-    "................",
-    "................",
-    ".######..######.",
-    ".######..######.",
-    ".#....#..#....#.",
-    ".#....#..#....#.",
-    ".######..######.",
-    "................",
-    "................",
-  ],
   "shopee": [
     "................",
     "......####......",
@@ -478,10 +442,28 @@ export function DownloadIcon({ className = "inline-icon" }: IconProps) {
   return glyph("download", className);
 }
 
-/** The system's Back, Home and Recents, shared by the taskbar, the tablet shelf and the phone bar. */
-export function SystemIcon({ name, className = "system-glyph" }: IconProps & { name: "back" | "home" | "overview" }) {
-  if (name === "back") return <Glyph className={className} rows={chevronMaps.left} />;
-  return glyph(name === "home" ? "home" : "recents", className);
+/** A window with its title bar, four times: the board of open windows. */
+const recentsBoard = [[4, 4], [4, 18], [18, 4], [18, 18]].map(([x, y]) => `M${x} ${y}h10v10h-10zM${x + 2} ${y + 4}v4h6v-4z`).join("");
+
+/* The filled shapes say stroke="none", because the bars' styles stroke every SVG in them. */
+const systemSigns = {
+  back: <path d="M20 6 10 16l10 10" fill="none" stroke="currentColor" strokeWidth="4" />,
+  home: (
+    <>
+      <path d="M3 17 16 5l13 12" fill="none" stroke="currentColor" strokeWidth="3.4" />
+      <path d="M8 17.6 16 10.2l8 7.4V28h-6v-8h-4v8H8Z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  overview: <path d={recentsBoard} fill="currentColor" fillRule="evenodd" stroke="none" />,
+};
+
+/** The system's Back, Home and Recents, shared by the taskbar, the tablet shelf and the phone bar. Sized and coloured as the glyphs are. */
+export function SystemIcon({ name, className = "system-glyph" }: IconProps & { name: keyof typeof systemSigns }) {
+  return (
+    <svg aria-hidden="true" className={`pixel-glyph ${className}`.trim()} focusable="false" viewBox="0 0 32 32">
+      {systemSigns[name]}
+    </svg>
+  );
 }
 
 /** A marketplace's own mark, simplified to the grid. */

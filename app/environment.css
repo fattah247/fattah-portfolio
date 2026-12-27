@@ -572,7 +572,7 @@ html[data-system-mode="computer"] .taskbar-app[data-minimized="true"] > i { back
 html[data-system-mode="computer"] .taskbar-app[data-active="true"] > i { background: var(--accent) !important; border-color: var(--line-ink); box-shadow: none !important; }
 
 html[data-system-mode="computer"] .taskbar-home svg,
-html[data-system-mode="computer"] .taskbar-overview svg { block-size: 18px; inline-size: 18px; stroke: var(--shell-ink) !important; }
+html[data-system-mode="computer"] .taskbar-overview svg { stroke: var(--shell-ink) !important; }
 
 /* Hover and focus caption: a plain tooltip box above the button. It never slides. The first one
  * waits 480ms, so passing over the taskbar doesn't flash it; once one has shown (the bar is "warm"),
@@ -2621,6 +2621,10 @@ html[data-system-mode="phone"] .phone-system-navigation button {
 
 html[data-system-mode="phone"] .phone-system-navigation button::before,
 html[data-system-mode="phone"] .phone-system-navigation button::after { display: none !important; }
+/* The 50 px bar leaves an odd pixel; it goes below, so the signs sit on whole ones. */
+@media not ((orientation: landscape) and (max-height: 500px)) {
+  html[data-system-mode="phone"] .phone-system-navigation button { padding-block-end: 1px !important; }
+}
 html[data-system-mode="phone"] .phone-system-navigation button svg { stroke: var(--shell-ink) !important; }
 html[data-system-mode="phone"] .phone-system-navigation button span { display: none !important; }
 html[data-system-mode="phone"] .phone-system-navigation button:active { background: var(--recessed) !important; box-shadow: var(--bevel-inset) !important; }
@@ -2670,8 +2674,9 @@ html[data-system-mode="tablet"] nav.tablet-shelf button {
   height: auto !important;
   justify-items: center;
   min-block-size: 44px;
-  min-inline-size: 56px !important;
-  padding: 0 6px !important;
+  min-inline-size: 60px !important;
+  /* The odd pixel goes below and every label fits its width, so the icons sit on whole pixels. */
+  padding: 0 6px 1px !important;
   position: relative;
   transform: none !important;
   width: auto !important;
@@ -2725,7 +2730,7 @@ html[data-system-mode="tablet"] nav.tablet-shelf button > i {
 html[data-system-mode="tablet"] nav.tablet-shelf button[data-running="true"] > i { background: var(--shell-ink) !important; border-color: var(--shell-ink); }
 html[data-system-mode="tablet"] nav.tablet-shelf button[data-minimized="true"] > i { background: transparent !important; border-color: var(--shell-ink); }
 html[data-system-mode="tablet"] nav.tablet-shelf button[data-active="true"][data-running="true"] > i { background: var(--accent) !important; border-color: var(--line-ink); }
-html[data-system-mode="tablet"] nav.tablet-shelf .tablet-pair-control { min-block-size: 44px !important; padding: 0 10px !important; }
+html[data-system-mode="tablet"] nav.tablet-shelf .tablet-pair-control { min-block-size: 44px !important; min-inline-size: 94px !important; padding: 0 10px 1px !important; }
 html[data-system-mode="tablet"] nav.tablet-shelf .tablet-pair-control[aria-pressed="true"] { background: var(--accent-soft) !important; border-color: var(--line-ink) !important; box-shadow: var(--bevel-inset) !important; }
 
 /* ================================================================== Recents */
@@ -3531,9 +3536,8 @@ html[data-system-mode="computer"] .desktop-object[data-dragging="true"] .desktop
 
 /* ------------------------------------------------------------- Interface glyphs */
 
-/* Every interface glyph is pixel art on a 16-unit grid (components/icons.tsx), shown at a whole
- * multiple so each square lands on a screen pixel: 16 px everywhere, 32 px on the tablet shelf.
- * This replaces a dozen sizes between 12 and 22 px, at which even a crisp drawing smears. */
+/* Interface glyphs are pixel art on a 16-unit grid (components/icons.tsx), shown at a whole multiple
+ * so each square lands on a screen pixel. Back, Home and Recents are smooth shapes at the same sizes. */
 svg.pixel-glyph { block-size: 16px !important; flex: none; inline-size: 16px !important; }
 html[data-system-mode="tablet"] nav.tablet-shelf svg.pixel-glyph { block-size: 32px !important; inline-size: 32px !important; }
 
@@ -3547,6 +3551,11 @@ html[data-system-mode="computer"] :is(.taskbar-home, .taskbar-overview) svg.pixe
 html[data-system-mode="phone"] .phone-system-navigation button svg.pixel-glyph { color: var(--shell-ink); }
 html[data-system-mode="phone"] .phone-system-navigation button[data-active="true"] svg.pixel-glyph { color: var(--accent-deep); }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.phone-system-navigation, nav.tablet-shelf) button:disabled svg.pixel-glyph { color: var(--border); }
+
+@media (forced-colors: active) {
+  svg.pixel-glyph { color: inherit !important; }
+  html[data-system-mode] :is(.phone-system-navigation, nav.tablet-shelf) button:enabled svg.pixel-glyph { color: ButtonText !important; }
+}
 
 /* A glyph may step sideways on hover, but never turns: a rotation would smear it off the grid. */
 :is(.inline-link, .solid-link, .evidence-original):is(:hover, :focus-visible) svg.pixel-glyph { transform: translateX(2px) !important; }
