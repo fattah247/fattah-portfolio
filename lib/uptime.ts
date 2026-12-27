@@ -53,10 +53,14 @@ export type AlertName = "TargetDown" | "TargetSlow" | "TargetRegionalFailure" | 
 export type CheckResult = { region: Region; up: boolean; latencyMs: number; reason: Reason; slow: boolean; at: number; attempts: number };
 export type RegionView = { region: Region; state: RegionState; slow: boolean; reason: Reason | "pending" | "unreachable"; latencyMs: number | null; stale: boolean; reporting: boolean };
 
-/** How long an alert's condition must hold before it fires, in checks (30 s each). */
+/**
+ * Each rule's `for:`, in checks of 30 s. The check that first sees the condition starts the clock at zero, so
+ * the rule fires at the check this many later: `for: 1m` at the third one.
+ */
 export const alertFor: Record<AlertName, number> = { TargetDown: 2, TargetSlow: 10, TargetRegionalFailure: 10, PingAgentDown: 4 };
 export const alertSeverity: Record<AlertName, "critical" | "warning"> = { TargetDown: "critical", TargetSlow: "warning", TargetRegionalFailure: "warning", PingAgentDown: "warning" };
 
+/** `pendingFor`: how many checks in a row have seen the condition, the first included. */
 export type AlertState = { name: AlertName; pendingFor: number; firing: boolean; muted: boolean };
 
 export type Tick = {
@@ -138,7 +142,7 @@ export function runUptime(conditions: UptimeConditions, count: number, from: Tic
       PingAgentDown: reporting < views.length && reporting > 0,
     };
     const pending = (Object.keys(alertFor) as AlertName[]).map((name) => ({ name, pendingFor: holds[name] ? (previous?.alerts.find((alert) => alert.name === name)?.pendingFor ?? 0) + 1 : 0 }));
-    const fires = (name: AlertName) => (pending.find((alert) => alert.name === name)!.pendingFor >= alertFor[name]);
+    const fires = (name: AlertName) => (pending.find((alert) => alert.name === name)!.pendingFor > alertFor[name]);
     // A target that is down mutes its slow and regional alerts.
     const alerts = pending.map(({ name, pendingFor }) => ({ name, pendingFor, firing: fires(name), muted: fires(name) && fires("TargetDown") && (name === "TargetSlow" || name === "TargetRegionalFailure") }));
     ticks.push({ n, results, views, verdict, headline: headlineOf[verdict], alerts });

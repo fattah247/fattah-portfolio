@@ -9,8 +9,8 @@
  *
  * Every reading, line and answer comes from `runUptime` (lib/uptime.ts), which follows the iYup repo;
  * the comparison is `naiveView`, a health-only monitor in one region that the site models and the
- * repo never runs. Time is counted in checks, 30 s each: a round's trick starts right after the
- * opening's last normal check, so a rule that needs 2 checks rings 1 minute after the page changed.
+ * repo never runs. Time is counted in checks, 30 s each, from the trick's first check: a rule with
+ * `for: 1m` rings at the second check after it.
  * A closed page or a wrong parcel gets knocked on up to three times per check, as the agent retries
  * those failures twice before it reports.
  * Each round's proof is `uptimeProofFor` at the round's last check, so it quotes only the excerpts
@@ -222,7 +222,7 @@ export function checkBeats(world: World): Beat[] {
       kind: "pager",
       alert: alert.name,
       word: alertWords[alert.name],
-      filled: Math.min(alert.pendingFor, of),
+      filled: Math.min(alert.pendingFor - 1, of),
       of,
       rings,
       firing: alert.firing,
@@ -230,7 +230,7 @@ export function checkBeats(world: World): Beat[] {
       severity: alertSeverity[alert.name],
       line: rings ? ringLine(alert.name, tick) : null,
       technicalLine: rings ? ringTechnical(alert.name) : null,
-      technical: `${alert.name} ${alert.firing ? "firing" : `pending ${alert.pendingFor}/${of}`}${alert.muted ? ", muted" : ""} (${alertSeverity[alert.name]})`,
+      technical: `${alert.name} ${alert.firing ? "firing" : `pending ${alert.pendingFor - 1}/${of}`}${alert.muted ? ", muted" : ""} (${alertSeverity[alert.name]})`,
     });
   }
   return beats;
@@ -254,28 +254,28 @@ const opening: Moment[] = [
 const normalEnd = play(opening).at(-1)!;
 const recap = `Same start: both ${found[heardOf(normalEnd.views[0]) as Exclude<Heard, "no-word">]}, and the board says “${normalEnd.headline}”`;
 
-/** How many checks into the trick something first rings, or null if nothing does. */
+/** How many checks after the trick's first one something rings, or null if nothing does. */
 const ringsAt = (trick: Tick[]) => {
   const index = trick.findIndex((tick) => firing(tick).length > 0);
-  return index < 0 ? null : index + 1;
+  return index < 0 ? null : index;
 };
-/** How many checks into the trick the comparison first pages, or null if it never does. */
+/** How many checks after the trick's first one the comparison pages, or null if it never does. */
 const basicPagesAt = (trick: Tick[]) => {
   const index = trick.findIndex((tick) => naiveView(tick).pages);
-  return index < 0 ? null : index + 1;
+  return index < 0 ? null : index;
 };
 /** A choice about when the pager rings: on the trick's first check, after a number of checks, or never. */
-const whenId = (checks: number | null) => (checks === null ? "never" : checks === 1 ? "at-once" : `after-${checks}`);
+const whenId = (checks: number | null) => (checks === null ? "never" : checks === 0 ? "at-once" : `after-${checks}`);
 const afterChoice = (checks: number) => ({ id: whenId(checks), label: `After ${duration(checks)}` });
 
 const pagerWords = (checks: number | null, critical: boolean) =>
-  checks === null ? "Never rings" : `${critical ? "Pages someone" : "Warns"} ${checks === 1 ? "at once" : `after ${duration(checks)}`}`;
+  checks === null ? "Never rings" : `${critical ? "Pages someone" : "Warns"} ${checks === 0 ? "at once" : `after ${duration(checks)}`}`;
 
 /** When the comparison pages and when iYup's pager rings, from the trick's first check. */
 function pagerCompare(end: World) {
   const trick = trickOf(end);
   const rings = ringsAt(trick);
-  const critical = rings !== null && firing(trick[rings - 1]).some((alert) => alertSeverity[alert.name] === "critical");
+  const critical = rings !== null && firing(trick[rings]).some((alert) => alertSeverity[alert.name] === "critical");
   return { basic: pagerWords(basicPagesAt(trick), true), iyup: pagerWords(rings, critical) };
 }
 
@@ -308,8 +308,8 @@ const drafts: Array<Omit<Round, "proof">> = [
     before: [...opening, say("narrator", "Now the page answers, but slowly."), checks(SLOW, 1)],
     question: `Both stopwatches pass ${limit}. When does the pager ring?`,
     asks: ["pager"],
-    choices: [{ id: whenId(1), label: "Right away" }, afterChoice(alertFor.TargetSlow), { id: whenId(null), label: "Never" }],
-    after: [say("narrator", "The page stays slow, check after check."), checks(SLOW, alertFor.TargetSlow - 1)],
+    choices: [{ id: whenId(0), label: "Right away" }, afterChoice(alertFor.TargetSlow), { id: whenId(null), label: "Never" }],
+    after: [say("narrator", "The page stays slow, check after check."), checks(SLOW, alertFor.TargetSlow)],
     answer: (end) => whenId(ringsAt(trickOf(end))),
     basicAnswer: (end) => whenId(basicPagesAt(trickOf(end))),
     why: `A slow page still works, so the board says “${headlineOf.slow}” at once, and the pager warns only once it has been slow for ${duration(alertFor.TargetSlow)}.`,
@@ -324,7 +324,7 @@ const drafts: Array<Omit<Round, "proof">> = [
     question: "Only lab-b finds it closed. What does the board say?",
     asks: ["board"],
     choices: (["up", "down", "unknown"] as const).map((verdict) => ({ id: verdict, label: headlineOf[verdict] })),
-    after: [checks(REGION, 1), say("narrator", "lab-b keeps finding it closed."), checks(REGION, alertFor.TargetRegionalFailure - 2)],
+    after: [checks(REGION, 1), say("narrator", "lab-b keeps finding it closed."), checks(REGION, alertFor.TargetRegionalFailure - 1)],
     answer: (end) => end.at(-1)!.verdict,
     basicAnswer: (end) => naiveView(end.at(-1)!).says,
     why: `One of two isn't a majority, so the board says “${headlineOf.up}” The pager only warns, after ${duration(alertFor.TargetRegionalFailure)}.`,
@@ -339,7 +339,7 @@ const drafts: Array<Omit<Round, "proof">> = [
     question: "lab-b's radio goes quiet. Is the page down?",
     asks: ["board", "pager"],
     choices: [{ id: "page", label: "Yes, page someone" }, { id: "warn", label: "No, warn that lab-b is quiet" }],
-    after: [say("narrator", "lab-a keeps checking, and lab-b stays quiet."), checks(SILENT, alertFor.PingAgentDown - 1)],
+    after: [say("narrator", "lab-a keeps checking, and lab-b stays quiet."), checks(SILENT, alertFor.PingAgentDown)],
     answer: (end) => (trickOf(end).some((tick) => tick.verdict === "down" || firing(tick).some((alert) => alertSeverity[alert.name] === "critical")) ? "page" : "warn"),
     basicAnswer: (end) => (basicPagesAt(trickOf(end)) === null ? "warn" : "page"),
     why: `Silence isn't “closed”: the board leaves lab-b out at once and goes by lab-a alone. After ${duration(alertFor.PingAgentDown)} the pager warns that lab-b is quiet.`,
@@ -353,8 +353,8 @@ const drafts: Array<Omit<Round, "proof">> = [
     before: [...opening, say("narrator", "Now the page is closed to everyone."), checks(OUTAGE, 1)],
     question: "Both find it closed. How soon does the pager ring?",
     asks: ["pager"],
-    choices: [{ id: whenId(1), label: "At once" }, afterChoice(alertFor.TargetDown), afterChoice(alertFor.TargetSlow)],
-    after: [say("narrator", "The page stays closed."), checks(OUTAGE, alertFor.TargetDown - 1)],
+    choices: [{ id: whenId(0), label: "At once" }, afterChoice(alertFor.TargetDown), afterChoice(alertFor.TargetSlow)],
+    after: [say("narrator", "The page stays closed."), checks(OUTAGE, alertFor.TargetDown)],
     answer: (end) => whenId(ringsAt(trickOf(end))),
     basicAnswer: (end) => whenId(basicPagesAt(trickOf(end))),
     why: `Both agree, so the board says “${headlineOf.down}” at once. The pager waits ${duration(alertFor.TargetDown)}, so a single closed check never pages anyone.`,

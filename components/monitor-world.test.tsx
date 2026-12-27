@@ -63,7 +63,7 @@ describe("MonitorWorld", { timeout: 30_000 }, () => {
     expect(document.querySelector(".pw-band-note")?.textContent).toBe("Your guess: “After 5 minutes”. Watch.");
     until("result");
     expect(said.at(-1)).toBe("Slow for 5 minutes, so I send a warning.");
-    expect(document.querySelector('[data-chip="clock"] b')?.textContent).toBe("10:45:30");
+    expect(document.querySelector('[data-chip="clock"] b')?.textContent).toBe("10:46:00");
     expect(document.querySelector(".pw-verdict")?.textContent).toBe("Right.");
     expect(document.querySelector(".pw-why")?.textContent).toBe(rounds[0].why);
     expect(document.querySelector('.pw-compare-side[data-side="basic"]')?.textContent).toBe("A health-only monitor in one region (comparison)Never rings");
@@ -108,7 +108,7 @@ describe("MonitorWorld", { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip ahead" }));
     act(() => vi.advanceTimersByTime(0));
     // The last check, at 5 minutes of slow, plays in full.
-    expect(clock()).toBe("10:45:30");
+    expect(clock()).toBe("10:46:00");
     expect(said).not.toContain("Slow for 5 minutes, so I send a warning.");
     until("result");
     expect(said.at(-1)).toBe("Slow for 5 minutes, so I send a warning.");

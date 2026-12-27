@@ -204,7 +204,7 @@ export function uptimeProofFor(conditions: UptimeConditions, now: Tick): Proof {
   const alertSummary = active.length
     ? active.map((alert) => `${alert.name} (${alertSeverity[alert.name]}) firing`).join(", ")
     : pending.length
-      ? pending.map((alert) => `${alert.name} pending (${alert.pendingFor}/${alertFor[alert.name]} checks)`).join(", ")
+      ? pending.map((alert) => `${alert.name} pending (${((alert.pendingFor - 1) * CHECK_INTERVAL_S) / 60} of ${(alertFor[alert.name] * CHECK_INTERVAL_S) / 60} min)`).join(", ")
       : "no alerts firing or pending";
 
   return {

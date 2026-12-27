@@ -21,14 +21,14 @@ const worlds = (round: Round) => {
   }
   return all;
 };
-/** The first check, counted from 1, on which `name` fires and isn't muted. */
-const firesAt = (ticks: Tick[], name: AlertName) => ticks.findIndex((tick) => firing(tick).some((alert) => alert.name === name)) + 1;
+/** How many checks after the first one `name` fires and isn't muted. */
+const firesAt = (ticks: Tick[], name: AlertName) => ticks.findIndex((tick) => firing(tick).some((alert) => alert.name === name));
 
 describe("monitor rounds (try to fool the monitor)", () => {
   it("reads each answer from runUptime under the round's own conditions", () => {
     expect(rounds.map((round) => round.answer(roundEnd(round)))).toEqual(["after-10", "up", "warn", "after-2"]);
     const fresh = (id: Round["id"]) => runUptime(byId(id).conditions, STORY_CHECKS);
-    const firstRing = (ticks: Tick[]) => ticks.findIndex((tick) => firing(tick).length > 0) + 1;
+    const firstRing = (ticks: Tick[]) => ticks.findIndex((tick) => firing(tick).length > 0);
     expect(byId("slow").answer(roundEnd(byId("slow")))).toBe(`after-${firstRing(fresh("slow"))}`);
     expect(byId("outage").answer(roundEnd(byId("outage")))).toBe(`after-${firstRing(fresh("outage"))}`);
     expect(byId("region").answer(roundEnd(byId("region")))).toBe(fresh("region").at(-1)!.verdict);
@@ -36,7 +36,7 @@ describe("monitor rounds (try to fool the monitor)", () => {
     expect(byId("silent").answer(roundEnd(byId("silent")))).toBe(pages ? "page" : "warn");
   });
 
-  it("slow: the board says “Yup… mostly.” and TargetSlow rings at 10 checks, 5 minutes", () => {
+  it("slow: the board says “Yup… mostly.” and TargetSlow rings 10 checks later, 5 minutes", () => {
     const trick = trickOf(roundEnd(byId("slow")));
     expect(trick.every((tick) => tick.headline === "Yup… mostly.")).toBe(true);
     expect(trick[0].views.every((view) => view.slow)).toBe(true);
@@ -53,7 +53,7 @@ describe("monitor rounds (try to fool the monitor)", () => {
     expect(firing(trick.at(-1)!).map((alert) => alert.name)).toEqual(["TargetRegionalFailure"]);
   });
 
-  it("silent: lab-b is no word from its first silent check, the page is never called down, and PingAgentDown warns at 4 checks", () => {
+  it("silent: lab-b is no word from its first silent check, the page is never called down, and PingAgentDown warns 4 checks later", () => {
     const trick = trickOf(roundEnd(byId("silent")));
     expect(trick.some((tick) => tick.verdict === "down")).toBe(false);
     expect(trick.every((tick) => tick.alerts.find((alert) => alert.name === "TargetDown")!.pendingFor === 0)).toBe(true);
@@ -63,7 +63,7 @@ describe("monitor rounds (try to fool the monitor)", () => {
     expect(boardSays(trick[0])).toBe("No word from lab-b, lab-a found it quick: Yup.");
   });
 
-  it("outage: both find it closed, the board says “Nope.”, and TargetDown pages at 2 checks, 1 minute", () => {
+  it("outage: both find it closed, the board says “Nope.”, and TargetDown pages 2 checks later, 1 minute", () => {
     const trick = trickOf(roundEnd(byId("outage")));
     expect(trick[0].headline).toBe("Nope.");
     expect(firesAt(trick, "TargetDown")).toBe(2);
@@ -79,7 +79,7 @@ describe("monitor rounds (try to fool the monitor)", () => {
       expect(asked.some((tick) => firing(tick).length > 0)).toBe(false);
       expect(trickOf(asked)).toHaveLength(1);
     }
-    expect(rounds.map((round) => trickOf(roundEnd(round)).length)).toEqual([alertFor.TargetSlow, alertFor.TargetRegionalFailure, alertFor.PingAgentDown, alertFor.TargetDown]);
+    expect(rounds.map((round) => trickOf(roundEnd(round)).length - 1)).toEqual([alertFor.TargetSlow, alertFor.TargetRegionalFailure, alertFor.PingAgentDown, alertFor.TargetDown]);
   });
 
   it("offers distinct choices that include the right answer and the comparison's, which always differs", () => {
@@ -143,7 +143,7 @@ describe("monitor rounds (try to fool the monitor)", () => {
     expect(silent.filter((item) => item.kind === "knock").map((item) => item.kind === "knock" && item.region)).toEqual(["lab-a"]);
     expect(silent.find((item) => item.kind === "radio" && item.region === "lab-b")).toMatchObject({ heard: false });
     expect(beat("slow", 0).filter((item) => item.kind === "answer").every((item) => item.kind === "answer" && item.slow && item.ms > 1000)).toBe(true);
-    expect(beat("outage", 1).find((item) => item.kind === "pager")).toMatchObject({
+    expect(beat("outage", 2).find((item) => item.kind === "pager")).toMatchObject({
       alert: "TargetDown",
       filled: 2,
       of: 2,
