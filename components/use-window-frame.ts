@@ -27,6 +27,37 @@ const cascadeOffsets: Record<PortfolioAppId, [number, number]> = {
   contact: [150, 48],
 };
 
+const edgeGap = 12;
+type Opening = Pick<WindowFrameOptions, "appId" | "defaultHeight" | "defaultWidth">;
+
+/** Where a window opens: centred between the bars, moved by its app's step in a light cascade, so two windows never land exactly on top of each other. */
+export function openingRect({ appId, defaultHeight, defaultWidth }: Opening, viewportWidth: number, bounds: { bottom: number; top: number }): FrameRect {
+  const [offsetX, offsetY] = appId ? cascadeOffsets[appId] : [0, 0];
+  const width = Math.min(defaultWidth, viewportWidth - (viewportWidth > 760 ? 96 : 24));
+  const height = Math.min(defaultHeight, bounds.bottom - bounds.top - 24);
+  const centredX = Math.round((viewportWidth - width) / 2) + offsetX;
+  const centredY = Math.round(bounds.top + (bounds.bottom - bounds.top - height) / 2) + offsetY;
+  return {
+    height,
+    width,
+    x: Math.min(Math.max(edgeGap, centredX), Math.max(edgeGap, viewportWidth - width - edgeGap)),
+    y: Math.min(Math.max(bounds.top, centredY), Math.max(bounds.top, bounds.bottom - height - edgeGap)),
+  };
+}
+
+/** `openingRect` on a desktop, as CSS: the server can't measure the screen, so the browser works it out for the first paint. */
+export function openingStyle({ appId, defaultHeight, defaultWidth }: Opening) {
+  const [offsetX, offsetY] = appId ? cascadeOffsets[appId] : [0, 0];
+  const top = "max(46px, var(--os-topbar) + 10px)";
+  const bottom = "(100vh - var(--os-taskbar) - 10px)";
+  return {
+    "--window-height": `min(${defaultHeight}px, ${bottom} - ${top} - 24px)`,
+    "--window-width": `min(${defaultWidth}px, 100vw - 96px)`,
+    "--window-x": `clamp(${edgeGap}px, (100vw - var(--window-width)) / 2 + ${offsetX}px, 100vw - var(--window-width) - ${edgeGap}px)`,
+    "--window-y": `clamp(${top}, (${top} + ${bottom} - var(--window-height)) / 2 + ${offsetY}px, ${bottom} - var(--window-height) - ${edgeGap}px)`,
+  };
+}
+
 export const windowResizeEdges: ResizeEdge[] = ["top", "right", "bottom", "left", "top-left", "top-right", "bottom-left", "bottom-right"];
 
 function usesCompactWindowModel() {
@@ -51,6 +82,19 @@ export function resizeFrame(rect: FrameRect, edge: ResizeEdge, dx: number, dy: n
   return next;
 }
 
+/** What the visitor has done to a window by hand: moved it, resized it. */
+export type Placement = { moved: boolean; sized: boolean };
+
+/**
+ * A window back on the desktop keeps a size the visitor chose; otherwise it takes the default size,
+ * at the place they moved it to if they did.
+ */
+export function desktopReturnRect(kept: FrameRect | null, fresh: FrameRect, placed: Placement): FrameRect {
+  if (!kept || (!placed.moved && !placed.sized)) return fresh;
+  if (!placed.sized) return { ...kept, height: fresh.height, width: fresh.width };
+  return kept;
+}
+
 export function useWindowFrame({
   defaultHeight,
   defaultWidth,
@@ -68,21 +112,7 @@ export function useWindowFrame({
       return serverSafeRect;
     }
 
-    const bounds = workspaceBounds();
-    const horizontalGutter = window.innerWidth > 760 ? 96 : 24;
-    const width = Math.min(defaultWidth, window.innerWidth - horizontalGutter);
-    const height = Math.min(defaultHeight, bounds.bottom - bounds.top - 24);
-    // Each app opens at its own place in a light cascade, so two windows never land exactly on
-    // top of each other and the desktop stays visible around a smaller one.
-    const [offsetX, offsetY] = appId ? cascadeOffsets[appId] : [0, 0];
-    const centredX = Math.round((window.innerWidth - width) / 2) + offsetX;
-    const centredY = Math.round(bounds.top + (bounds.bottom - bounds.top - height) / 2) + offsetY;
-    return {
-      height,
-      width,
-      x: Math.min(Math.max(12, centredX), Math.max(12, window.innerWidth - width - 12)),
-      y: Math.min(Math.max(bounds.top, centredY), Math.max(bounds.top, bounds.bottom - height - 12)),
-    };
+    return openingRect({ appId, defaultHeight, defaultWidth }, window.innerWidth, workspaceBounds());
   }
 
   const initialRect = serverSafeRect;
@@ -91,7 +121,16 @@ export function useWindowFrame({
   const restoreSnapRef = useRef<SnapEdge>(null);
   const committedSnapRef = useRef<SnapEdge>(null);
   const desktopRectRef = useRef<FrameRect | null>(null);
+  const placedRef = useRef<Placement>({ moved: false, sized: false });
+  const keyboardPlaced = useRef<Placement | null>(null);
+  const notePlaced = (change: Partial<Placement>) => {
+    const next = { ...placedRef.current, ...change };
+    if (next.moved === placedRef.current.moved && next.sized === placedRef.current.sized) return;
+    placedRef.current = next;
+    if (appId) writeDocumentState?.(appId, "frame", { data: next });
+  };
   const compactModeRef = useRef(usesCompactWindowModel());
+  const modeRef = useRef(workspace?.mode);
   const manipulationFrameRef = useRef<number | null>(null);
   const pendingManipulationRef = useRef<{ rect: FrameRect; snapCandidate: SnapEdge } | null>(null);
   const sessionRef = useRef<{
@@ -106,6 +145,7 @@ export function useWindowFrame({
     startY: number;
   }>({ kind: "idle", pointerId: -1, rect: initialRect, startX: 0, startY: 0 });
   const [rect, setRect] = useState<FrameRect>(initialRect);
+  const [placed, setPlaced] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [resizing, setResizing] = useState(false);
@@ -146,14 +186,28 @@ export function useWindowFrame({
 
   useEffect(() => {
     compactModeRef.current = usesCompactWindowModel();
-    const saved = appId ? workspace?.readDocumentState(appId, "frame")?.geometry : undefined;
+    const record = appId ? workspace?.readDocumentState(appId, "frame") : undefined;
+    const saved = record?.geometry;
+    if (record?.data) placedRef.current = { moved: record.data.moved === true, sized: record.data.sized === true };
     // Hydration restores the client-only session geometry after the deterministic server frame.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) setRect(clamp(saved));
     else resetFrame();
+    setPlaced(true);
   // The first client pass must match the server. The viewport-aware rect is applied only after hydration.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The mode is published by the time this runs, so the desktop's own bars are the ones measured.
+  // It stays above the effect that records the desktop rect, which would replace the one kept here.
+  useEffect(() => {
+    const before = modeRef.current;
+    modeRef.current = workspace?.mode;
+    if (workspace?.mode !== "computer" || before === "computer") return;
+    setRect(returnToDesktop());
+  // Only a change of mode brings a window back; its seat is read as it is then.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace?.mode]);
 
   useEffect(() => {
     if (usesCompactWindowModel() || maximized || snap) return;
@@ -171,10 +225,14 @@ export function useWindowFrame({
       const compact = capabilitiesForWindow().compactWindows;
       const returningToDesktop = compactModeRef.current && !compact;
       compactModeRef.current = compact;
+      if (returningToDesktop) {
+        // The bars on screen are still the tablet's or phone's; the mode effect places the window.
+        if (!workspace) setRect(returnToDesktop());
+        return;
+      }
       setRect((current) => {
         if (maximized) return clamp(maximizedRect(), { respectMinimums: false });
         if (snap) return clamp(snapRect(snap), { respectMinimums: false });
-        if (returningToDesktop) return clamp(desktopRectRef.current ?? defaultRect());
         return clamp(current);
       });
     };
@@ -207,6 +265,12 @@ export function useWindowFrame({
       top: Math.max(46, Math.round(headerBottom + 10)),
       bottom: taskbarTop && taskbarTop > headerBottom ? Math.round(taskbarTop - 10) : window.innerHeight - 12,
     };
+  }
+
+  function returnToDesktop() {
+    if (maximized) return clamp(maximizedRect(), { respectMinimums: false });
+    if (snap) return clamp(snapRect(snap), { respectMinimums: false });
+    return clamp(desktopReturnRect(desktopRectRef.current, defaultRect(), placedRef.current));
   }
 
   function resetFrame() {
@@ -471,6 +535,7 @@ export function useWindowFrame({
     if (edge.includes("top")) {
       bounded = clamp({ ...bounded, y: session.rect.y + session.rect.height - bounded.height }, resizeOptions);
     }
+    sessionRef.current.moved = bounded.width !== session.rect.width || bounded.height !== session.rect.height;
     scheduleManipulation(bounded);
   }
 
@@ -483,6 +548,8 @@ export function useWindowFrame({
     if (manipulationFrameRef.current) window.cancelAnimationFrame(manipulationFrameRef.current);
     manipulationFrameRef.current = null;
     pendingManipulationRef.current = null;
+    if (completedKind === "resize" && completedMove) notePlaced({ sized: true });
+    if (completedKind === "drag" && completedMove && !completedSnap) notePlaced({ moved: true });
     if (completedKind === "drag" && completedSnap) {
       restoreRectRef.current = sessionRef.current.rect;
       // Dropped on an edge, it springs from where it was let go into the zone, as on a Mac.
@@ -510,12 +577,17 @@ export function useWindowFrame({
   }
 
   const windowManagement = {
-    begin: () => { keyboardRect.current = rect; },
-    cancel: () => { if (keyboardRect.current) setRect(keyboardRect.current); keyboardRect.current = null; },
-    commit: () => { keyboardRect.current = null; },
-    move: (dx: number, dy: number) => { setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, x: current.x + dx, y: current.y + dy })); },
-    resize: (dx: number, dy: number) => { setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, width: current.width + dx, height: current.height + dy })); },
-    reset: () => { noteSeat(); resetFrame(); },
+    begin: () => { keyboardRect.current = rect; keyboardPlaced.current = placedRef.current; },
+    cancel: () => {
+      if (keyboardRect.current) setRect(keyboardRect.current);
+      if (keyboardPlaced.current) notePlaced(keyboardPlaced.current);
+      keyboardRect.current = null;
+      keyboardPlaced.current = null;
+    },
+    commit: () => { keyboardRect.current = null; keyboardPlaced.current = null; },
+    move: (dx: number, dy: number) => { notePlaced({ moved: true }); setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, x: current.x + dx, y: current.y + dy })); },
+    resize: (dx: number, dy: number) => { notePlaced({ sized: true }); setMaximized(false); setSnap(null); setRect((current) => clamp({ ...current, width: current.width + dx, height: current.height + dy })); },
+    reset: () => { noteSeat(); notePlaced({ moved: false, sized: false }); resetFrame(); },
     snap: snapTo,
   };
 
@@ -538,12 +610,14 @@ export function useWindowFrame({
     snapCandidate,
     snapTo,
     style: {
-      "--window-height": `${rect.height}px`,
       "--window-min-height": `${minHeight}px`,
       "--window-min-width": `${minWidth}px`,
-      "--window-width": `${rect.width}px`,
-      "--window-x": `${rect.x}px`,
-      "--window-y": `${rect.y}px`,
+      ...(placed ? {
+        "--window-height": `${rect.height}px`,
+        "--window-width": `${rect.width}px`,
+        "--window-x": `${rect.x}px`,
+        "--window-y": `${rect.y}px`,
+      } : openingStyle({ appId, defaultHeight, defaultWidth })),
     } as CSSProperties,
     titlebarProps: {
       windowManagement,

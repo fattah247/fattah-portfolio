@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { canoeShowcase } from "../lib/canoe";
@@ -66,6 +67,7 @@ describe("side projects", () => {
     expect(samples.map((link) => link.getAttribute("href"))).toEqual(canoeShowcase.samples.map((sample) => sample.href));
     expect(samples.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
     expect(within(work).getAllByText(/concept$/)).toHaveLength(4);
+    for (const { src } of [canoeShowcase.cover, ...canoeShowcase.samples]) expect(existsSync(`public${src}`), src).toBe(true);
     expect(screen.getByText(/The samples are the studio’s own concept pieces/)).toBeTruthy();
   });
 

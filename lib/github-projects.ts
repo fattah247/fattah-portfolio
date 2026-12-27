@@ -59,7 +59,7 @@ const siteProjects: GithubProject[] = [
     kind: "site",
     language: null,
     previewImageUrl: canoeShowcase.cover.src,
-    readmeExcerpt: "A bilingual site, in English and Indonesian, built with Astro. Briefs arrive through an inquiry form and map to four service tiers with published prices, and the work catalogue shows the studio's concept pieces: invitations, company profiles, and microsites.",
+    readmeExcerpt: "A bilingual site, in English and Indonesian, built with Astro. Briefs arrive through an inquiry form and map to four service tiers with published prices, and the work catalogue shows the studio's concept pieces: invitations, company profiles, microsites, and business software.",
     repositoryUrl: null,
     showcase: canoeShowcase,
     since: "2021",

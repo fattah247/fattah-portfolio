@@ -15,7 +15,7 @@ import { glyphPath } from "./icons";
  * graphite, b/B/D steel blue, A accent, N navy, t/T/Y sea green, f skin, m mouth, h/H hair), plus
  * r/q adverse and its wash, y/u uncertain and its wash.
  */
-export const pixelPalette: Record<string, string> = { ...appIconPalette, r: "#b84f55", q: "#f2dcdd", y: "#85621f", u: "#efe6d3" };
+export const pixelPalette: Record<string, string> = { ...appIconPalette, r: "#d6453d", q: "#ffdcd6", y: "#c98a12", u: "#ffe8b3" };
 
 export const pixelMaps = {
   "clerk": [
@@ -580,35 +580,51 @@ export type PixelObjectName = keyof typeof pixelMaps;
 
 const ghostRows = (rows: PixelMap) => rows.map((row, y) => Array.from(row, (colour, x) => (colour === "k" && (x + y) % 2 === 0 ? "#" : ".")).join(""));
 
-const compiled = Object.fromEntries(
-  Object.entries(pixelMaps).map(([name, rows]) => [name, { solid: compilePixels(rows, pixelPalette), ghost: glyphPath(ghostRows(rows)), width: rows[0].length, height: rows.length }]),
-) as Record<PixelObjectName, { solid: ReturnType<typeof compilePixels>; ghost: string; width: number; height: number }>;
+/**
+ * A world's own set of drawings, compiled once, with the components that draw them. Each world keeps
+ * its maps in its own file and makes its set here, so no two worlds share a file of sprites.
+ */
+export function createPixelSet<Name extends string>(maps: Record<Name, PixelMap>, palette: Record<string, string> = pixelPalette) {
+  const compiled = Object.fromEntries(
+    (Object.entries(maps) as Array<[Name, PixelMap]>).map(([name, rows]) => [name, { solid: compilePixels(rows, palette), ghost: glyphPath(ghostRows(rows)), width: rows[0].length, height: rows.length }]),
+  ) as Record<Name, { solid: ReturnType<typeof compilePixels>; ghost: string; width: number; height: number }>;
 
-function Paths({ ghost, name }: { ghost?: boolean; name: PixelObjectName }) {
-  return ghost
-    ? <path d={compiled[name].ghost} fill="currentColor" stroke="none" />
-    : <>{compiled[name].solid.map(({ colour, d, fill }) => <path d={d} fill={fill} key={colour} stroke="none" />)}</>;
+  function Paths({ ghost, name }: { ghost?: boolean; name: Name }) {
+    return ghost
+      ? <path d={compiled[name].ghost} fill="currentColor" stroke="none" />
+      : <>{compiled[name].solid.map(({ colour, d, fill }) => <path d={d} fill={fill} key={colour} stroke="none" />)}</>;
+  }
+
+  /** One object, at a whole multiple of its 16-pixel drawing. */
+  function Object16({ className = "", ghost = false, name, size = 32 }: { className?: string; ghost?: boolean; name: Name; size?: 16 | 32 | 48 | 64 }) {
+    const { width, height } = compiled[name];
+    return (
+      <svg aria-hidden="true" className={`pixel-object ${className}`.trim()} data-ghost={ghost || undefined} data-object={name} focusable="false" height={(size * height) / width} shapeRendering="crispEdges" viewBox={`0 0 ${width} ${height}`} width={size}>
+        <Paths ghost={ghost} name={name} />
+      </svg>
+    );
+  }
+
+  /** A world's character, building or prop, filling the box the world gives it. */
+  function Sprite({ className = "", name }: { className?: string; name: Name }) {
+    const { width, height } = compiled[name];
+    return (
+      <svg aria-hidden="true" className={`pixel-sprite ${className}`.trim()} data-object={name} focusable="false" preserveAspectRatio="xMidYMax meet" shapeRendering="crispEdges" viewBox={`0 0 ${width} ${height}`}>
+        <Paths name={name} />
+      </svg>
+    );
+  }
+
+  return { PixelObject: Object16, PixelSprite: Sprite, size: (name: Name) => ({ width: compiled[name].width, height: compiled[name].height }) };
 }
+
+const payflowSet = createPixelSet(pixelMaps);
 
 /** One object, at a whole multiple of its 16-pixel drawing. */
-export function PixelObject({ className = "", ghost = false, name, size = 32 }: { className?: string; ghost?: boolean; name: PixelObjectName; size?: 16 | 32 | 48 | 64 }) {
-  const { width, height } = compiled[name];
-  return (
-    <svg aria-hidden="true" className={`pixel-object ${className}`.trim()} data-ghost={ghost || undefined} data-object={name} focusable="false" height={(size * height) / width} shapeRendering="crispEdges" viewBox={`0 0 ${width} ${height}`} width={size}>
-      <Paths ghost={ghost} name={name} />
-    </svg>
-  );
-}
+export const PixelObject = payflowSet.PixelObject;
 
 /** A world's character, building or prop, filling the box the world gives it. */
-export function PixelSprite({ className = "", name }: { className?: string; name: PixelObjectName }) {
-  const { width, height } = compiled[name];
-  return (
-    <svg aria-hidden="true" className={`pixel-sprite ${className}`.trim()} data-object={name} focusable="false" preserveAspectRatio="xMidYMax meet" shapeRendering="crispEdges" viewBox={`0 0 ${width} ${height}`}>
-      <Paths name={name} />
-    </svg>
-  );
-}
+export const PixelSprite = payflowSet.PixelSprite;
 
 /** A map's size in its own pixels. */
-export const pixelSize = (name: PixelObjectName) => ({ width: compiled[name].width, height: compiled[name].height });
+export const pixelSize = payflowSet.size;

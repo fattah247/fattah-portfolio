@@ -146,12 +146,6 @@ export function WindowChrome({
 
   return (
     <div className={`window-chrome ${className}`.trim()} {...titlebarProps}>
-      {onCompactBack ? (
-        <button className="window-compact-back-action" onClick={onCompactBack} type="button" aria-label={compactBackLabel ?? `Back from ${label}`}>
-          <ChevronIcon className="system-glyph" direction="left" />
-          {compactBackText ? <span className="window-compact-back-text" aria-hidden="true">{compactBackText}</span> : null}
-        </button>
-      ) : null}
       {windowManagement && (!workspace || workspace.mode === "computer") ? <details className="window-management-menu" data-app={app} ref={menuRef} onToggle={(event) => setMenuOpen(event.currentTarget.open)} onKeyDown={(event) => {
         if (!operation) {
           if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeMenu(true); }
@@ -182,6 +176,12 @@ export function WindowChrome({
           {operation ? <p role="status">Arrow keys {operation}. Shift: 1px. Enter: done. Escape: cancel.</p> : null}
         </div>
       </details> : null}
+      {onCompactBack ? (
+        <button className="window-compact-back-action" onClick={onCompactBack} type="button" aria-label={compactBackLabel ?? `Back from ${label}`}>
+          <ChevronIcon className="system-glyph" direction="left" />
+          {compactBackText ? <span className="window-compact-back-text" aria-hidden="true">{compactBackText}</span> : null}
+        </button>
+      ) : null}
       <div aria-atomic="true" aria-live={title ? "polite" : undefined} className={`window-location ${locationClassName}`.trim()}>
         <p className="micro-label">{label}</p>
         {title ? <strong id={titleId}>{title}</strong> : null}

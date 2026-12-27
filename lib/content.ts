@@ -10,17 +10,13 @@ export type ExperienceRole = {
   role: string;
   scope: string;
   site?: SiteShowcase;
-  stage: string;
 };
-
-export const experienceLead = "4+ years building software.";
 
 export const experience: readonly ExperienceRole[] = [
   {
     company: "Bank Central Asia",
     role: "Software Engineer",
     period: "Nov 2023–Present",
-    stage: "Card-payment platform",
     scope: "Indonesia's largest private bank. I build the card-payment platform behind its merchants' terminals: Java and Spring Boot services, the Kotlin Android terminal app, and Merchant BCA iOS features in Swift.",
     details: [
       "Own the daily settlement job and the retry, reversal and recovery paths for timeouts, duplicate requests and unclear outcomes.",
@@ -36,7 +32,6 @@ export const experience: readonly ExperienceRole[] = [
     company: "Canoe",
     role: "Founder & Product Engineer",
     period: "2021–Present",
-    stage: "Independent studio",
     scope: "My independent company. I take client and in-house web products from requirements through deployment and maintenance in TypeScript, React and Next.js.",
     details: [
       {
@@ -52,16 +47,13 @@ export const experience: readonly ExperienceRole[] = [
     company: "Telkom Indonesia",
     role: "Software Engineer",
     period: "Apr 2023–Sep 2023",
-    stage: "Reusable systems",
     scope: "Created reusable SwiftUI components and SDK-style modules shared across about 10 government apps.",
   },
   {
     company: "Apple Developer Academy",
     role: "iOS Development Program",
     period: "Feb 2022–Dec 2022",
-    stage: "Prototype delivery",
-    scope: "Prototyped 4 iOS apps in Swift and led 2 multidisciplinary teams.",
-    details: ["Four prototypes spanning health, reading support, reflection, and relationship products."],
+    scope: "Prototyped 4 iOS apps in Swift, for health, reading support, reflection and relationships, and led 2 multidisciplinary teams.",
   },
 ];
 
@@ -77,12 +69,4 @@ export const credentials = [
   "B.Eng. Biomedical Engineering, Universitas Indonesia, 2023, Cum Laude",
   "AWS Certified Cloud Practitioner",
   "English: professional working proficiency, IELTS Academic 7.5. Bahasa Indonesia: native.",
-] as const;
-
-export const principles = [
-  "Retries are part of the system, not an edge case.",
-  "State transitions should remain readable after an incident.",
-  "Missing telemetry is unknown, not zero.",
-  "A security signal is evidence, not automatically a verdict.",
-  "Operational interfaces should support the next decision.",
 ] as const;

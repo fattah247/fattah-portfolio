@@ -1,0 +1,154 @@
+/* Service observability's "Try it", drawn by shop-watch-scene.tsx: a shop's page opened from two places, and your phone. The frame, the sentence and the list are Payflow's. */
+
+.shop-watch { --watch-yes: #a9d8bb; --watch-slow: #f2c94c; --watch-quiet: #6d8594; --watch-shadow: #c2d4dc; }
+
+/* Every size is a share of the picture's width, and no text goes below 12px. A website keeps the page's own font. */
+.watch-stage { aspect-ratio: 560 / 412; }
+.watch-all { display: grid; gap: 3cqi 4cqi; grid-template-columns: minmax(0, 1fr) 30cqi; grid-template-rows: repeat(2, minmax(0, 1fr)); inset: 3cqi 5cqi 3cqi 3cqi; position: absolute; }
+
+/* One place: a browser with its name and result, the address, the page and the last checks. */
+.watch-place { background: #ffffff; border: 1px solid; border-color: var(--border) var(--line-ink) var(--line-ink) var(--border); box-shadow: 2px 2px 0 var(--watch-shadow); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; min-block-size: 0; }
+.watch-tab { align-items: center; background: var(--recessed); display: grid; font-size: max(12px, 2.8cqi); gap: 1.2cqi; grid-template-columns: minmax(0, 1fr) auto auto; min-block-size: max(18px, 5.4cqi); padding: 0 1cqi 0 1.4cqi; white-space: nowrap; }
+.watch-word { display: grid; justify-items: end; }
+.watch-word > *, .watch-iyup b > * { grid-area: 1 / 1; }
+.watch-result { background: #ffffff; block-size: max(14px, 4.2cqi); border: 1px solid var(--line-ink); box-sizing: border-box; inline-size: max(14px, 4.2cqi); opacity: 0; }
+.watch-result svg { block-size: 100%; display: block; inline-size: 100%; }
+.watch-result path { fill: none; stroke: var(--line-ink); stroke-width: 3; }
+.watch-place:is([data-state="open"], [data-state="slow"], [data-state="failed"]) .watch-result { opacity: 1; }
+.watch-place[data-state="open"] .watch-result { background: var(--watch-yes); }
+.watch-place[data-state="slow"] .watch-result { background: var(--watch-slow); }
+.watch-place[data-state="failed"] .watch-result path { stroke: var(--adverse-ink); }
+
+.watch-address, .watch-error { font-family: var(--font-body), system-ui, sans-serif; }
+.watch-address { align-items: center; background: var(--recessed); border-block-end: 1px solid var(--border); color: var(--ink-secondary); display: grid; font-size: max(12px, 2.5cqi); font-weight: 400; gap: 1.2cqi; grid-template-columns: auto minmax(0, 1fr); padding: 0 1.2cqi 1cqi 1.4cqi; position: relative; }
+.watch-address svg { block-size: max(14px, 3cqi); fill: none; inline-size: max(14px, 3cqi); stroke: currentColor; stroke-width: 1.6; }
+.watch-address path + path { fill: currentColor; stroke: none; }
+.watch-address span { background: #ffffff; border: 1px solid var(--border); overflow: hidden; padding: .2cqi 1.2cqi; white-space: nowrap; }
+/* The line under the address while a page opens. */
+.watch-address i { background: var(--accent); block-size: 3px; inset: auto 0 -1px; opacity: 0; position: absolute; transform: scaleX(0); transform-origin: 0 0; }
+.watch-place[data-state="loading"] .watch-address i { opacity: 1; transform: scaleX(.8); }
+
+.watch-page { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-block-size: 0; overflow: hidden; }
+.watch-page > * { grid-area: 1 / 1; opacity: 0; }
+.watch-place:is([data-state="idle"], [data-state="open"], [data-state="slow"]) .watch-shop, .watch-place[data-state="failed"] .watch-error, .watch-place[data-state="silent"] .watch-silent { opacity: 1; }
+.watch-shop { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.watch-awning { display: flex; }
+.watch-awning i { background: var(--accent); block-size: 2.6cqi; border-end-end-radius: 1.6cqi; border-end-start-radius: 1.6cqi; flex: 1; }
+.watch-awning i:nth-child(even) { background: #ffffff; box-shadow: inset 0 0 0 1px var(--accent); }
+.watch-goods { display: grid; gap: 1.6cqi; grid-template-columns: repeat(3, minmax(0, 1fr)); min-block-size: 0; padding: 1cqi 1.6cqi; }
+.watch-goods > span { display: grid; gap: .8cqi; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; min-block-size: 0; }
+.watch-goods img { block-size: 100%; inline-size: 100%; min-block-size: 0; object-fit: contain; }
+.watch-goods i { background: var(--border); block-size: .7cqi; inline-size: 70%; }
+.watch-goods b { background: var(--accent); block-size: 1.7cqi; inline-size: 60%; }
+.watch-error { align-items: center; background: var(--surface); display: grid; font-size: max(12px, 2.7cqi); gap: 2cqi; grid-template-columns: auto auto; justify-content: center; }
+.watch-error svg { block-size: max(28px, 9.6cqi); fill: none; stroke: var(--watch-quiet); stroke-linecap: round; stroke-width: 2; }
+.watch-error > span { display: grid; font-weight: 600; }
+.watch-error span span { color: var(--ink-secondary); font-weight: 400; }
+.watch-silent { align-content: center; background: var(--surface); border: 1px dashed var(--watch-quiet); color: var(--ink-secondary); font-size: max(12px, 2.7cqi); font-weight: 500; margin: 1.2cqi; text-align: center; }
+
+.watch-marks { border-block-start: 1px solid var(--border); display: flex; gap: .7cqi; padding: 1.1cqi 1.4cqi; }
+.watch-marks i { background: var(--recessed); block-size: 2cqi; flex: 1; }
+.watch-marks i[data-mark="ok"] { background: #5a9a78; }
+.watch-marks i[data-mark="slow"] { background: #d99a00; }
+.watch-marks i[data-mark="bad"] { background: var(--adverse-ink); }
+.watch-marks i[data-mark="none"] { background: none; box-shadow: inset 0 0 0 1px var(--watch-quiet); }
+
+.watch-phone { background: #46566a; border: 1px solid var(--line-ink); border-radius: 3.4cqi; box-shadow: inset 1px 1px 0 #8496a3, 2cqi 2cqi 0 var(--watch-shadow); box-sizing: border-box; grid-area: 1 / 2 / span 2; min-block-size: 0; padding: 3.4cqi 1.6cqi; }
+.watch-glass { align-content: start; background: var(--raised); block-size: 100%; border: 1px solid #1a1722; box-sizing: border-box; display: grid; gap: 2.4cqi; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 3cqi 1.4cqi; }
+.watch-time { font: 700 max(20px, 7.4cqi)/1 var(--font-mono), monospace; letter-spacing: -.04em; }
+.watch-iyup { background: #ffffff; border: 1px solid var(--border); box-sizing: border-box; display: grid; inline-size: 100%; text-align: center; }
+.watch-iyup small { background: var(--accent); color: #ffffff; font-size: max(12px, 2.5cqi); padding: .5cqi; }
+.watch-iyup b { align-items: center; display: grid; font-size: max(13px, 3.9cqi); font-weight: 700; justify-items: center; line-height: 1.1; min-block-size: 2.5em; padding: .4cqi; }
+.watch-notice { align-content: center; align-items: center; background: #ffffff; border: 1px solid var(--line-ink); box-shadow: 2px 2px 0 var(--border); box-sizing: border-box; display: grid; font-size: max(12px, 3.1cqi); gap: 1.2cqi; inline-size: 100%; justify-items: center; line-height: 1.15; min-block-size: 20cqi; opacity: 0; padding: 1.6cqi 1cqi; text-align: center; text-wrap: balance; transform: translateY(4cqi); }
+.watch-notice svg { block-size: 6cqi; fill: none; inline-size: 6cqi; stroke: var(--uncertain); stroke-width: 2; }
+.watch-phone[data-notice] .watch-notice { opacity: 1; transform: none; }
+.watch-notice[data-kind="ring"] { background: var(--adverse-ink); color: #ffffff; }
+.watch-notice[data-kind="ring"] svg { fill: #ffffff; stroke: none; }
+
+@container scenario-screen (max-width: 20rem) {
+  .watch-glass { gap: 1.6cqi; padding-block-start: 2cqi; }
+}
+/* With large text the longest sentence here needs a line more than Payflow's. */
+@container tap-frame (max-width: 11rem) {
+  .shop-watch .tap-say { --lines: 4; }
+}
+
+/* On a low screen the picture gives way, so the controls stay in sight. The rest of the window takes 485px. */
+@media (min-height: 480px) {
+  .shop-watch > .scenario-frame { max-inline-size: max(360px, min((100dvh - 485px) * 560 / 412, var(--frame, 560px))); }
+}
+@media (max-height: 699px) {
+  html[data-system-mode="phone"] .shop-watch { gap: 6px; padding-block: 6px 8px; }
+}
+@media (min-height: 480px) and (max-height: 599px) {
+  html[data-system-mode="phone"] #replay[data-instrument="iyup"] { margin-block-start: 0; }
+  html[data-system-mode="phone"] .instrument[data-instrument="iyup"] .instrument-plate { padding-block: 4px; }
+  html[data-system-mode="phone"] .shop-watch { gap: 4px; padding-block: 2px; }
+}
+/* A phone on its side: the two places and the phone stand in one row, as high as the room between the bars. */
+@media (max-height: 479px) {
+  html[data-system-mode="phone"] #replay[data-instrument="iyup"] { scroll-margin-block-start: var(--window-chrome-height); }
+  html[data-system-mode="phone"] .instrument[data-instrument="iyup"] .instrument-plate { padding-block: 4px; }
+  .shop-watch > .scenario-frame { max-inline-size: 400px; }
+  @container instrument (min-width: 34rem) {
+    html[data-system-mode="phone"] .shop-watch {
+      --frame: clamp(340px, 100cqi - 2 * var(--instrument-pad) - 265px, 560px);
+      --room-for-picture: max(180px, 100dvh - var(--window-chrome-height) - var(--os-phone-nav) - 31px - 12px - 2.35rem - 9px);
+    }
+    .watch-stage { aspect-ratio: auto; block-size: var(--room-for-picture); }
+    .watch-all { gap: 2cqi; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)) max(21cqi, 92px); inset: 8px 3.4cqi 10px 2cqi; }
+    .watch-error { align-content: center; gap: 6px; grid-template-columns: auto; justify-items: center; padding-inline: 6px; text-align: center; text-wrap: balance; }
+    .watch-phone { box-shadow: inset 1px 1px 0 #8496a3, 1.4cqi 6px 0 var(--watch-shadow); grid-area: 1 / 3; padding: 7px 5px; }
+    .watch-glass { gap: 5px; padding: 6px 4px; }
+    /* A wide but low picture, so these follow its height too, or the message would hang over the phone's edge. */
+    .watch-time { font-size: max(20px, min(5.4cqi, (var(--room-for-picture) - 140px) / 2.1)); }
+    .watch-iyup b { font-size: max(13px, min(3cqi, (var(--room-for-picture) - 150px) / 3.2)); }
+    .watch-error svg { block-size: max(28px, min(9.6cqi, var(--room-for-picture) - 40px - 19.5cqi)); }
+    .watch-notice { font-size: max(12px, 2.5cqi); gap: 2px; line-height: 1.1; min-block-size: 54px; padding: 2px; }
+    .watch-notice svg { block-size: 16px; inline-size: 16px; }
+    /* A very low screen has no room for the mark above the words. */
+    @media (max-height: 380px) {
+      .watch-notice { min-block-size: 50px; }
+      .watch-notice svg { display: none; }
+    }
+    /* Six rows are higher than the picture, so the list has two columns. */
+    .shop-watch .scenario-list { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .shop-watch .scenario-list button { font-size: .8125rem; gap: 10px; padding-inline: 10px; }
+    .shop-watch .scenario-words > b { font-size: 1rem; }
+    .shop-watch .scenario-now { font-size: 1.0625rem; }
+    .shop-watch .scenario-now > span { font-size: .8125rem; }
+    .shop-watch .scenario-list > li:nth-child(4) button { border-block-start: 0; }
+    .shop-watch .scenario-list > li:nth-child(n + 4) { border-inline-start: 1px solid var(--border); }
+    .shop-watch .scenario-list button > svg:last-child { display: none; }
+  }
+  /* Up to here a message can take three lines, and then the mark doesn't fit either. */
+  @container scenario-screen (max-width: 32.5rem) {
+    .watch-notice svg { display: none; }
+  }
+  @container scenario-screen (max-width: 28rem) {
+    .shop-watch .scenario-drawing, .watch-address svg { display: none; }
+    .watch-address { grid-template-columns: minmax(0, 1fr); padding-inline: 3px; }
+    .watch-address span { padding-inline: 3px; }
+  }
+  /* The smallest phones: a word without a mark takes the mark's room. */
+  @container scenario-screen (max-width: 21.5rem) {
+    .watch-address { letter-spacing: -.03em; }
+    .watch-place:is([data-state="loading"], [data-state="silent"]) .watch-word { margin-inline-end: calc(-14px - 1.2cqi); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .watch-page > *, .watch-result { transition: opacity 160ms ease-out, background-color 160ms ease-out; }
+  .watch-place[data-state="loading"] .watch-address i { transition: transform 900ms cubic-bezier(.2, .6, .3, 1); }
+  .watch-marks i { transition: background-color 120ms ease-out; }
+  /* A new run fades it out where it is. Only then does it go back down. */
+  .watch-notice { transition: opacity 130ms ease-out, transform 0s 150ms; }
+  .watch-phone[data-notice] .watch-notice { transition: opacity 180ms ease-out, transform 380ms cubic-bezier(.22, .8, .3, 1); }
+  /* It rings once: five swings that die out. It ends a tenth of a degree aside, and the easing swings that far past it. */
+  .watch-phone { transition: rotate 120ms ease-out; }
+  .watch-phone[data-notice="ring"] {
+    --ring: linear(0, 14, 22, 14, 0, -14, -22, -14, 0, 13, 20, 13, 0, -11, -17, -11, 0, 8, 13, 8, 0, -5, -8, -5, 0, 3, 4, 3, 1);
+    rotate: .1deg;
+    transition: rotate 1100ms var(--ring);
+  }
+}

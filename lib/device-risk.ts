@@ -61,6 +61,9 @@ export const deviceChecks: DeviceCheck[] = [
 /** The condition that says whether the phone has a screen lock, so a step-up key exists. */
 export const SCREEN_LOCK = "screen_lock";
 
+/** What changes on the phone while a payment waits for the screen lock: the phone checks itself again before signing. */
+export const WHILE_WAITING = "while_waiting";
+
 /** The repo's simulated profiles (`ScenarioRiskReports.kt`), as sets of found checks. */
 export const deviceProfiles: Record<RiskLevel, string[]> = {
   LOW: [],

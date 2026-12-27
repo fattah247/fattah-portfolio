@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { scenarios } from "../lib/scenarios";
@@ -24,7 +24,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
 }));
 
-const key = (group: string, option: string) => within(screen.getByRole("group", { name: new RegExp(`^${group.replace(/[?]/g, "\\?")}`) })).getByRole("button", { name: option });
 
 /** Renders with a sound spy: every cue the interface asks for, in order. */
 function withSound(ui: ReactNode) {
@@ -46,7 +45,7 @@ describe("sound", () => {
   });
   afterEach(() => {
     cleanup();
-    vi.runOnlyPendingTimers();
+    if (vi.isFakeTimers()) vi.runOnlyPendingTimers();
     vi.useRealTimers();
     try { window.localStorage.clear(); } catch { /* storage unavailable */ }
   });
@@ -81,91 +80,57 @@ describe("sound", () => {
     expect(screen.queryByRole("group", { name: "Sound" })).toBeNull();
   });
 
-  it("lands each receipt's sound as it reaches Payflow, marks the guess, and jolts the missing money", () => {
-    const { play, cues } = withSound(caseOf(0));
-    expect(cues()).toEqual(["sys.file-open"]);
-    const until = (phase: string) => {
-      for (let turn = 0; turn < 160 && document.querySelector(".pay-world")?.getAttribute("data-phase") !== phase; turn += 1) act(() => vi.advanceTimersByTime(500));
-      act(() => vi.advanceTimersByTime(0));
-    };
-    const trick = (name: string) => fireEvent.click(within(screen.getByRole("group", { name: "Pick a trick" })).getByRole("button", { name: new RegExp(`^${name}`) }));
+  it("sounds each of Payflow's answers once, as it is given, and nothing on the way", () => {
+    const { cues } = withSound(caseOf(0));
+    const said = () => document.querySelector('[data-instrument="payflow"] [role="status"]')?.textContent;
+    for (const [name, closing, cue] of [
+      ["Normal payment", "Every check passed. Order 12 is paid.", "pay.let-in"],
+      ["Paying twice", "Order 12 is already paid, so the card is not charged again.", "pay.stopped"],
+      ["Wrong amount", "The amount is wrong, so a person checks it first.", "pay.report-differs"],
+      ["Fake message", "It is a fake, so order 12 stays unpaid.", "pol.block"],
+      ["Lost money", "So the money is lost somewhere in between.", "pay.book-down"],
+    ]) {
+      const start = cues().length;
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(said()).toBe(closing);
+      expect(cues().slice(start)).toEqual([cue]);
+      fireEvent.click(screen.getByRole("button", { name: "All scenarios" }));
+    }
+  }, 30_000);
 
-    trick("Sent twice");
-    expect(cues().at(-1)).toBe("pay.start-over");
-    until("ask");
-    // Message #1 is heard as it lands in Payflow's notebook.
-    expect(play).toHaveBeenCalledWith("pay.let-in");
-    play.mockClear();
-    // The two resends go out 0.45 s apart, each crossing in 1.8 s and turned away as it lands: each cue
-    // starts 120 ms ahead of its knock.
-    fireEvent.click(screen.getByRole("button", { name: "750,000" }));
-    const stopped = () => cues().filter((cue) => cue === "pay.stopped").length;
-    act(() => vi.advanceTimersByTime(1_679));
-    expect(stopped()).toBe(0);
-    act(() => vi.advanceTimersByTime(2));
-    expect(stopped()).toBe(1);
-    act(() => vi.advanceTimersByTime(450));
-    expect(stopped()).toBe(2);
-    until("result");
-    expect(cues().at(-1)).toBe("pay.check-on");
-
-    // Lost money: Payflow's payout request reaches the card company, its report reaches Payflow, and the missing credit lands sour, with a jolt.
-    fireEvent.click(screen.getByRole("button", { name: "All tricks" }));
-    trick("Lost money");
-    until("ask");
-    expect(cues().slice(-2)).toEqual(["pay.book-back", "sys.file-open"]);
-    fireEvent.click(screen.getByRole("button", { name: "Yes, the report says it was sent" }));
-    until("result");
-    expect(cues().slice(-2)).toEqual(["pay.book-down", "pay.check-off"]);
-    expect(document.querySelector(".pw-bubble")?.getAttribute("data-hit")).toBe("bad");
-  });
-
-  it("keeps the live monitor silent, lands stepped checks, and sounds iYup's verdicts and alerts once", () => {
+  it("sounds the phone in Service observability, a message softly and the ring once, and nothing on a quiet day", () => {
     const { cues } = withSound(caseOf(1));
-    act(() => vi.advanceTimersByTime(3_500));
-    expect(cues()).toEqual(["sys.file-open"]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    expect(cues().at(-1)).toBe("ui.key-off");
-    fireEvent.click(screen.getByRole("button", { name: "Next check" }));
-    expect(cues().at(-1)).toMatch(/^svc\.minute-/);
-
-    fireEvent.click(key("The page", "Answers 503"));
-    expect(cues().at(-1)).toBe("ui.key-on");
-    act(() => vi.advanceTimersByTime(400));
-    fireEvent.click(screen.getByRole("button", { name: "Next check" }));
-    expect(cues()).toContain("svc.down");
-    expect(document.querySelector(".svc-status")?.hasAttribute("data-jolt")).toBe(true);
-    // TargetDown pages after a minute down: the alarm bell, once.
-    fireEvent.click(screen.getByRole("button", { name: "Next check" }));
-    expect(cues().filter((cue) => cue === "svc.alarm")).toHaveLength(1);
+    const start = cues().length;
+    const heard = () => cues().slice(start);
+    for (const [name, expected] of [["Normal day", []], ["Slow page", ["svc.blind"]], ["Down everywhere", ["svc.blind", "svc.alarm"]]] as const) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(heard()).toEqual(expected);
+      fireEvent.click(screen.getByRole("button", { name: "All scenarios" }));
+    }
   });
 
-  it("answers a toggled check at once, and ticks each found check in time with the drawing when the payment is sent again", () => {
-    const { cues } = withSound(caseOf(2));
-    expect(cues()).toEqual(["sys.file-open"]);
-    fireEvent.click(within(screen.getByRole("group", { name: /^What the phone/ })).getByRole("button", { name: /^Root app installed/ }));
-    // A toggled check answers quickly: the answer alone, a quarter of a second later (three checks found).
-    act(() => vi.advanceTimersByTime(230));
-    expect(cues().slice(1)).toEqual([]);
-    act(() => vi.advanceTimersByTime(20));
-    expect(cues().slice(1)).toEqual(["pol.block"]);
-    // "Send again" teaches the walk at its full pace: root app, test build, installer, then the answer.
-    fireEvent.click(screen.getByRole("button", { name: /Send the payment again/ }));
-    const sent = () => cues().slice(2);
-    act(() => vi.advanceTimersByTime(310));
-    expect(sent()).toEqual([]);
-    act(() => vi.advanceTimersByTime(20));
-    expect(sent()).toEqual(["pol.rule-1"]);
-    act(() => vi.advanceTimersByTime(280));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2"]);
-    act(() => vi.advanceTimersByTime(280));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3"]);
-    act(() => vi.advanceTimersByTime(540));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3"]);
-    act(() => vi.advanceTimersByTime(20));
-    expect(sent()).toEqual(["pol.rule-1", "pol.rule-2", "pol.rule-3", "pol.block"]);
-  });
+  it("sounds TrustGate's stamp when it lands, and nothing on the way", async () => {
+    vi.useRealTimers();
+    let now = 0;
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => setTimeout(() => frame(now += 64), 0));
+    vi.stubGlobal("cancelAnimationFrame", clearTimeout);
+    try {
+      const { cues } = withSound(caseOf(2));
+      const ended = () => waitFor(() => expect(screen.getByRole("button", { name: "Play again" })).toBeTruthy(), { timeout: 12_000 });
+      const start = cues().length;
+      for (const [move, heard] of [["Changed total", ["pol.block"]], ["Normal payment", ["pol.block", "pol.let-through"]]] as const) {
+        fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${move}`) }));
+        await waitFor(() => expect(cues().slice(start)).toEqual(heard), { timeout: 12_000 });
+        await ended();
+        expect(cues().slice(start)).toEqual(heard);
+        fireEvent.click(screen.getByRole("button", { name: "All scenarios" }));
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }, 30_000);
 
   it("hears every way of opening and closing an app the same, from the workspace's own state", () => {
     const { cues } = withSound(<WorkspaceManagerProvider><SystemShell /></WorkspaceManagerProvider>);

@@ -14,6 +14,10 @@ import { useWorkspaceManager } from "@/components/workspace-manager";
 import { OwnerMark } from "@/components/app-icons";
 import { fadeOutCopy } from "../lib/motion";
 
+/** On a narrow phone the address breaks before the name, never inside it. */
+const linkedin = displayHandle(portfolioIdentity.linkedin);
+const nameAt = linkedin.lastIndexOf("/") + 1;
+
 function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }) {
   const workspace = useWorkspaceManager();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -128,7 +132,7 @@ function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }
             <li data-channel="linkedin">
               <div className="contact-channel">
                 <span>LinkedIn</span>
-                <span>{displayHandle(portfolioIdentity.linkedin)}</span>
+                <span>{linkedin.slice(0, nameAt)}<wbr />{linkedin.slice(nameAt)}</span>
               </div>
               <a className="contact-directory-action" href={portfolioIdentity.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile, opens in a new tab">
                 <span className="contact-action-label">Open</span> <ArrowIcon />

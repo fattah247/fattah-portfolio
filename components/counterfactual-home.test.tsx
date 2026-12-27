@@ -355,7 +355,7 @@ describe("CounterfactualHome", () => {
 
     expect(screen.getByRole("heading", { name: "Engineering cases" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     expect(document.querySelector('.workspace-work-window[data-view="full-case"]')).toBeTruthy();
     expect(screen.getByRole("heading", { name: scenarios[0].title })).toBeTruthy();
   });
@@ -366,17 +366,24 @@ describe("CounterfactualHome", () => {
 
     const projectsWindow = screen.getByRole("region", { name: "Projects window" });
     const workIndex = projectsWindow.querySelector<HTMLElement>(".projects-index")!;
-    const caseList = workIndex.querySelector<HTMLElement>(".editorial-work-list")!;
     const sideProjects = projectsWindow.querySelector<HTMLElement>(".github-projects-index")!;
     const projectRail = sideProjects.querySelector<HTMLOListElement>(".github-project-ledger")!;
 
     expect(workIndex).toBeTruthy();
     expect(within(workIndex).getByRole("heading", { name: "Engineering cases" })).toBeTruthy();
-    expect(within(workIndex).getByText(/Three small public cases, each built around one failure/)).toBeTruthy();
-    expect(Array.from(caseList.querySelectorAll(".case-entry-open"), (line) => line.textContent?.trim())).toEqual(["Open case", "Open case", "Open case"]);
-    expect(Array.from(caseList.querySelectorAll<HTMLAnchorElement>("a")).map((link) => link.getAttribute("href"))).toEqual(
-      scenarios.map((scenario) => `/case/${scenario.slug}`),
-    );
+    const rows = Array.from(workIndex.querySelectorAll<HTMLElement>(".case-row"));
+    expect(rows.map((row) => row.dataset.case)).toEqual(scenarios.map((scenario) => scenario.slug));
+    for (const [index, row] of rows.entries()) {
+      const { category, play, question, slug } = scenarios[index];
+      expect(within(row).getByRole("heading", { level: 2 }).textContent).toBe(question);
+      expect(within(row).getByText(category)).toBeTruthy();
+      // The picture opens the case too, but only the key is a stop for the keyboard and a screen reader.
+      const links = within(row).getAllByRole("link");
+      expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([[play, `/case/${slug}`]]);
+      const picture = row.querySelector<HTMLAnchorElement>("a.picture")!;
+      expect([picture.tabIndex, picture.getAttribute("aria-hidden"), picture.getAttribute("href")]).toEqual([-1, "true", `/case/${slug}`]);
+    }
+    expect(projectsWindow.textContent).not.toMatch(/Three small public cases|Role history, scope|Case \d of|Spring Boot|Open case/);
 
     expect(sideProjects).toBeTruthy();
     expect(sideProjects.classList.contains("github-projects-index")).toBe(true);
@@ -425,7 +432,7 @@ describe("CounterfactualHome", () => {
     expect(window.location.pathname).toBe("/projects/Xpire");
     expect(document.querySelectorAll('[data-app-id="work"]')).toHaveLength(1);
 
-    fireEvent.click(within(projectsWindow).getByRole("button", { name: "All projects" }));
+    fireEvent.click(within(projectsWindow).getByRole("button", { name: "Back to Projects" }));
     expect(projectsWindow.getAttribute("data-view")).toBe("index");
     expect(within(projectsWindow).getByRole("heading", { name: "Side projects" })).toBeTruthy();
   });
@@ -446,7 +453,7 @@ describe("CounterfactualHome", () => {
     expect(scrollTo).toHaveBeenCalledWith({ behavior: "auto", top: 0 });
 
     scrollTo.mockClear();
-    fireEvent.click(within(projectsWindow).getByRole("button", { name: "All projects" }));
+    fireEvent.click(within(projectsWindow).getByRole("button", { name: "Back to Projects" }));
     act(() => vi.advanceTimersByTime(40));
 
     expect(screen.getByRole("region", { name: "Projects window" })).toBe(projectsWindow);
@@ -455,6 +462,37 @@ describe("CounterfactualHome", () => {
     expect(window.location.hash).toBe("#selected-work");
     expect(scrollTo).toHaveBeenCalledWith({ behavior: "auto", top: 512 });
     expect(document.querySelectorAll('[data-app-id="work"]')).toHaveLength(1);
+  });
+
+  it.each([["computer", 1440, 900], ["tablet", 768, 1024]])("goes back to the list with one key at the left of the title bar, and the focus goes to what was open (%s)", (_mode, width, height) => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
+    render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+    openWorkFromDesktop();
+    act(() => vi.advanceTimersByTime(400));
+    const projectsWindow = screen.getByRole("region", { name: "Projects window" });
+    const at = projectsWindow.getAttribute("style");
+    expect(within(projectsWindow).queryByRole("button", { name: "Back to Projects" })).toBeNull();
+
+    for (const [name, title] of [["Fool the server", scenarios[2].title], ["Break the payment", scenarios[0].title], [/Open Xpire/, "Xpire"]] as const) {
+      const key = within(projectsWindow).getByRole("link", { name });
+      key.focus();
+      fireEvent.click(key, { detail: 0 });
+      act(() => vi.advanceTimersByTime(400));
+      expect(document.activeElement).toBe(within(projectsWindow).getByRole("heading", { name: title }));
+      const back = within(projectsWindow).getByRole("button", { name: "Back to Projects" });
+      expect(back.textContent).toBe("Projects");
+      expect(back.compareDocumentPosition(projectsWindow.querySelector(".window-location")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(within(projectsWindow).queryByText("All projects")).toBeNull();
+
+      back.focus();
+      fireEvent.click(back, { detail: 0 });
+      act(() => vi.advanceTimersByTime(400));
+      expect(projectsWindow.getAttribute("data-view")).toBe("index");
+      expect(document.activeElement).toBe(within(projectsWindow).getByRole("link", { name }));
+      // The window stays where it is and as large as it was.
+      expect(projectsWindow.getAttribute("style")).toBe(at);
+    }
   });
 
   it("selects a desktop shortcut on one click and opens it on a double click, Enter, or a touch tap", () => {
@@ -519,8 +557,8 @@ describe("CounterfactualHome", () => {
 
   it("opens and refocuses internal application links without navigating or duplicating UI", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
+    const experienceLink = screen.getByRole("link", { name: "Experience" });
     openWorkFromDesktop();
-    const experienceLink = within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Experience" });
 
     fireEvent.click(experienceLink);
     fireEvent.click(experienceLink);
@@ -548,7 +586,7 @@ describe("CounterfactualHome", () => {
     const workWindow = screen.getByRole("region", { name: "Projects window" });
     expect(within(workWindow).queryByRole("button", { name: "Back to Projects" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     expect(workWindow.getAttribute("data-view")).toBe("full-case");
     const back = within(workWindow).getByRole("button", { name: "Back to Projects" });
     expect(back.textContent).toBe("Projects");
@@ -574,7 +612,6 @@ describe("CounterfactualHome", () => {
     expect(within(experienceWindow).getByRole("link", { name: /Download CV/i })).toBeTruthy();
     expect(within(experienceWindow).getByRole("link", { name: /GitHub/i })).toBeTruthy();
     expect(within(experienceWindow).getByRole("button", { name: "Contact" })).toBeTruthy();
-    expect(within(experienceWindow).getByRole("link", { name: "Projects" })).toBeTruthy();
     expect(within(experienceWindow).queryByRole("heading", { name: "Engineering cases" })).toBeNull();
     expect(within(experienceWindow).queryByText("fattahmuhammad17@gmail.com")).toBeNull();
     expect(within(experienceWindow).queryByRole("link", { name: /Open full brief/i })).toBeNull();
@@ -583,26 +620,9 @@ describe("CounterfactualHome", () => {
     expect(document.title).toBe("Experience and CV · Muhammad A. Fattah");
   });
 
-  it("hands off from Experience to the existing Work application instead of repeating cases", () => {
-    render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
-    fireEvent.click(screen.getByRole("link", { name: "Experience" }));
-
-    const experienceWindow = screen.getByRole("region", { name: "Experience window" });
-    fireEvent.click(within(experienceWindow).getByRole("link", { name: "Projects" }));
-
-    const workWindow = screen.getByRole("region", { name: "Projects window" });
-    expect(workWindow.getAttribute("data-active-window")).toBe("true");
-    expect(within(workWindow).getByRole("heading", { name: "Engineering cases" })).toBeTruthy();
-    expect(document.querySelectorAll('[data-app-id="work"]')).toHaveLength(1);
-    expect(document.querySelectorAll('[data-app-id="experience"]')).toHaveLength(1);
-  });
-
   it("routes every internal contact prompt to the shared Contact application", () => {
     render(<WorkspaceManagerProvider><ContactLauncherHarness /><CounterfactualHome /></WorkspaceManagerProvider>);
-    openWorkFromDesktop();
-
-    const workWindow = screen.getByRole("region", { name: "Projects window" });
-    fireEvent.click(within(workWindow).getByRole("link", { name: "Experience" }));
+    fireEvent.click(screen.getByRole("link", { name: "Experience" }));
 
     const experienceWindow = screen.getByRole("region", { name: "Experience window" });
     fireEvent.click(within(experienceWindow).getByRole("button", { name: "Contact" }));
@@ -627,7 +647,7 @@ describe("CounterfactualHome", () => {
   it("opens every selected-work entry as a complete case and keeps it inside Projects", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     const workWindow = screen.getByRole("region", { name: "Projects window" });
     const scrollTo = vi.mocked(HTMLElement.prototype.scrollTo);
 
@@ -666,15 +686,15 @@ describe("CounterfactualHome", () => {
   it.each(scenarios)("maps the $slug index entry to its complete case document", (scenario) => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
-    fireEvent.click(screen.getByRole("link", { name: new RegExp(scenario.consequence, "i") }));
+    fireEvent.click(screen.getByRole("link", { name: scenario.play }));
 
     const selectedWindow = screen.getByRole("region", { name: "Projects window" });
     expect(selectedWindow.getAttribute("data-view")).toBe("full-case");
     expect(document.querySelectorAll('.portfolio-window[data-app-id="work"]')).toHaveLength(1);
     expect(selectedWindow.querySelector(`.case-page.case-${scenario.slug}`)).toBeTruthy();
     expect(within(selectedWindow).getByRole("heading", { name: scenario.title })).toBeTruthy();
-    expect(within(selectedWindow).getAllByText(scenario.consequence).length).toBeGreaterThan(0);
-    expect(within(selectedWindow).getByText(scenario.decision)).toBeTruthy();
+    expect(within(selectedWindow).getByText(scenario.lead)).toBeTruthy();
+    expect(within(selectedWindow).getByText(scenario.rules)).toBeTruthy();
     expect(within(selectedWindow).getByRole("link", { name: /Open repository/i }).getAttribute("href")).toBe(scenario.repo);
   });
 
@@ -685,7 +705,7 @@ describe("CounterfactualHome", () => {
     const scrollTo = vi.mocked(HTMLElement.prototype.scrollTo);
     workWindow.scrollTop = 384;
     scrollTo.mockClear();
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
 
     expect(document.querySelector('.workspace-work-window[data-view="full-case"]')).toBeTruthy();
     expect(document.querySelector(".embedded-case-workspace")).toBeTruthy();
@@ -693,17 +713,59 @@ describe("CounterfactualHome", () => {
     expect(document.querySelectorAll('.portfolio-window[data-app-id="work"]')).toHaveLength(1);
 
     scrollTo.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: "All projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to Projects" }));
     act(() => vi.advanceTimersByTime(340));
     expect(document.querySelector('.workspace-work-window[data-view="index"]')).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Engineering cases" })).toBeTruthy();
     expect(scrollTo).toHaveBeenCalledWith({ behavior: "auto", top: 384 });
   });
 
+  describe("goes back to the place in the list that was left", () => {
+    const devices = [["phone", 390, 844], ["tablet", 744, 1133], ["computer", 1440, 960]] as const;
+    const ways = {
+      "the title bar's key": () => { fireEvent.click(screen.getByRole("button", { name: "Back to Projects" })); },
+      "the system's Back": () => { fireEvent.click(within(document.querySelector<HTMLElement>(".phone-system-navigation, .tablet-shelf")!).getByRole("button", { name: "Back" })); },
+      "the browser's Back": () => { window.history.back(); },
+    };
+    const cases = devices.flatMap(([mode, width, height]) => Object.keys(ways)
+      .filter((way) => mode !== "computer" || way !== "the system's Back")
+      .flatMap((way) => (["Fool the server", /Open Xpire/] as const).map((left) => [mode, way as keyof typeof ways, left, width, height] as const)));
+
+    it.each(cases)("on a %s, with %s, from %s", (mode, way, left, width, height) => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
+      Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, value: vi.fn(function (this: HTMLElement, options: ScrollToOptions) { this.scrollTop = options.top ?? 0; }) });
+      // One act per step: history.back() lands, the list renders, and the focus follows two frames later.
+      const settle = () => { for (let step = 0; step < 3; step += 1) act(() => vi.advanceTimersByTime(400)); };
+      render(<WorkspaceManagerProvider><SystemShell /><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+      act(() => vi.advanceTimersByTime(20));
+      if (mode === "computer") openWorkFromDesktop();
+      else fireEvent.click(document.querySelector<HTMLButtonElement>('.system-launcher-app[data-app="work"], .tablet-shelf [data-app="work"]')!);
+      settle();
+      const list = screen.getByRole("region", { name: "Projects window" });
+      expect(list.scrollTop).toBe(0);
+
+      list.scrollTop = 384;
+      fireEvent.scroll(list);
+      fireEvent.click(within(list).getByRole("link", { name: left }), { detail: 0 });
+      settle();
+      expect(list.getAttribute("data-view")).not.toBe("index");
+      expect(list.scrollTop).toBe(0);
+
+      ways[way]();
+      settle();
+      expect(list.getAttribute("data-view")).toBe("index");
+      expect(list.scrollTop).toBe(384);
+      expect(document.activeElement).toBe(within(list).getByRole("link", { name: left }));
+      // The browser would jump to an element that the address names.
+      expect(document.getElementById(window.location.hash.slice(1))).toBeNull();
+    });
+  });
+
   it("keeps the merged Projects frame resizable while a full case owns the inner scroll", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
 
     const workWindow = screen.getByRole("region", { name: "Projects window" });
     const caseDocument = workWindow.querySelector<HTMLElement>(":scope > .embedded-case-workspace")!;
@@ -729,7 +791,7 @@ describe("CounterfactualHome", () => {
   it("maps selected-work browser history entries back to the Projects index", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
 
     expect(document.querySelector('.workspace-work-window[data-view="full-case"]')).toBeTruthy();
     const state = { portfolioView: "selected-work" };
@@ -795,11 +857,11 @@ describe("CounterfactualHome", () => {
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 812 });
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
 
     const workWindow = screen.getByRole("region", { name: "Projects window" });
     expect(workWindow.getAttribute("data-view")).toBe("full-case");
-    fireEvent.click(within(workWindow).getByRole("button", { name: "All projects" }));
+    fireEvent.click(within(workWindow).getByRole("button", { name: "Back to Projects" }));
 
     expect(screen.getByRole("region", { name: "Projects window" })).toBeTruthy();
     expect(workWindow.getAttribute("data-view")).toBe("index");
@@ -809,7 +871,7 @@ describe("CounterfactualHome", () => {
   it("normalizes route and detail state when the desktop titlebar closes a full case", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     expect(window.location.pathname).toBe("/case/payflow");
 
     fireEvent.click(screen.getByRole("button", { name: "Close Projects window" }));
@@ -856,7 +918,7 @@ describe("CounterfactualHome", () => {
     fireEvent.click(phoneNavigation.getByRole("button", { name: "Home" }));
     expect(home.getAttribute("aria-hidden")).toBe("false");
     fireEvent.click(home.querySelector<HTMLButtonElement>('.system-launcher-app[data-app="work"]')!);
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     expect(document.querySelector('.workspace-work-window[data-view="full-case"]')).toBeTruthy();
 
     fireEvent.click(screen.getAllByText("Open evidence")[0].closest("button")!);
@@ -870,23 +932,6 @@ describe("CounterfactualHome", () => {
 
     fireEvent.click(phoneNavigation.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("index");
-    const workWindow = screen.getByRole("region", { name: "Projects window" });
-    const selectedWork = workWindow.querySelector<HTMLElement>("#selected-work")!;
-    const chrome = workWindow.querySelector<HTMLElement>(".portfolio-window-chrome")!;
-    vi.spyOn(workWindow, "getBoundingClientRect").mockReturnValue({
-      bottom: 812, height: 812, left: 0, right: 390, top: 0, width: 390, x: 0, y: 0, toJSON: () => ({}),
-    });
-    vi.spyOn(selectedWork, "getBoundingClientRect").mockReturnValue({
-      bottom: 1200, height: 600, left: 0, right: 390, top: 600, width: 390, x: 0, y: 600, toJSON: () => ({}),
-    });
-    vi.spyOn(chrome, "getBoundingClientRect").mockReturnValue({
-      bottom: 62, height: 62, left: 0, right: 390, top: 0, width: 390, x: 0, y: 0, toJSON: () => ({}),
-    });
-    const scrollTo = vi.mocked(HTMLElement.prototype.scrollTo);
-    scrollTo.mockClear();
-    act(() => vi.advanceTimersByTime(340));
-    expect(scrollTo).toHaveBeenCalledWith({ behavior: "auto", top: 518 });
-
     fireEvent.click(phoneNavigation.getByRole("button", { name: "Back" }));
     expect(home.getAttribute("aria-hidden")).toBe("false");
   });
@@ -905,7 +950,7 @@ describe("CounterfactualHome", () => {
     const home = document.querySelector<HTMLElement>(".system-home-screen")!;
     const recents = document.querySelector<HTMLElement>(".system-recents")!;
     fireEvent.click(home.querySelector<HTMLButtonElement>('.system-launcher-app[data-app="work"]')!);
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     fireEvent.click(screen.getAllByText("Open evidence")[0].closest("button")!);
     const evidenceDialog = screen.getByRole("dialog", { name: /Exhibit 01\.1/i });
     expect(evidenceDialog.getAttribute("data-window-state")).toBe("active");
@@ -927,7 +972,7 @@ describe("CounterfactualHome", () => {
     const scrollTo = vi.mocked(HTMLElement.prototype.scrollTo);
     workWindow.scrollTop = 384;
     fireEvent.scroll(workWindow);
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     expect(window.location.pathname).toBe("/case/payflow");
 
     scrollTo.mockClear();
@@ -938,6 +983,20 @@ describe("CounterfactualHome", () => {
     expect(workWindow.getAttribute("data-view")).toBe("index");
     expect(scrollTo).toHaveBeenCalledWith({ behavior: "auto", top: 384 });
     expect(scrollTo).not.toHaveBeenCalledWith({ behavior: "auto", top: 0 });
+  });
+
+  it("gives the focus back to the row it left when the browser goes back", () => {
+    render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+    openWorkFromDesktop();
+    act(() => vi.advanceTimersByTime(400));
+    for (const name of ["Break the payment", /Open Xpire/]) {
+      fireEvent.click(screen.getByRole("link", { name }));
+      act(() => vi.advanceTimersByTime(400));
+      window.history.replaceState(null, "", "/#selected-work");
+      fireEvent(window, new PopStateEvent("popstate", { state: null }));
+      act(() => vi.advanceTimersByTime(400));
+      expect(document.activeElement).toBe(screen.getByRole("link", { name }));
+    }
   });
 
   it("rewrites a direct case address when Projects is closed from the application overview", () => {
@@ -1027,7 +1086,7 @@ describe("CounterfactualHome", () => {
   it("leaves an open case alone when Escape belongs to the foreground Experience window", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
-    fireEvent.click(screen.getByRole("link", { name: /A payment callback arrived twice/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
     fireEvent.click(screen.getByRole("link", { name: "Experience" }));
     expect(screen.getByRole("region", { name: "Experience window" }).getAttribute("data-active-window")).toBe("true");
 
