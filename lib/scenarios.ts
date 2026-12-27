@@ -32,13 +32,17 @@ export type Evidence = {
 export type Scenario = {
   category: string;
   shortcutLabel: string;
-  indexTechnology: string;
   slug: ScenarioSlug;
   number: string;
   shortTitle: string;
   title: string;
   consequence: string;
-  premise: string;
+  /** The question the case answers, asked the way a visitor would ask it, and the key that opens it. */
+  question: string;
+  play: string;
+  /** What the project does about it, then the rest of its rules: each fact once. */
+  lead: string;
+  rules: string;
   repo: string;
   technology: string;
   /**
@@ -48,7 +52,6 @@ export type Scenario = {
    */
   baselineLabel?: string;
   designedLabel?: string;
-  decision: string;
   outcome: string;
   outcomeNodeId: string;
   dependencies: Record<string, string[]>;
@@ -63,18 +66,18 @@ export const scenarios: Scenario[] = [
     slug: "payflow",
     category: "Payment reliability",
     shortcutLabel: "Payment case",
-    indexTechnology: "Spring Boot · PostgreSQL",
     number: "01",
     shortTitle: "A payment callback arrived twice",
     title: "The same payment callback arrived twice",
     consequence: "The second delivery must not move the payment again, and its money must still be traced from capture to the bank statement.",
-    premise:
-      "The first delivery completes the payment. The second should be recorded without repeating the change. A duplicate check alone isn't enough: a wrong amount has to wait for a person, and a payout counts only when the bank statement shows it landed, not when the provider says so.",
+    question: "Tap the card twice. Do you pay twice?",
+    play: "Break the payment",
+    lead: "Payflow records both, and the payment changes once.",
+    rules: "A wrong amount waits for a person. A payout counts only when the bank statement shows it.",
     repo: "https://github.com/fattah247/payflow-reliability",
     technology: "Java 21 · Spring Boot · PostgreSQL · Flyway · Prometheus · Docker",
     designedLabel: "Payflow",
     baselineLabel: "Trusting every message (comparison)",
-    decision: "Record every provider event in an inbox before it can change the payment, hold a payment whose amount disagrees, and land a payout only on a matching bank credit.",
     outcome: "Two deliveries are recorded. The payment changes once.",
     outcomeNodeId: "money",
     dependencies: {
@@ -147,18 +150,18 @@ export const scenarios: Scenario[] = [
     slug: "iyup",
     category: "Service observability",
     shortcutLabel: "Service case",
-    indexTechnology: "Prometheus · Grafana",
     number: "02",
     shortTitle: "The service was up, but getting slower",
     title: "The service was up, but getting slower",
     consequence: "A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.",
-    premise:
-      "Two agents check the page every 30 seconds from two regions. A check is slow when it takes longer than the page's own limit, here one second. The verdict is the majority: down only when most regions see it fail, slow only when most see it slow.",
+    question: "The shop opens slowly. Does anyone notice?",
+    play: "Break the shop",
+    lead: "iYup warns about the slow page before anyone calls it an outage.",
+    rules: "Two regions vote on every check. Slow has to last five minutes before it warns, and down one minute.",
     repo: "https://github.com/fattah247/iYup",
     technology: "Go · Prometheus · Alertmanager · Grafana · Python · Helm",
     designedLabel: "iYup",
     baselineLabel: "A health-only monitor in one region (comparison)",
-    decision: "Time every check against the page's own limit, vote across regions, and let each alert fire only after its condition has held: five minutes for slow, one for down.",
     outcome: "A slow page raises a warning before anyone calls it an outage, and one region failing stays a warning.",
     outcomeNodeId: "alert",
     dependencies: {
@@ -232,18 +235,18 @@ export const scenarios: Scenario[] = [
     slug: "trustgate",
     category: "Android device trust",
     shortcutLabel: "Device case",
-    indexTechnology: "Kotlin · Android Keystore",
     number: "03",
     shortTitle: "A phone looked suspicious, but not enough to block",
     title: "The phone looked suspicious, but not enough to block the payment",
     consequence: "Two weak signals asked for a confirmation; one strong signal would have blocked the payment.",
-    premise:
-      "Each device check adds points by how serious it is: 1, 2, or 3. From 2 points the payment must be confirmed first; from 5, or on any single high-severity check, it is blocked.",
+    question: "Change the total after signing. Does it still pass?",
+    play: "Fool the server",
+    lead: "TrustGate asks the customer to confirm first.",
+    rules: "Each check adds 1 to 3 points. From 5 points, or one serious check, the payment is blocked.",
     repo: "https://github.com/fattah247/trustgate-android",
     technology: "Kotlin · Android Keystore · BiometricPrompt · Jetpack Compose",
     designedLabel: "TrustGate",
     baselineLabel: "Block on any signal (comparison)",
-    decision: "Score every check, and let the server decide from the risk level.",
     outcome: "Weak signals require a confirmation before the payment is signed; strong ones block it before anything is signed.",
     outcomeNodeId: "decision",
     dependencies: Object.fromEntries([

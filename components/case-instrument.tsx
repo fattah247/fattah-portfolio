@@ -12,7 +12,7 @@ import { type Conditions, type ProjectionMode, type Scenario } from "../lib/scen
 const simName: Record<Scenario["slug"], string> = {
   payflow: "Break the payment",
   iyup: "Website monitor",
-  trustgate: "Break it",
+  trustgate: "Fool the server",
 };
 
 /**

@@ -17,7 +17,7 @@ function Waves({ size, x, y }: { size: number; x: number; y: number }) {
 }
 
 /* Drawn like the site's icons: flat faces with a light edge at the top left and a dark one at the bottom right. */
-function Machine() {
+export function Machine() {
   return (
     <>
       <path d="M308 74H520V340H308Z" fill="var(--tap-shade)" />
@@ -54,7 +54,7 @@ function Receipt() {
   );
 }
 
-function Card() {
+export function Card() {
   return (
     <g transform="translate(28 168) rotate(-7 108 68)">
       <g className="tap-plastic">

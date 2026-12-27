@@ -702,7 +702,7 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-mana
 /* The ring goes round the drawn key, not its larger hit target: Minimize and Maximize sit 3px apart. */
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible { outline: none !important; }
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible > span,
-html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-chrome :is(.case-back-action, .window-management-menu > summary):focus-visible { outline: 2px solid var(--title-active-ink) !important; outline-offset: 1px; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-chrome :is(.window-management-menu > summary):focus-visible { outline: 2px solid var(--title-active-ink) !important; outline-offset: 1px; }
 
 /* The window menu opens as a plain menu panel. */
 html[data-system-mode="computer"] .window-management-menu { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -740,201 +740,33 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
 
 /* -------------------------------------------- Phone and tablet Home (launcher) */
 
-/* ----------------------------------------------------------- Projects index */
-
-.home-window .projects-index .work-intro h1 {
-  font-size: clamp(2rem, 3.6cqw, 2.9rem) !important;
-  font-weight: 600 !important;
-  letter-spacing: -.035em !important;
-  line-height: 1.05 !important;
-  max-width: none !important;
-}
-
-/* The index opens like a document: its title, then a short abstract beneath it. No split hero. */
-.home-window .projects-index { padding-top: clamp(20px, 3cqw, 32px) !important; }
-
-.home-window .projects-index .work-intro {
-  align-items: start;
-  grid-template-columns: minmax(0, 1fr) !important;
-  margin-bottom: clamp(18px, 2.4cqw, 28px) !important;
-  row-gap: 8px !important;
-}
-
-.home-window .projects-index .work-intro > p:last-child {
-  align-self: start;
-  color: var(--ink-secondary);
-  font-size: 1rem;
-  margin: 0;
-  max-width: 64ch !important;
-}
-
-.editorial-work-list {
-  display: grid;
-  gap: 22px;
-  grid-template-columns: minmax(0, 1fr);
-  padding-top: 10px;
-}
-
-.editorial-work-list::before { display: none !important; }
-
-/* The three cases are case files, the same objects as on the desktop: one boundary, a folder
- * tab, the schematic printed on the paper beside the account. Uniform rows, no featured card,
- * so the index reads as an archive rather than a landing page. */
-.case-entry {
-  background: var(--raised);
-  border: 1px solid var(--line-ink);
-  border-radius: 0;
-  box-shadow: var(--object-shadow);
-  color: var(--ink);
-  display: grid;
-  min-inline-size: 0;
-  position: relative;
-  text-decoration: none;
-}
-
-/* The tab is part of the file: it overlaps the file's top edge, so no line runs beneath it. */
-.case-entry::before {
-  background: var(--raised);
-  block-size: 11px;
-  border: 1px solid var(--line-ink);
-  border-bottom: 0;
-  box-shadow: inset 1px 1px 0 #ffffff;
-  box-sizing: border-box;
-  content: "";
-  inline-size: 7.5rem;
-  inset-block-start: -11px;
-  inset-inline-start: -1px;
-  position: absolute;
-}
-
-.case-entry:hover { box-shadow: var(--object-shadow-lifted); }
-.case-entry:active { box-shadow: none; transform: translate(2px, 2px); }
-.case-entry:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-
-.case-entry-cover {
-  background: transparent;
-  border-bottom: 1px solid var(--border);
-  display: grid;
-  padding: clamp(10px, 2cqw, 18px) clamp(12px, 2.4cqw, 22px);
-  place-items: center;
-}
-
-.case-entry-cover .case-cover {
-  block-size: auto;
-  display: block;
-  inline-size: 100%;
-  max-inline-size: 340px;
-}
-
-.case-entry-cover .case-cover-ground { fill: transparent; }
-
-.case-entry-body {
-  align-content: center;
-  display: grid;
-  gap: 6px;
-  min-inline-size: 0;
-  padding: 16px 20px 18px;
-}
-
-.case-entry-meta {
-  align-items: baseline;
-  color: var(--ink-secondary);
-  display: flex;
-  font-size: .84rem;
-  gap: 8px;
-}
-
-.case-entry-number {
-  color: var(--accent-deep);
-  font-family: var(--font-mono), monospace;
-  font-size: .78rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.case-entry-body > strong {
-  font-size: clamp(1.2rem, 2.1cqw, 1.5rem);
-  font-weight: 650;
-  letter-spacing: -.015em;
-  line-height: 1.2;
-}
-
-.case-entry-summary { color: var(--ink-secondary); font-size: .97rem; line-height: 1.45; max-inline-size: 60ch; }
-
-.case-entry-facts {
-  color: var(--ink-secondary);
-  display: flex;
-  flex-wrap: wrap;
-  font-size: .84rem;
-  gap: 2px 14px;
-  line-height: 1.4;
-  margin-top: 4px;
-}
-
-@container projects-app (min-width: 40rem) {
-  .case-entry { grid-template-columns: minmax(13rem, 21rem) minmax(0, 1fr); }
-  .case-entry .case-entry-cover { border-bottom: 0; border-right: 1px solid var(--border); }
-}
-
-@container projects-app (min-width: 72rem) {
-  /* Wide enough that the schematic reaches 320 px, where its labels read at the 12 px floor. */
-  .case-entry { grid-template-columns: minmax(16rem, 23.5rem) minmax(0, 1fr); }
-  .case-entry-body { padding: 20px 28px; }
-}
-
-/* Narrow (a phone, or a narrow window): three uniform rows that fit the first screen together.
- * Each schematic is shown inside its case, where it is explained, instead of shrunk past
- * reading here. The "Open case" line says what a tap does. */
-@container projects-app (max-width: 39.999rem) {
-  .editorial-work-list { gap: 20px; }
-  .case-entry { box-shadow: none; grid-template-columns: minmax(0, 1fr); }
-  .case-entry::before { inline-size: 5rem; }
-  .case-entry-cover { display: none; }
-  .case-entry-body { gap: 4px; padding: 12px 14px; }
-  .case-entry-body > strong { font-size: 1.12rem; }
-  .case-entry-summary { font-size: .9375rem; }
-  .case-entry-facts { margin-top: 2px; }
-  .home-window .projects-index .work-intro { margin-bottom: 12px !important; }
-}
-
-.case-entry-open {
-  align-items: center;
-  color: var(--accent-deep);
-  display: inline-flex;
-  font: var(--type-button);
-  gap: 2px;
-  margin-top: 8px;
-}
-
-.case-entry-open svg { block-size: 14px; inline-size: 14px; }
-
 /* ------------------------------------------------------ Side projects list */
 
 .github-projects-index {
   background: transparent !important;
   border: 0 !important;
   box-sizing: border-box;
-  margin: clamp(8px, 2cqw, 24px) auto 0 !important;
-  max-inline-size: 88rem;
-  padding: 0 clamp(16px, 4cqw, 64px) !important;
+  margin: 16px 0 0 !important;
+  padding: 0 !important;
 }
 
 .github-projects-index .github-project-count { margin: 0 !important; padding: 0 !important; }
-.home-window .projects-index { padding-bottom: clamp(24px, 4cqw, 44px) !important; }
 
 .github-projects-index .github-projects-heading {
   align-items: baseline;
   border-bottom: 1px solid var(--rule-strong);
   display: flex !important;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   justify-content: space-between;
   margin: 0 !important;
   padding: 0 0 10px !important;
 }
 
 .github-projects-index .github-projects-heading h2 {
-  font-size: 1.2rem !important;
-  font-weight: 650 !important;
-  letter-spacing: -.01em !important;
+  font-size: var(--size-text) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
   margin: 0 !important;
 }
 
@@ -1068,32 +900,6 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
   .github-project-row-updated { display: none; }
 }
 
-/* The hand-off to Experience is a sentence, not a banner. */
-.home-window .editorial-footer {
-  background: transparent !important;
-  border: 0 !important;
-  box-sizing: border-box;
-  color: var(--ink-secondary) !important;
-  display: block !important;
-  font-size: .95rem;
-  margin: clamp(28px, 4cqw, 44px) auto 0 !important;
-  max-inline-size: 88rem;
-  min-block-size: 0 !important;
-  padding: 0 clamp(16px, 4cqw, 64px) clamp(32px, 5cqw, 56px) !important;
-}
-
-.home-window .editorial-footer a {
-  align-items: center;
-  color: var(--ink) !important;
-  display: inline-flex;
-  font-weight: 600;
-  gap: 2px;
-  text-decoration: none;
-}
-
-.home-window .editorial-footer a:hover { color: var(--accent-deep) !important; }
-.home-window .editorial-footer a svg { block-size: 14px; inline-size: 14px; }
-
 /* ------------------------------------------------------------- Phone chrome */
 
 html[data-system-mode="phone"] .portfolio-window > .window-chrome,
@@ -1224,202 +1030,7 @@ html[data-system-mode="tablet"] .case-close-action {
 
 /* The shelf is a floating dock: same icons, same running and focus marks. */
 
-/* -------------------------------------------------------- Experience dossier */
-
-.workspace-experience-window .experience-brief-content { background: var(--doc) !important; }
-
-/* The action bar stays above the dossier as it scrolls, so it is a solid strip: text never
- * shows through it. */
-.workspace-experience-window .experience-brief-utility {
-  background: var(--doc) !important;
-  border-bottom: 1px solid var(--doc-edge);
-  min-height: 56px !important;
-  padding-block: 8px !important;
-}
-
-.experience-brief-actions { gap: 8px !important; }
-
-/* On the narrowest phones "Download CV" takes the width its label needs, and the other two share the rest. */
-@container experience-brief (max-width: 340px) {
-  .experience-brief-actions { grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); }
-  .experience-brief-action { gap: 6px !important; padding-inline: 10px !important; }
-}
-
 /* Experience actions use the shared control family (see "Control family"). */
-
-/* Header: who, in one block. The mark, the name, then three facts on a single line of columns. */
-.workspace-experience-window .experience-brief-intro {
-  align-items: end !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--rule-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  column-gap: clamp(24px, 4cqw, 56px) !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) !important;
-  margin-top: clamp(24px, 4cqw, 44px);
-  padding: 0 0 clamp(20px, 3cqw, 28px) !important;
-}
-
-.workspace-experience-window .experience-brief-heading {
-  align-items: center;
-  border: 0 !important;
-  column-gap: 16px;
-  display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
-  padding: 0 !important;
-}
-
-.experience-brief-mark { block-size: 60px; inline-size: 60px; }
-
-.workspace-experience-window .experience-brief-heading h1 {
-  font-size: clamp(1.9rem, 3.4cqw, 2.6rem) !important;
-  font-weight: 650 !important;
-  letter-spacing: -.03em !important;
-  line-height: 1.05 !important;
-  margin: 0 !important;
-  max-width: none !important;
-}
-
-.workspace-experience-window .experience-brief-summary {
-  background: transparent !important;
-  border: 0 !important;
-  padding: 0 !important;
-}
-
-.workspace-experience-window .experience-brief-facts {
-  display: grid;
-  gap: 10px 28px !important;
-  grid-template-columns: repeat(3, minmax(0, max-content));
-  justify-content: end;
-  margin: 0;
-}
-
-.workspace-experience-window .experience-brief-facts > div {
-  align-content: start;
-  border: 0 !important;
-  display: grid !important;
-  gap: 2px !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  padding: 0 !important;
-}
-
-.workspace-experience-window .experience-brief-facts dt {
-  color: var(--ink-secondary);
-  font: 500 .8rem/1.3 var(--font-body), sans-serif !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.workspace-experience-window .experience-brief-facts dd {
-  font-size: .95rem !important;
-  font-weight: 600;
-  margin: 0;
-  max-width: 26ch;
-}
-
-/* Role history: a timeline. Dates and employer on the rail, the work beside them. */
-.workspace-experience-window .experience-brief-section-heading h2 {
-  font-size: clamp(1.35rem, 2.4cqw, 1.7rem) !important;
-  font-weight: 650 !important;
-  letter-spacing: -.02em !important;
-}
-
-.workspace-experience-window .experience-list {
-  border: 0 !important;
-  display: grid;
-  gap: 0;
-  position: relative;
-}
-
-.workspace-experience-window .experience-entry {
-  background: transparent !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--rule) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  column-gap: clamp(24px, 4cqw, 56px) !important;
-  margin: 0 !important;
-  padding: clamp(18px, 2.6cqw, 26px) 0 !important;
-  position: relative;
-}
-
-.workspace-experience-window .experience-entry:last-child { border-bottom: 0 !important; }
-
-/* Role history is a timeline: a hairline with a square node per role, the current role filled. */
-.workspace-experience-window .experience-entry-meta {
-  border-inline-start: 1px solid var(--border);
-  padding-inline-start: 16px;
-  position: relative;
-}
-
-.workspace-experience-window .experience-entry-meta::before {
-  background: var(--raised);
-  block-size: 9px;
-  border: 1px solid var(--line-ink);
-  box-sizing: border-box;
-  content: "";
-  inline-size: 9px;
-  inset-block-start: 5px;
-  inset-inline-start: -5px;
-  position: absolute;
-}
-
-.workspace-experience-window .experience-entry[data-current="true"] .experience-entry-meta::before { background: var(--accent); }
-
-.workspace-experience-window .experience-period {
-  color: var(--ink-secondary) !important;
-  font: 500 .86rem/1.4 var(--font-body), sans-serif !important;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.workspace-experience-window .experience-company {
-  font-family: var(--font-body), sans-serif !important;
-  font-size: 1.04rem !important;
-  font-weight: 650 !important;
-  letter-spacing: -.01em !important;
-}
-
-.workspace-experience-window .experience-entry-meta > span {
-  color: var(--ink-secondary);
-  font: 500 .84rem/1.4 var(--font-body), sans-serif !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.workspace-experience-window .experience-main h3 {
-  font-size: clamp(1.15rem, 2cqw, 1.4rem) !important;
-  font-weight: 650 !important;
-  margin-top: 0 !important;
-}
-
-.workspace-experience-window .experience-scope {
-  color: var(--ink-secondary) !important;
-  font-size: 1rem !important;
-  line-height: 1.5 !important;
-}
-
-.workspace-experience-window .experience-details { color: var(--ink-secondary); font-size: .9375rem; }
-
-/* A public name inside a line reads as a link; it stays whole, so its touch target is one piece. */
-.workspace-experience-window .experience-details a {
-  color: var(--accent-deep);
-  position: relative;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
-}
-
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .workspace-experience-window .experience-details a::after {
-  block-size: 44px;
-  content: "";
-  inset-block-start: calc(50% - 22px);
-  inset-inline: 0;
-  position: absolute;
-}
 
 /* A role with a public site carries a glimpse of the work on it, then one link out. */
 .workspace-experience-window .experience-glimpse {
@@ -1496,146 +1107,8 @@ html[data-system-mode="tablet"] .workspace-experience-window .experience-glimpse
   .site-showcase:not([data-compact]) .site-showcase-samples li[data-shape="tall"] img { aspect-ratio: 780 / 1400; block-size: auto; }
 }
 
-/* Scope: a two-column table of what has been used where. */
-.workspace-experience-window .scope-map { border: 0 !important; display: grid; gap: 0; }
-
-.workspace-experience-window .scope-row {
-  align-items: baseline;
-  border: 0 !important;
-  border-bottom: 1px solid var(--rule) !important;
-  display: grid !important;
-  gap: 4px 24px !important;
-  grid-template-columns: minmax(96px, 140px) minmax(0, 1fr) !important;
-  min-height: 0 !important;
-  padding: 10px 0 !important;
-}
-
-.workspace-experience-window .scope-row > strong {
-  color: var(--ink-secondary);
-  font: 500 .86rem/1.4 var(--font-body), sans-serif !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.workspace-experience-window .scope-row > p {
-  color: var(--ink) !important;
-  font-size: .95rem !important;
-  line-height: 1.45 !important;
-  margin: 0 !important;
-}
-
-/* Education, certification and languages: the same hairline rows as the scope table below them. */
-.workspace-experience-window .credentials-list { list-style: none; margin: 0; padding: 0; }
-.workspace-experience-window .credentials-list > li { border-block-end: 1px solid var(--rule); color: var(--ink); font-size: .95rem; line-height: 1.45; padding-block: 10px; }
-
-/* Principles: a numbered list, read as the engineer's own rules. */
-.workspace-experience-window .principles-list {
-  border: 0 !important;
-  counter-reset: none;
-  display: grid;
-  gap: 0;
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 64ch;
-}
-
-.workspace-experience-window .principles-list > li {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  display: grid !important;
-  font-size: 1rem;
-  gap: 14px;
-  grid-template-columns: 2ch minmax(0, 1fr) !important;
-  line-height: 1.5;
-  margin: 0 !important;
-  padding: 8px 0 !important;
-}
-
-.workspace-experience-window .principles-list > li > span {
-  color: var(--accent-deep) !important;
-  font-family: var(--font-mono), monospace;
-  font-size: .86rem !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.workspace-experience-window .experience-work-handoff {
-  background: transparent !important;
-  border-top: 1px solid var(--rule) !important;
-  color: var(--ink-secondary) !important;
-  display: block !important;
-  font-size: .95rem;
-  margin-top: clamp(24px, 4cqw, 40px);
-  padding: 16px 0 0 !important;
-}
-
-.workspace-experience-window .experience-work-handoff a {
-  align-items: center;
-  color: var(--ink) !important;
-  display: inline-flex;
-  font-weight: 600;
-  gap: 2px;
-  text-decoration: none;
-}
-
-.workspace-experience-window .experience-work-handoff a:hover { color: var(--accent-deep) !important; }
-.workspace-experience-window .experience-work-handoff a svg { block-size: 14px; inline-size: 14px; }
-
 /* The name and three facts share one line only when the facts fit without wrapping; otherwise
  * the facts sit in one left-aligned row under the name. */
-@container experience-brief (max-width: 75rem) {
-  .workspace-experience-window .experience-brief-intro { align-items: start !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: 18px; }
-  .workspace-experience-window .experience-brief-facts { justify-content: start; }
-}
-
-@container experience-brief (max-width: 640px) {
-  .workspace-experience-window .experience-brief-heading { column-gap: 14px; grid-template-columns: 48px minmax(0, 1fr); }
-  .experience-brief-mark { block-size: 48px; inline-size: 48px; }
-  .workspace-experience-window .experience-brief-facts { grid-template-columns: minmax(0, 1fr); }
-  .workspace-experience-window .scope-row { grid-template-columns: minmax(0, 1fr) !important; }
-  .workspace-experience-window .experience-entry { grid-template-columns: minmax(0, 1fr) !important; row-gap: 12px !important; }
-
-  .workspace-experience-window .experience-entry-meta {
-    display: grid !important;
-    gap: 2px !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    justify-items: start;
-  }
-
-  .workspace-experience-window .experience-entry-meta > * { grid-column: 1 !important; grid-row: auto !important; text-align: start !important; }
-
-}
-
-/* The roles stack where the older stylesheet stacks them (a container under 720px). */
-@container (max-width: 720px) {
-  /* Stacked, a role reads as the tablet's Home lists it: the title first, then one line of company,
-   * dates and stage, the timeline running down the whole role with its node beside the title. */
-  .workspace-experience-window .experience-entry { border-inline-start: 1px solid var(--border) !important; padding-inline-start: 16px !important; row-gap: 4px !important; }
-  .workspace-experience-window .experience-main { display: contents; }
-  .workspace-experience-window .experience-main h3 { order: -1; position: relative; }
-  .workspace-experience-window .experience-main h3::before {
-    background: var(--raised);
-    block-size: 9px;
-    border: 1px solid var(--line-ink);
-    box-sizing: border-box;
-    content: "";
-    inline-size: 9px;
-    inset-block-start: .5em;
-    inset-inline-start: -21px;
-    position: absolute;
-  }
-  .workspace-experience-window .experience-entry[data-current="true"] .experience-main h3::before { background: var(--accent); }
-  .workspace-experience-window .experience-entry-meta {
-    border-inline-start: 0;
-    column-gap: 0 !important;
-    display: flex !important;
-    flex-wrap: wrap;
-    margin-block-end: 6px;
-    padding-inline-start: 0;
-  }
-  .workspace-experience-window .experience-entry-meta::before { display: none; }
-  .workspace-experience-window .experience-entry-meta > .experience-company { font-size: .92rem !important; order: -1; }
-  .workspace-experience-window .experience-entry-meta > :not(.experience-company)::before { color: var(--ink-secondary); content: "\00a0·\00a0"; }
-}
 
 html[data-system-mode="computer"] .window-management-menu {
   background: transparent !important;
@@ -1815,6 +1288,10 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
   html[data-system-mode="phone"] .contact-directory > li.contact-primary { gap: 8px; margin-block-end: 12px; }
   html[data-system-mode="phone"] .contact-directory > li:not(.contact-primary) { min-block-size: 0; padding-block: 5px !important; }
 }
+
+/* Screen reader texts are absolute. Held by their scroller they scroll with it; held by the window
+ * they hang below it, and scrollIntoView then shifts the whole window's content. */
+:is(.experience-brief-content, .github-project-preview, .product-links-app-content, .evidence-route-content) { position: relative; }
 
 /* ------------------------------------------------------- Product catalogue */
 
@@ -2150,189 +1627,11 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 
 /* Opening: the failure and its constraint, the situation in prose, the decision marked once,
  * and the case's own schematic beside it. */
-.selected-work-window .case-intro {
-  align-items: start !important;
-  column-gap: clamp(32px, 5cqw, 72px) !important;
-  display: grid !important;
-  grid-template-areas: "thesis" "figure" "story" !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  min-height: 0 !important;
-  padding-block: clamp(28px, 5cqw, 56px) clamp(20px, 3cqw, 32px) !important;
-  row-gap: clamp(20px, 3cqw, 32px) !important;
-}
-
-.selected-work-window .case-thesis { grid-area: thesis; margin: 0 !important; max-width: none !important; }
-
-.selected-work-window .case-thesis h1 {
-  font-size: clamp(2rem, 3.8cqw, 3.15rem) !important;
-  font-weight: 650 !important;
-  letter-spacing: -.03em !important;
-  line-height: 1.06 !important;
-  margin: 0 !important;
-  max-width: 19ch !important;
-  text-wrap: balance;
-}
-
-.selected-work-window .case-consequence {
-  color: var(--ink-secondary) !important;
-  font-size: clamp(1.08rem, 1.6cqw, 1.3rem) !important;
-  font-weight: 500 !important;
-  letter-spacing: -.005em !important;
-  line-height: 1.4 !important;
-  margin: 14px 0 0 !important;
-  max-width: 38ch !important;
-  text-wrap: pretty;
-}
-
-.case-narrative { display: grid; gap: 18px; grid-area: story; grid-template-columns: minmax(0, 1fr); max-width: 62ch; }
-
-.case-situation {
-  color: var(--ink-secondary);
-  font-size: 1.04rem;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* The decision is marked once, with the designed path's lamp, not with a coloured bar. */
-.case-decision-line {
-  color: var(--ink);
-  font-size: 1.08rem;
-  font-weight: 600;
-  line-height: 1.45;
-  margin: 0;
-}
-
-.case-decision-line > span {
-  align-items: center;
-  color: var(--designed);
-  display: flex;
-  font-size: .8rem;
-  font-weight: 600;
-  gap: 7px;
-  margin-bottom: 3px;
-}
-
-.case-decision-line > span::before { background: var(--designed); block-size: 10px; border: 1px solid var(--line-ink); content: ""; flex: none; inline-size: 10px; }
-
-.selected-work-window .case-figure {
-  grid-area: figure;
-  margin: 0;
-  max-inline-size: 460px;
-}
-
-.selected-work-window .case-figure .case-cover {
-  background: #ffffff;
-  block-size: auto;
-  border: 1px solid var(--doc-edge);
-  border-radius: 2px;
-  display: block;
-  inline-size: 100%;
-}
-
-.selected-work-window .case-figure figcaption {
-  color: var(--ink-secondary);
-  font-size: .78rem;
-  margin-top: 8px;
-}
-
-@container selected-work (min-width: 56rem) {
-  .selected-work-window .case-intro {
-    grid-template-areas: "thesis figure" "story figure" !important;
-    grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr) !important;
-  }
-
-  .selected-work-window .case-figure { align-self: center; inline-size: min(100%, 26rem); justify-self: end; }
-}
 
 .selected-work-window .interaction-title {
   font-size: clamp(1.4rem, 2.2cqw, 1.8rem) !important;
   font-weight: 650 !important;
   letter-spacing: -.02em !important;
-}
-
-/* Result: the conclusion first, then the two paths, then what the lab does not prove. */
-.selected-work-window .case-result {
-  border: 0 !important;
-  column-gap: clamp(24px, 4cqw, 48px) !important;
-  display: grid !important;
-  grid-template-areas: "note note" "baseline designed" "limits limits" !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  padding-block: clamp(32px, 5cqw, 56px) clamp(16px, 2cqw, 24px) !important;
-  row-gap: 18px !important;
-}
-
-.selected-work-window .case-result > .case-result-note {
-  color: var(--ink) !important;
-  font-size: clamp(1.3rem, 2.3cqw, 1.75rem) !important;
-  font-weight: 650 !important;
-  grid-area: note;
-  letter-spacing: -.02em !important;
-  line-height: 1.25 !important;
-  margin: 0 !important;
-  max-width: 30ch !important;
-  text-wrap: balance;
-}
-
-/* The two paths carry lamps in their meaning colours beside their labels. */
-.selected-work-window .case-result > div {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  display: grid;
-  gap: 3px;
-  padding: 0 !important;
-}
-
-.selected-work-window .case-result > div[data-path="baseline"] { grid-area: baseline; }
-.selected-work-window .case-result > div[data-path="designed"] { grid-area: designed; }
-
-.selected-work-window .case-result > div > span {
-  align-items: center;
-  color: var(--ink-secondary) !important;
-  display: flex;
-  font: 500 .86rem/1.3 var(--font-body), sans-serif !important;
-  gap: 7px;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.selected-work-window .case-result > div > span::before { background: var(--adverse); block-size: 10px; border: 1px solid var(--line-ink); content: ""; flex: none; inline-size: 10px; }
-.selected-work-window .case-result > div[data-path="designed"] > span::before { background: var(--designed); }
-/* Case 03 shows one system, not a comparison: its rows take the tone of what they report. */
-.selected-work-window .case-result > div[data-tone="confirmed"] > span::before { background: var(--confirmed); }
-.selected-work-window .case-result > div[data-tone="uncertain"] > span::before { background: var(--uncertain); }
-.selected-work-window .case-result > div[data-tone="adverse"] > span::before { background: var(--adverse); }
-.selected-work-window .case-result > div > strong { padding-inline-start: 17px; }
-
-.selected-work-window .case-result > div > strong {
-  font: 650 1.08rem/1.3 var(--font-body), sans-serif !important;
-}
-
-.case-limits {
-  border-top: 1px solid var(--rule);
-  color: var(--ink-secondary);
-  font-size: .95rem;
-  grid-area: limits;
-  line-height: 1.55;
-  margin: 6px 0 0;
-  max-width: 72ch;
-  padding-top: 14px;
-}
-
-.selected-work-window .case-result > .case-limits > span {
-  color: var(--ink) !important;
-  display: inline !important;
-  font: 600 .95rem/1.55 var(--font-body), sans-serif !important;
-  letter-spacing: 0 !important;
-  margin-inline-end: 8px;
-  text-transform: none !important;
-}
-
-@container selected-work (max-width: 41.999rem) {
-  .selected-work-window .case-result {
-    grid-template-areas: "note" "baseline" "designed" "limits" !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
 }
 
 /* Evidence: exhibits are real screenshots, so they keep a physical frame. */
@@ -2364,9 +1663,9 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 .selected-work-window .evidence-view { color: var(--accent-deep) !important; font-size: .86rem !important; font-weight: 600; }
 
 .selected-work-window .evidence-intro h2 {
-  font-size: clamp(1.5rem, 2.6cqw, 2.1rem) !important;
+  font-size: var(--size-heading) !important;
   font-weight: 650 !important;
-  letter-spacing: -.025em !important;
+  letter-spacing: -.015em !important;
 }
 
 .selected-work-window .solid-link,
@@ -2379,25 +1678,6 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 }
 
 .selected-work-window .solid-link:hover { background: var(--accent-deep) !important; }
-
-/* Title-bar actions match the flat window controls. */
-.case-preview-titlebar-actions .case-back-action {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 2px!important;
-  box-shadow: none !important;
-  color: var(--ink-secondary) !important;
-  font-family: var(--font-body), sans-serif !important;
-  font-size: .84rem !important;
-  font-weight: 600;
-  gap: 4px;
-  letter-spacing: 0 !important;
-  min-height: 32px !important;
-  padding-inline: 8px 10px !important;
-  text-transform: none !important;
-}
-
-.case-preview-titlebar-actions .case-back-action:hover { background: rgb(42 36 51 / 9%) !important; }
 
 /* ---------------------------------------------------------- Evidence viewer */
 
@@ -2517,7 +1797,6 @@ html[data-system-mode="computer"] .desktop-identity-actions > * {
 }
 
 /* Phone case header: Back already returns to the list, and one title line is enough. */
-html[data-system-mode="phone"] .case-preview-titlebar-actions { display: none !important; }
 html[data-system-mode="phone"] .window-chrome .window-location:has(strong) .micro-label { display: none !important; }
 
 html[data-system-mode="phone"] .window-chrome .window-location strong {
@@ -2573,16 +1852,6 @@ html[data-system-mode="computer"] .evidence-sheet[data-snap] {
 }
 
 .selected-work-window .evidence-card > .evidence-number { padding-top: 14px !important; }
-
-/* Dossier rhythm: sections separate by a clear step, not by a screen of empty paper. */
-.workspace-experience-window .experience-brief-section {
-  padding-block: clamp(28px, 4cqw, 44px) 0 !important;
-}
-
-.workspace-experience-window .experience-brief-section-heading {
-  margin: 0 0 clamp(8px, 1.4cqw, 14px) !important;
-  padding: 0 !important;
-}
 
 .product-links-app-content { padding-top: 0 !important; }
 .product-links-intro { margin-bottom: 16px !important; }
@@ -2656,17 +1925,6 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .claim-evidence
 /* Exhibit labels: identifiers stay mono, at reading size. */
 .selected-work-window .evidence-card .evidence-number { font-size: .8rem !important; }
 
-.workspace-experience-window .experience-brief-facts {
-  display: flex !important;
-  flex-wrap: wrap;
-  gap: 12px 32px !important;
-}
-
-.workspace-experience-window .experience-brief-facts > div { flex: 0 1 auto; min-inline-size: 9rem; }
-
-.workspace-experience-window .experience-brief-section { row-gap: 4px !important; }
-.workspace-experience-window .experience-list > .experience-entry:first-child { padding-top: 12px !important; }
-
 /* App icons carry their own fills and strokes; legacy system-bar rules that stroke every SVG
  * must not reach them. */
 svg.app-icon,
@@ -2695,24 +1953,16 @@ svg.owner-mark {
 .evidence-sheet-head .window-location strong,
 .evidence-sheet-head > div > p:last-child,
 .evidence-stage-label,
-.experience-brief-facts dt,
-.experience-brief-heading > p,
-.experience-company,
-.experience-entry-meta > span,
-.experience-period,
 .github-project-count,
 .github-project-image-fallback small,
 .github-project-preview-figure figcaption,
 .github-project-preview-intro > div > p,
 .github-project-preview-intro dt,
-.mobile-outcome-strip strong,
 .product-link-group > h2,
 .product-links-count,
 .product-links-intro > p,
 .product-links-list small,
 .product-links-search label,
-.projects-index-heading > p,
-.scope-row > span,
 .selected-work-window .case-progress a > b,
 .solid-link,
 .system-active-app,
@@ -2733,7 +1983,6 @@ svg.owner-mark {
 
 .github-project-switcher > span,
 .system-status time span,
-.case-entry-number,
 .evidence-number { font-variant-numeric: tabular-nums; }
 
 body { font-feature-settings: "kern" 1; text-rendering: optimizeLegibility; }
@@ -2812,7 +2061,7 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
 }
 
 .instrument-plate-name { align-items: baseline; color: var(--ink-secondary); display: flex; font: var(--type-caption); gap: 8px; margin: 0; }
-.instrument-plate-name span { color: var(--ink); font: var(--type-mono); }
+.instrument-plate-name span { color: var(--ink); }
 .instrument-plate-name small { font: var(--type-caption); }
 
 .instrument-technical {
@@ -3595,7 +2844,7 @@ html[data-system-mode="phone"] .system-recents-list::-webkit-scrollbar { display
 /* Every button in the system is one of two bevelled controls. Secondary: light, raised, ink
  * border. Primary: solid accent with white text. Both press in on activation and show a plain
  * focus ring; none are gradients, pills, or glossy. */
-:is(.home-action, .contact-directory-action, .experience-brief-action, .product-marketplace-link, .github-project-actions .inline-link, .evidence-original, .evidence-zoom, .case-preview-titlebar-actions .case-back-action, .product-links-search button, .github-project-switcher button, .solid-link, .system-recents > header > button) {
+:is(.home-action, .contact-directory-action, .product-marketplace-link, .github-project-actions .inline-link, .evidence-original, .evidence-zoom, .product-links-search button, .github-project-switcher button, .solid-link, .system-recents > header > button) {
   align-items: center;
   background: var(--raised) !important;
   border: 1px solid var(--line-ink) !important;
@@ -3614,7 +2863,7 @@ html[data-system-mode="phone"] .system-recents-list::-webkit-scrollbar { display
   text-transform: none !important;
 }
 
-:is(.desktop-identity-primary, .home-action:first-child, .contact-directory-action.is-primary, .experience-brief-action.is-primary, .github-project-actions .primary-action) {
+:is(.desktop-identity-primary, .home-action:first-child, .contact-directory-action.is-primary, .github-project-actions .primary-action) {
   align-items: center;
   background: var(--accent-action) !important;
   border: 1px solid var(--line-ink) !important;
@@ -3633,29 +2882,29 @@ html[data-system-mode="phone"] .system-recents-list::-webkit-scrollbar { display
   text-transform: none !important;
 }
 
-:is(.home-action, .contact-directory-action, .experience-brief-action, .product-marketplace-link, .github-project-actions .inline-link, .evidence-original, .evidence-zoom:not(:disabled), .case-preview-titlebar-actions .case-back-action, .product-links-search button, .github-project-switcher button, .solid-link, .system-recents > header > button):hover { background: var(--surface-2) !important; }
+:is(.home-action, .contact-directory-action, .product-marketplace-link, .github-project-actions .inline-link, .evidence-original, .evidence-zoom:not(:disabled), .product-links-search button, .github-project-switcher button, .solid-link, .system-recents > header > button):hover { background: var(--surface-2) !important; }
 
-:is(.desktop-identity-primary, .home-action:first-child, .contact-directory-action.is-primary, .experience-brief-action.is-primary, .github-project-actions .primary-action):hover { background: var(--accent-deep) !important; }
+:is(.desktop-identity-primary, .home-action:first-child, .contact-directory-action.is-primary, .github-project-actions .primary-action):hover { background: var(--accent-deep) !important; }
 
-:is(.home-action, .contact-directory-action, .experience-brief-action, .product-marketplace-link, .github-project-actions .inline-link, .evidence-original, .evidence-zoom:not(:disabled), .case-preview-titlebar-actions .case-back-action, .product-links-search button, .github-project-switcher button, .solid-link, .system-recents > header > button):active {
+:is(.home-action, .contact-directory-action, .product-marketplace-link, .github-project-actions .inline-link, .evidence-original, .evidence-zoom:not(:disabled), .product-links-search button, .github-project-switcher button, .solid-link, .system-recents > header > button):active {
   background: var(--recessed) !important;
   box-shadow: var(--bevel-inset) !important;
   transform: translate(1px, 1px);
 }
 
-:is(.desktop-identity-primary, .home-action:first-child, .contact-directory-action.is-primary, .experience-brief-action.is-primary, .github-project-actions .primary-action):active {
+:is(.desktop-identity-primary, .home-action:first-child, .contact-directory-action.is-primary, .github-project-actions .primary-action):active {
   background: var(--accent-deep) !important;
   box-shadow: var(--bevel-primary-inset) !important;
   transform: translate(1px, 1px);
 }
 
-:is(.home-action, .contact-directory-action, .experience-brief-action, .product-marketplace-link, .evidence-original, .evidence-zoom, .desktop-identity-primary, .solid-link, .case-back-action):focus-visible {
+:is(.home-action, .contact-directory-action, .product-marketplace-link, .evidence-original, .evidence-zoom, .desktop-identity-primary, .solid-link):focus-visible {
   outline: 2px solid var(--focus) !important;
   outline-offset: 2px;
 }
 
 /* Phone and tablet controls keep a 44 px target while staying visually compact. */
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.home-action, .contact-directory-action, .experience-brief-action, .product-marketplace-link, .evidence-original, .evidence-zoom, .solid-link) { min-block-size: 44px !important; }
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.home-action, .contact-directory-action, .product-marketplace-link, .github-project-actions > a, .github-project-switcher button, .evidence-original, .evidence-zoom, .solid-link) { min-block-size: 44px !important; }
 
 /* ==================================================================== Tablet */
 
@@ -3726,10 +2975,10 @@ html[data-system-mode="tablet"] .contact-window-layer { inset: var(--os-topbar) 
   }
 }
 
-html[data-system-mode="tablet"] :is(.portfolio-window, .contact-window) > .window-chrome .window-control-cluster,
-html[data-system-mode="tablet"] .case-preview-titlebar-actions { display: none !important; }
+html[data-system-mode="tablet"] :is(.portfolio-window, .contact-window) > .window-chrome .window-control-cluster { display: none !important; }
 
-html[data-system-mode="tablet"] .window-compact-back-action {
+/* The way back: the name of the list as a key, at the left of the title bar. */
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action {
   align-items: center;
   background: var(--raised) !important;
   border: 1px solid var(--line-ink) !important;
@@ -3746,17 +2995,21 @@ html[data-system-mode="tablet"] .window-compact-back-action {
   padding: 0 12px 0 6px !important;
 }
 
-html[data-system-mode="tablet"] .window-compact-back-action svg { block-size: 18px; fill: none; inline-size: 18px; stroke: currentColor; stroke-width: 2; }
-html[data-system-mode="tablet"] .window-compact-back-action:active { background: var(--recessed) !important; box-shadow: var(--bevel-inset) !important; transform: translate(1px, 1px); }
-html[data-system-mode="tablet"] .window-compact-back-action:focus-visible { outline: 2px solid #ffffff !important; outline-offset: 2px; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action svg { block-size: 18px; fill: none; inline-size: 18px; stroke: currentColor; stroke-width: 2; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:active { background: var(--recessed) !important; box-shadow: var(--bevel-inset) !important; transform: translate(1px, 1px); }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:focus-visible { outline: 2px solid #ffffff !important; outline-offset: 2px; }
+/* On a computer it is as low as the window's other keys, and answers a little outside its edge. */
+html[data-system-mode="computer"] .window-compact-back-action { block-size: 24px; cursor: default; font: var(--type-system) !important; margin-inline-end: 10px; min-block-size: 24px; padding: 0 8px 0 4px !important; position: relative; }
+html[data-system-mode="computer"] .window-compact-back-action::before { content: ""; inset: -6px -4px; position: absolute; }
+html[data-system-mode="computer"] .window-compact-back-action svg { block-size: 14px; inline-size: 14px; }
 /* A title bar's white focus ring is for the active blue bar; on an inactive grey bar it turns ink, so
  * it never drops to 1.4:1 (focus normally activates the window first; this covers the moment between). */
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window, .selected-work-window, .evidence-sheet):not([data-window-state="active"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):focus-visible > span,
-html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window, .selected-work-window, .evidence-sheet):not([data-window-state="active"]) :is(.window-management-menu > summary, .window-compact-back-action, .window-chrome .case-back-action):focus-visible { outline-color: var(--ink) !important; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window, .selected-work-window, .evidence-sheet):not([data-window-state="active"]) :is(.window-management-menu > summary, .window-compact-back-action):focus-visible { outline-color: var(--ink) !important; }
 .window-compact-back-text { display: none; }
-html[data-system-mode="tablet"] .window-compact-back-text { display: inline; }
-html[data-system-mode="tablet"] .window-chrome .window-location:has(strong) .micro-label { display: none !important; }
-html[data-system-mode="tablet"] .window-chrome .window-location strong::before { content: none !important; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-text { display: inline; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action + .window-location .micro-label { display: none !important; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action + .window-location strong::before { content: none !important; }
 
 /* The status bar keeps the date and time on every tablet surface. */
 .system-status-date { display: none; }
@@ -3814,9 +3067,6 @@ html[data-system-mode="tablet"] .contact-window-body {
 
 
 /* ============================================================ Case reading */
-
-/* Where the visitor is in the set of cases: sequence, not an eyebrow. */
-.case-position { color: var(--ink-secondary); font: var(--type-label); margin: 0 0 8px; }
 
 /* On a phone the instrument runs edge to edge, so its display gets the whole screen width; it
  * keeps its nameplate and its top and bottom edges. */
@@ -3981,24 +3231,6 @@ html[data-system-mode="computer"] .window-chrome :is(.window-close-action, .evid
   padding: 4px 5px !important;
 }
 
-/* Document actions in the bar are compact text keys, not full toolbar buttons. */
-html[data-system-mode="computer"] .window-chrome .case-preview-titlebar-actions .case-back-action {
-  background: var(--raised) !important;
-  border: 1px solid var(--line-ink) !important;
-  box-shadow: var(--bevel-raised) !important;
-  color: var(--ink) !important;
-  font: var(--type-system) !important;
-  min-block-size: 24px !important;
-  block-size: 24px !important;
-  padding: 0 8px 0 4px !important;
-}
-
-html[data-system-mode="computer"] .window-chrome .case-preview-titlebar-actions .case-back-action:active {
-  background: var(--recessed) !important;
-  box-shadow: var(--bevel-inset) !important;
-  transform: translate(1px, 1px);
-}
-
 /* ============================================ Attached evidence on desktop */
 
 /* On a desktop, attached evidence is a child window over its case: the case and the desktop stay
@@ -4008,24 +3240,6 @@ html[data-system-mode="computer"] .evidence-dialog .evidence-scrim { background:
 
 
 /* ======================================================== Phone refinements */
-
-/* Projects index on a narrow container: the title, one line of abstract, and the three case
- * files fit the first phone screen together. How to use a case is said by each file's "Open
- * case", so the second sentence of the abstract folds away here. */
-html[data-system-mode="phone"] .home-window .editorial-work.projects-index { padding-top: 18px !important; }
-
-@container projects-app (max-width: 39.999rem) {
-  .home-window .projects-index .work-intro h1 { font-size: 1.5rem !important; letter-spacing: -.02em !important; }
-  .home-window .projects-index .work-intro > p:last-child { font-size: .94rem; line-height: 1.45; }
-  .work-intro-how { display: none; }
-  .editorial-work-list { gap: 18px; }
-
-  /* The stack and "Open case" share the file's last line. */
-  .case-entry-body { column-gap: 12px; grid-template-columns: minmax(0, 1fr) auto; }
-  .case-entry-body > :is(.case-entry-meta, strong, .case-entry-summary) { grid-column: 1 / -1; }
-  .case-entry-facts { align-self: center; margin-top: 4px; }
-  .case-entry-open { align-self: center; justify-self: end; margin-top: 4px; }
-}
 
 /* Phone Home: when the screen is tall enough, each case row carries its consequence line, so
  * the band above the launcher explains the work instead of showing empty wallpaper. Measured in
@@ -4098,13 +3312,6 @@ html[data-system-mode="phone"] .contact-directory > li:not(.contact-primary):has
 html[data-system-mode="phone"] .contact-directory > li:not(.contact-primary):has(.contact-directory-action:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
 html[data-system-mode="phone"] .contact-directory > li:not(.contact-primary) .contact-directory-action:focus-visible { outline: none !important; }
 
-/* Experience on a narrow container: the name is a heading, not a poster, so the facts and the
- * role history start on the first screen. */
-@container experience-brief (max-width: 640px) {
-  .workspace-experience-window .experience-brief-heading h1 { font-size: 1.6rem !important; }
-  .workspace-experience-window .experience-brief-intro { margin-top: 20px; }
-}
-
 /* The phone's Back rests disabled on Home, where nothing is behind it. */
 html[data-system-mode="phone"] .phone-system-navigation button:disabled { cursor: not-allowed; }
 html[data-system-mode="phone"] .phone-system-navigation button:disabled svg { stroke: var(--border) !important; }
@@ -4173,8 +3380,8 @@ html[data-system-mode="phone"] .evidence-stage:not([data-zoomed]) .evidence-imag
 }
 
 /* Touch targets on phone and tablet: links that stand on their own line and the search field
- * reach 44 px; the case panel's "All projects" does too wherever Home has the height for it. */
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.github-projects-github-link, .home-window .editorial-footer a, .workspace-experience-window .experience-work-handoff a, .contact-primary .contact-channel > a) {
+ * reach 44 px; the case panel's heading does too wherever Home has the height for it. */
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.github-projects-github-link, .contact-primary .contact-channel > a) {
   align-items: center;
   display: inline-flex !important;
   min-block-size: 44px;
@@ -4190,8 +3397,6 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .product-links-
 /* A phone turned sideways has width but little height: the Projects index keeps its heading
  * compact, and attached evidence puts its account beside a screenshot fitted to the height. */
 @media (orientation: landscape) and (max-height: 500px) {
-  html[data-system-mode="phone"] .home-window .projects-index .work-intro h1 { font-size: 1.5rem !important; }
-  html[data-system-mode="phone"] .work-intro-how { display: none; }
 
   html[data-system-mode="phone"] .evidence-sheet-content {
     align-items: start;
@@ -4619,10 +3824,10 @@ html[data-system-mode="computer"] .desktop-object[data-dragging="true"] :is(.cas
 /* Touched: a card or row sinks a little the moment a finger lands and springs back as it lifts; a
  * Home icon darkens, as an iPhone's does. (On an iPhone a page only shows :active once something
  * listens for touches; the shell does.) */
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .case-entry, .selected-work-window .evidence-card, .home-action) {
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .selected-work-window .evidence-card, .home-action) {
   transition: background-color 200ms ease-out, scale var(--spring-pop-duration) var(--spring-pop);
 }
-html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .case-entry, .selected-work-window .evidence-card, .home-action):active {
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .selected-work-window .evidence-card, .home-action):active {
   scale: .97;
   transition: background-color 0s, scale 100ms ease-out;
 }
@@ -4690,7 +3895,7 @@ html[data-system-mode="phone"] .phone-system-navigation, html[data-system-mode="
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .case-entry, .selected-work-window .evidence-card, .home-action):active { scale: none; }
+  html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .selected-work-window .evidence-card, .home-action):active { scale: none; }
 }
 
 /* Until the page hydrates and sets data-workspace-paired, a direct link shows its app without Home on top. */

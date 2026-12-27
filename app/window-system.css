@@ -494,22 +494,12 @@ body {
   display: none !important;
 }
 
-.case-preview-titlebar-actions {
-  display: flex;
-  gap: 6px;
-}
-
 @media (min-width: 761px) {
   .portfolio-window-chrome,
   .case-workspace-chrome,
   .contact-titlebar,
   .evidence-sheet-head {
     touch-action: none;
-  }
-
-  .selected-work-window .case-thesis h1 {
-    font-size: clamp(3.4rem, 6vw, 6.6rem) !important;
-    line-height: .92 !important;
   }
 }
 
@@ -533,26 +523,6 @@ body {
 @media (min-width: 761px) {
   @container (max-width: 780px) {
 
-    .home-window .editorial-work {
-      padding: 4rem 24px !important;
-    }
-
-    .home-window .work-intro {
-      gap: 1rem !important;
-      grid-template-columns: minmax(0, 1fr) !important;
-      margin-bottom: 2.5rem !important;
-    }
-
-    .home-window .work-intro h2 {
-      font-size: clamp(3rem, 11cqw, 4.8rem) !important;
-      max-width: 8ch;
-    }
-
-    .home-window .work-intro > p:last-child {
-      align-self: auto !important;
-      max-width: 32rem !important;
-    }
-
     .home-window .work-main {
       min-width: 0;
     }
@@ -574,15 +544,6 @@ body {
     .home-window .work-arrow {
       grid-column: 3;
       grid-row: 1 / span 2;
-    }
-
-    .selected-work-window .case-intro {
-      grid-template-columns: minmax(0, 1fr) !important;
-    }
-
-    .selected-work-window .case-thesis h1 {
-      font-size: clamp(3rem, 11cqw, 5rem) !important;
-      overflow-wrap: anywhere;
     }
 
     .selected-work-window .case-interaction {
@@ -659,23 +620,6 @@ body {
   .case-page.selected-work-window[data-window-mode="route"] .case-progress {
     position: sticky !important;
     top: var(--window-chrome-height) !important;
-  }
-
-  .home-window .editorial-work,
-.home-window .editorial-footer {
-    box-sizing: border-box;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    overflow-x: hidden;
-  }
-
-  .home-window .editorial-work {
-    padding-inline: 20px !important;
-  }
-
-  .home-window .editorial-work h2 {
-    font-size: clamp(2.65rem, 14vw, 4.1rem) !important;
-    line-height: .95 !important;
   }
 
   .editorial-home .portfolio-window .portfolio-window-chrome,
@@ -899,58 +843,9 @@ body {
   }
 }
 
-/* The full brief is an internal Experience document, not a second window. */
-.workspace-experience-window .experience-brief-content {
-  margin: 0 auto;
-  max-width: none;
-  padding-bottom: clamp(var(--space-8), 6cqw, var(--space-16));
-  width: 100%;
-}
-
-.workspace-experience-window .experience-brief-content > .brief-section {
-  margin-inline: clamp(var(--space-6), 4cqw, var(--space-16));
-}
-
 .workspace-experience-window[data-active-window="true"] > .portfolio-window-chrome {
   background: var(--paper-raised) !important;
   color: var(--ink);
-}
-
-@container (max-width: 980px) {
-
-  .workspace-experience-window .experience-brief-content .brief-summary {
-    max-width: 720px;
-  }
-}
-
-@container (max-width: 720px) {
-  .workspace-experience-window .experience-brief-content > .brief-section {
-    margin-inline: var(--space-6);
-  }
-
-  .workspace-experience-window .experience-brief-content > .brief-section {
-    gap: var(--space-8);
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--space-12);
-  }
-
-  .workspace-experience-window .experience-brief-content .brief-section-heading {
-    margin-bottom: 0;
-    position: static;
-  }
-
-  .workspace-experience-window .experience-brief-content .experience-entry {
-    gap: var(--space-4);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .workspace-experience-window .experience-brief-content .scope-row {
-    grid-template-columns: 28px minmax(0, 1fr);
-  }
-
-  .workspace-experience-window .experience-brief-content .scope-row p {
-    grid-column: 2;
-  }
 }
 
 /* Desktop wallpaper and filing grid */
@@ -2664,24 +2559,6 @@ html[data-system-mode="computer"][data-system-surface="recents"] .contact-window
   width: 16px;
 }
 
-.brief-section-heading {
-  align-self: start;
-  position: sticky;
-  top: calc(var(--window-chrome-height) + var(--space-4));
-}
-
-.brief-section-heading h2 {
-  font-size: clamp(1.25rem, 2vw, 1.8rem);
-  font-weight: 600;
-  letter-spacing: -.03em;
-  line-height: 1.1;
-}
-
-.home-window .work-intro h2 {
-  font-size: clamp(2.7rem, 5.2cqw, 5.6rem);
-  max-width: 11ch;
-}
-
 .selected-work-window {
   --case-progress-height: 72px;
   scroll-padding-top: calc(var(--window-chrome-height) + var(--case-progress-height) + var(--space-6));
@@ -2749,16 +2626,6 @@ html[data-system-mode="computer"][data-system-surface="recents"] .contact-window
 
 @media (max-width: 760px) {
 
-  .brief-section-heading {
-    margin-bottom: var(--space-8);
-    position: static;
-  }
-
-  .home-window .work-intro h2 {
-    font-size: clamp(2.7rem, 13vw, 4rem);
-    max-width: 10ch;
-  }
-
   .case-replay-action {
     font-size: clamp(.78rem, 4vw, .9rem);
     padding-inline: .85rem;
@@ -2777,28 +2644,6 @@ html[data-system-mode="computer"][data-system-surface="recents"] .contact-window
 
   .evidence-route-content .evidence-hero h1 {
     font-size: clamp(3rem, 14vw, 4.4rem);
-  }
-}
-
-/* Selected work summary window */
-.home-window .work-intro {
-  gap: clamp(1.5rem, 5vw, 6rem);
-  grid-template-columns: minmax(0, 1fr) minmax(260px, .42fr);
-  margin-bottom: clamp(2.5rem, 5vw, 5rem);
-}
-
-.home-window .work-intro > p:last-child {
-  align-self: end;
-  max-width: 28rem;
-}
-
-/* The window is the ancestor container; case-entry cannot query and restyle itself. */
-
-@media (min-width: 761px) {
-  @container (max-width: 780px) {
-    .home-window .work-intro {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 }
 
@@ -3030,9 +2875,6 @@ html[data-system-mode="phone"] .window-control-cluster {
   }
 
   /* The chrome sits outside these scrollers, so sticky and anchor offsets omit it. */
-  html[data-system-mode="computer"] .workspace-experience-window .experience-brief-utility {
-    top: 0;
-  }
 
   html[data-system-mode="computer"] .embedded-case-workspace .evidence-intro {
     top: calc(var(--case-progress-height) + var(--space-6));
@@ -3047,82 +2889,6 @@ html[data-system-mode="phone"] .window-control-cluster {
   html[data-system-mode="computer"] .embedded-case-workspace #decision,
   html[data-system-mode="computer"] .embedded-case-workspace #evidence {
     scroll-margin-top: calc(var(--case-progress-height) + var(--space-6));
-  }
-}
-
-/* Mobile project workbench — failure → constraint → decision → test → result → proof. */
-
-.selected-work-window .case-thesis h1:focus,
-.selected-work-window .case-thesis h1:focus-visible {
-  outline: 0 !important;
-}
-
-.selected-work-window .case-intro {
-  animation: none !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-.case-result-note {
-  color: var(--ink-secondary);
-  font-size: .9rem;
-  grid-column: 1 / -1;
-  line-height: 1.55;
-  max-width: 60ch;
-}
-
-@media (min-width: 901px) {
-  .selected-work-window .case-intro {
-    align-items: start;
-    gap: clamp(var(--space-8), 5cqw, var(--space-16));
-    grid-template-columns: minmax(14rem, .42fr) minmax(0, 1fr);
-    padding: clamp(var(--space-12), 5cqw, var(--space-16)) 0;
-  }
-
-  .selected-work-window .case-thesis {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-  }
-
-  .selected-work-window .case-thesis h1 {
-    font-size: clamp(3.4rem, 5.2cqw, 5.35rem) !important;
-    line-height: .96 !important;
-    max-width: 13ch;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .selected-work-window .case-consequence {
-    font-size: clamp(1.3rem, 2.1cqw, 1.85rem);
-    line-height: 1.2;
-    margin-top: var(--space-8);
-    max-width: 30ch;
-  }
-}
-
-@media (min-width: 761px) and (max-width: 900px) {
-  .selected-work-window .case-intro {
-    display: grid;
-    gap: var(--space-8);
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-8) 0 var(--space-12);
-  }
-
-  .selected-work-window .case-thesis {
-    grid-column: 1;
-  }
-
-  .selected-work-window .case-thesis h1 {
-    font-size: clamp(3.25rem, 7.5cqw, 4.7rem) !important;
-    line-height: .96 !important;
-    max-width: 14ch;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .selected-work-window .case-consequence {
-    max-width: 34ch;
   }
 }
 
@@ -3168,56 +2934,9 @@ html[data-system-mode="phone"] .window-control-cluster {
     display: none;
   }
 
-  .selected-work-window .case-intro {
-    animation: none !important;
-    display: block;
-    min-height: 0;
-    opacity: 1 !important;
-    padding: var(--space-4) 0 var(--space-8);
-    transform: none !important;
-  }
-
-  .selected-work-window .case-thesis {
-    margin-top: 0;
-  }
-
-  .selected-work-window .case-thesis h1 {
-    border: 0 !important;
-    font-size: clamp(2.4rem, 11.2vw, 3rem) !important;
-    letter-spacing: -.055em !important;
-    line-height: .98 !important;
-    max-width: 13ch;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .selected-work-window .case-thesis h1::before,
-  .selected-work-window .case-thesis h1::after {
-    display: none !important;
-  }
-
-  .selected-work-window .case-consequence {
-    font-size: clamp(1.18rem, 5.4vw, 1.45rem);
-    line-height: 1.22;
-    margin-top: var(--space-6);
-    max-width: 28ch;
-  }
-
   .selected-work-window .case-interaction {
     display: block;
     padding-bottom: var(--space-12);
-  }
-
-  .selected-work-window .mobile-outcome-strip {
-    display: grid;
-    gap: var(--space-3);
-    margin-bottom: var(--space-8);
-  }
-
-  .selected-work-window .mobile-outcome-strip > div,
-  .selected-work-window .mobile-outcome-strip > div + div {
-    margin: 0;
-    padding: var(--space-6);
   }
 
   .selected-work-window .case-evidence {
@@ -3736,501 +3455,6 @@ html[data-system-mode="phone"] .window-control-cluster {
   }
 }
 
-/* Projects window index */
-.home-window .projects-index {
-  padding-block: clamp(var(--space-8), 5cqw, var(--space-12));
-}
-
-.home-window .projects-index .work-intro {
-  gap: var(--space-6) clamp(var(--space-8), 7cqw, var(--space-16));
-  grid-template-columns: minmax(0, 1fr) minmax(260px, .38fr);
-  margin-bottom: clamp(var(--space-8), 5cqw, var(--space-12));
-}
-
-.projects-index-heading {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.projects-index-heading > p {
-  color: var(--ink-secondary);
-  font-family: var(--font-mono), monospace;
-  font-size: .72rem;
-  font-weight: 500;
-  letter-spacing: .07em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.home-window .projects-index .work-intro h1 {
-  font-size: clamp(3rem, 5.6cqw, 5.4rem);
-  letter-spacing: -.06em;
-  line-height: .94;
-  max-width: 11ch;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.home-window .projects-index .work-intro > p:last-child {
-  align-self: end;
-  line-height: 1.5;
-  max-width: 30ch;
-}
-
-@media (min-width: 761px) {
-  @container (max-width: 780px) {
-    .home-window .projects-index .work-intro h1 {
-      font-size: clamp(3rem, 11cqw, 4.8rem) !important;
-      max-width: 11ch !important;
-    }
-  }
-}
-
-@media (max-width: 760px) {
-  .home-window .projects-index {
-    padding: var(--space-8) 20px var(--space-16) !important;
-  }
-
-  .home-window .projects-index .work-intro {
-    gap: var(--space-4) !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    margin-bottom: var(--space-4) !important;
-  }
-
-  .home-window .projects-index .work-intro h1 {
-    font-size: clamp(2.65rem, 13vw, 3.3rem) !important;
-    line-height: .96 !important;
-    max-width: 11ch !important;
-  }
-
-  .home-window .projects-index .work-intro > p:last-child {
-    align-self: auto !important;
-    margin: 0;
-    max-width: 30ch !important;
-  }
-}
-
-/* Experience brief window */
-.workspace-experience-window .experience-brief-content {
-  background: var(--paper-raised);
-  container: experience-brief / inline-size;
-  display: block;
-  margin: 0;
-  max-width: none;
-  padding: 0 0 clamp(var(--space-12), 8cqw, var(--space-16));
-  width: 100%;
-}
-
-.workspace-experience-window .experience-brief-utility {
-  align-items: center;
-  background: var(--paper-recessed);
-  display: flex;
-  gap: var(--space-6);
-  justify-content: space-between;
-  min-height: 72px;
-  padding: var(--space-3) clamp(var(--space-6), 4cqw, var(--space-12));
-  position: sticky;
-  top: var(--window-chrome-height);
-  z-index: 60;
-}
-
-.experience-brief-heading > p,
-.experience-entry-meta > span,
-.experience-brief-facts dt {
-  color: var(--ink-secondary);
-  font-family: var(--font-mono), monospace;
-  font-size: .68rem;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-}
-
-.experience-brief-actions {
-  align-items: center;
-  display: flex;
-  flex: 0 0 auto;
-  gap: var(--space-2);
-}
-
-.experience-brief-action {
-  align-items: center;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--ink);
-  display: inline-flex;
-  font-size: .82rem;
-  font-weight: 600;
-  gap: var(--space-2);
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  transition: background-color 140ms var(--os-ease), transform 140ms var(--os-ease);
-  white-space: nowrap;
-}
-
-.experience-brief-action.is-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper-raised);
-}
-
-.experience-brief-action:focus-visible {
-  background: var(--paper-raised);
-}
-
-.experience-brief-action.is-primary:focus-visible {
-  background: var(--ink-secondary);
-}
-
-.experience-brief-action:focus-visible {
-  outline: 2px solid var(--designed);
-  outline-offset: 2px;
-}
-
-.experience-brief-action:active {
-  transform: translateY(1px);
-}
-
-.experience-brief-action[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: .55;
-  pointer-events: none;
-}
-
-.experience-brief-action .inline-icon {
-  height: 15px;
-  width: 15px;
-}
-
-.workspace-experience-window .experience-brief-intro,
-.workspace-experience-window .experience-brief-section,
-.workspace-experience-window .experience-work-handoff {
-  margin-inline: auto;
-  max-width: 1180px;
-  width: calc(100% - clamp(48px, 9cqw, 128px));
-}
-
-.experience-brief-intro {
-  align-items: end;
-  display: grid;
-  gap: clamp(var(--space-8), 7cqw, var(--space-16));
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
-  padding-block: clamp(var(--space-8), 4cqw, var(--space-12));
-}
-
-.experience-brief-heading {
-  min-width: 0;
-}
-
-.experience-brief-heading h1 {
-  font-size: clamp(3rem, 5.2cqw, 4.5rem);
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: -.055em;
-  line-height: .95;
-  margin: var(--space-3) 0 0;
-  max-width: 15ch;
-  overflow-wrap: anywhere;
-}
-
-.experience-brief-summary {
-  align-content: end;
-  display: grid;
-  gap: var(--space-8);
-}
-
-.experience-brief-summary > p {
-  color: var(--ink-secondary);
-  font-size: clamp(1.05rem, 1.7cqw, 1.35rem);
-  line-height: 1.5;
-  max-width: 46ch;
-}
-
-.experience-brief-facts {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-}
-
-.experience-brief-facts > div {
-  align-items: baseline;
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: 72px minmax(0, 1fr);
-}
-
-.experience-brief-facts dd {
-  font-size: .88rem;
-  margin: 0;
-}
-
-.experience-brief-section {
-  display: grid;
-  gap: clamp(var(--space-8), 5cqw, var(--space-12));
-  padding-block: clamp(var(--space-12), 7cqw, var(--space-16));
-}
-
-.experience-brief-intro + .brief-experience-section {
-  gap: var(--space-8);
-  padding-top: var(--space-8);
-}
-
-.experience-brief-section-heading {
-  display: grid;
-  gap: var(--space-3);
-  max-width: 640px;
-}
-
-.experience-brief-section-heading h2 {
-  font-size: clamp(2rem, 3.4cqw, 3rem);
-  font-weight: 600;
-  letter-spacing: -.045em;
-  line-height: 1;
-}
-
-.experience-brief-section-heading > p {
-  color: var(--ink-secondary);
-  line-height: 1.55;
-  max-width: 56ch;
-}
-
-.workspace-experience-window .experience-list {
-  border: 0;
-  display: grid;
-  gap: clamp(var(--space-12), 6cqw, var(--space-16));
-}
-
-.workspace-experience-window .experience-entry {
-  background: transparent;
-  border: 0;
-  display: grid;
-  gap: clamp(var(--space-6), 5cqw, var(--space-12));
-  grid-template-columns: minmax(180px, .3fr) minmax(0, 1fr);
-  padding: 0;
-}
-
-.experience-entry-meta {
-  align-content: start;
-  display: grid;
-  gap: var(--space-2);
-}
-
-.workspace-experience-window .experience-period,
-.workspace-experience-window .experience-company {
-  margin: 0;
-}
-
-.workspace-experience-window .experience-period {
-  color: var(--ink-secondary);
-  font-family: var(--font-mono), monospace;
-  font-size: .74rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-}
-
-.workspace-experience-window .experience-company {
-  color: var(--ink);
-  font-size: .92rem;
-  font-weight: 600;
-}
-
-.workspace-experience-window .experience-main {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.workspace-experience-window .experience-main h3 {
-  font-size: clamp(1.7rem, 3.3cqw, 3rem);
-  font-weight: 600;
-  letter-spacing: -.045em;
-  line-height: 1.04;
-}
-
-.workspace-experience-window .experience-scope {
-  color: var(--ink-secondary);
-  font-size: clamp(1rem, 1.7cqw, 1.22rem);
-  line-height: 1.52;
-  margin: 0;
-  max-width: 62ch;
-}
-
-.experience-details {
-  color: var(--ink-secondary);
-  display: grid;
-  gap: var(--space-2);
-  line-height: 1.55;
-  list-style: square;
-  margin: var(--space-2) 0 0;
-  max-width: 68ch;
-  padding-left: 1.2rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .experience-brief-action:hover {
-    background: var(--paper-raised);
-  }
-
-  .experience-brief-action.is-primary:hover {
-    background: var(--ink-secondary);
-  }
-}
-
-.workspace-experience-window .scope-map {
-  border: 0;
-}
-
-.workspace-experience-window .scope-row {
-  align-items: baseline;
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: minmax(120px, .28fr) minmax(0, 1fr);
-  padding: var(--space-4) 0;
-}
-
-.workspace-experience-window .scope-row > strong {
-  font-size: .92rem;
-}
-
-.workspace-experience-window .scope-row > p {
-  color: var(--ink-secondary);
-  margin: 0;
-}
-
-.workspace-experience-window .principles-list {
-  display: grid;
-  gap: 0;
-}
-
-.workspace-experience-window .principles-list li {
-  align-items: baseline;
-  display: grid;
-  font-size: clamp(1.05rem, 1.7cqw, 1.28rem);
-  gap: var(--space-6);
-  grid-template-columns: 38px minmax(0, 1fr);
-  line-height: 1.45;
-  padding: var(--space-4) 0;
-}
-
-.workspace-experience-window .principles-list span {
-  color: var(--ink-secondary);
-  font-family: var(--font-mono), monospace;
-  font-size: .7rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.workspace-experience-window .experience-work-handoff {
-  align-items: end;
-  border-top: 1px solid var(--rule-strong);
-  display: grid;
-  gap: var(--space-8);
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding-block: clamp(var(--space-12), 6cqw, var(--space-16));
-}
-
-.workspace-experience-window .experience-work-handoff h2 {
-  font-size: clamp(1.8rem, 3.4cqw, 3rem);
-  letter-spacing: -.045em;
-  line-height: 1.05;
-  max-width: 20ch;
-}
-
-.workspace-experience-window .experience-work-handoff p {
-  color: var(--ink-secondary);
-  line-height: 1.5;
-  margin-top: var(--space-3);
-  max-width: 52ch;
-}
-
-@container experience-brief (max-width: 900px) {
-  .experience-brief-intro {
-    align-items: start;
-    gap: var(--space-8);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .experience-brief-heading h1 {
-    max-width: 13ch;
-  }
-
-  .experience-brief-summary {
-    grid-template-columns: minmax(0, 1.1fr) minmax(240px, .9fr);
-  }
-}
-
-@container experience-brief (max-width: 640px) {
-  .workspace-experience-window .experience-brief-utility {
-    min-height: 60px;
-    padding: var(--space-2) var(--space-4);
-  }
-
-  .experience-brief-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
-    width: 100%;
-  }
-
-  .experience-brief-action {
-    font-size: .76rem;
-    padding-inline: var(--space-2);
-  }
-
-  .workspace-experience-window .experience-brief-intro,
-  .workspace-experience-window .experience-brief-section,
-  .workspace-experience-window .experience-work-handoff {
-    width: calc(100% - 40px);
-  }
-
-  .experience-brief-intro {
-    padding-block: var(--space-6) var(--space-8);
-  }
-
-  .experience-brief-heading h1 {
-    font-size: clamp(2.45rem, 12cqw, 3.25rem);
-    line-height: .98;
-  }
-
-  .experience-brief-summary {
-    gap: var(--space-6);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .experience-brief-section {
-    gap: var(--space-8);
-    padding-block: var(--space-12);
-  }
-
-  .workspace-experience-window .experience-entry {
-    gap: var(--space-6);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .experience-entry-meta {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .experience-entry-meta > span {
-    grid-column: 1 / -1;
-  }
-
-  .workspace-experience-window .experience-brief-content .scope-row {
-    gap: var(--space-2);
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--space-3);
-  }
-
-  .workspace-experience-window .experience-brief-content .scope-row > p {
-    grid-column: auto;
-  }
-
-  .workspace-experience-window .experience-work-handoff {
-    align-items: start;
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--space-12);
-  }
-}
-
 /* Compact device docks use icon-only controls, matching the desktop taskbar language. */
 html[data-system-mode="tablet"] .tablet-app-label,
 html[data-system-mode="phone"] .phone-system-navigation span {
@@ -4408,54 +3632,9 @@ html[data-system-mode="phone"] .system-recent-card {
   scroll-snap-align: center;
 }
 
-html[data-system-mode="phone"] .home-window .editorial-work {
-  padding: 3rem 20px 4rem !important;
-  scroll-margin-top: var(--window-chrome-height) !important;
-}
-
-html[data-system-mode="phone"] .home-window .work-intro {
-  gap: 1rem !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  margin-bottom: 2.25rem !important;
-}
-
-html[data-system-mode="phone"] .home-window .work-intro h2 {
-  font-size: clamp(2.75rem, 12.5vw, 3.35rem) !important;
-  line-height: .9 !important;
-  max-width: 9ch;
-}
-
-html[data-system-mode="phone"] .home-window .work-intro > p:last-child {
-  align-self: auto !important;
-  margin: 0;
-  max-width: 31rem !important;
-}
-
 /* Server-rendered compact fallback before the device-mode effect attaches. */
 
 @media (max-width: 760px) {
-  .home-window .editorial-work {
-    padding: 3rem 20px 4rem !important;
-    scroll-margin-top: var(--window-chrome-height) !important;
-  }
-
-  .home-window .work-intro {
-    gap: 1rem !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    margin-bottom: 2.25rem !important;
-  }
-
-  .home-window .work-intro h2 {
-    font-size: clamp(2.75rem, 12.5vw, 3.35rem) !important;
-    line-height: .9 !important;
-    max-width: 9ch;
-  }
-
-  .home-window .work-intro > p:last-child {
-    align-self: auto !important;
-    margin: 0;
-    max-width: 31rem !important;
-  }
 
   .window-compact-back-action {
     align-items: center;
@@ -4613,8 +3792,7 @@ html[data-system-mode="computer"] .desktop-taskbar {
 }
 
 html[data-system-mode="computer"] .tablet-shelf,
-html[data-system-mode="computer"] .phone-system-navigation,
-html[data-system-mode="computer"] .window-compact-back-action {
+html[data-system-mode="computer"] .phone-system-navigation {
   display: none !important;
 }
 
@@ -4792,11 +3970,6 @@ html[data-system-mode="phone"] .phone-system-navigation button[data-active="true
   transform: none !important;
 }
 
-/* Tablet already has Back in its shelf; only phone renders the compact title-bar Back control. */
-html[data-system-mode="tablet"] .window-compact-back-action {
-  display: none !important;
-}
-
 html[data-system-mode="tablet"] .window-control-cluster {
   display: flex !important;
 }
@@ -4830,9 +4003,7 @@ html[data-system-mode="phone"] .window-control-cluster {
   container-type: inline-size;
 }
 
-.selected-work-window .case-intro,
 .selected-work-window .case-interaction,
-.selected-work-window .mobile-outcome-strip,
 .selected-work-window .case-evidence,
 .selected-work-window .case-handoff {
   box-sizing: border-box;
@@ -4847,7 +4018,6 @@ html[data-system-mode="phone"] .window-control-cluster {
   margin-inline: auto;
 }
 
-.selected-work-window .case-intro,
 .selected-work-window .case-evidence {
   padding-block: clamp(var(--space-8), 5cqw, var(--space-16));
 }
@@ -4857,7 +4027,6 @@ html[data-system-mode="phone"] .window-control-cluster {
   padding: clamp(var(--space-6), 3.5cqw, var(--space-12));
 }
 
-.selected-work-window .case-thesis h1,
 .selected-work-window .interaction-title,
 .selected-work-window .evidence-intro h2 {
   font-style: normal;
@@ -4865,7 +4034,6 @@ html[data-system-mode="phone"] .window-control-cluster {
   overflow-wrap: anywhere;
 }
 
-.selected-work-window .case-result-note,
 .selected-work-window .evidence-intro > p {
   max-inline-size: 72ch;
 }
@@ -4881,10 +4049,6 @@ html[data-system-mode="phone"] .window-control-cluster {
 
 .selected-work-window .projection {
   padding: clamp(var(--space-4), 3cqw, var(--space-8));
-}
-
-.selected-work-window .mobile-outcome-strip {
-  margin-block-end: var(--space-8);
 }
 
 .selected-work-window .evidence-card:hover .evidence-thumb-image,
@@ -4915,30 +4079,10 @@ html[data-system-mode="phone"] .window-control-cluster {
     margin-inline: 0;
   }
 
-  .selected-work-window .case-intro,
   .selected-work-window .case-interaction,
   .selected-work-window .case-evidence {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .selected-work-window .case-intro {
-    gap: var(--space-6);
-  }
-
-  .selected-work-window .case-thesis {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .selected-work-window .case-thesis h1 {
-    font-size: clamp(2.4rem, 10cqw, 3.5rem) !important;
-    max-inline-size: 14ch;
-  }
-
-  .selected-work-window .case-consequence {
-    font-size: clamp(1.1rem, 4.6cqw, 1.4rem);
-    margin-top: calc(var(--space-4) + var(--space-1));
   }
 
   .selected-work-window .case-interaction {
@@ -4970,23 +4114,6 @@ html[data-system-mode="phone"] .window-control-cluster {
 
 /* Medium: the title gets a full line; the brief becomes a compact fact strip. */
 @container selected-work (min-width: 42rem) and (max-width: 64rem) {
-  .selected-work-window .case-intro {
-    align-items: start;
-    display: grid;
-    gap: clamp(var(--space-6), 4cqw, calc(var(--space-8) + var(--space-2)));
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .selected-work-window .case-thesis {
-    grid-column: 1;
-    grid-row: 1;
-    margin-top: 0;
-  }
-
-  .selected-work-window .case-thesis h1 {
-    font-size: clamp(3rem, 7.2cqw, 4.6rem) !important;
-    max-inline-size: 14ch;
-  }
 
   .selected-work-window .case-interaction {
     grid-template-columns: minmax(0, 1fr);
@@ -5010,22 +4137,6 @@ html[data-system-mode="phone"] .window-control-cluster {
 
 /* Wide: a bounded document with a legible causal comparison and proof ledger. */
 @container selected-work (min-width: 64.001rem) {
-  .selected-work-window .case-intro {
-    align-items: start;
-    display: grid;
-    gap: clamp(var(--space-8), 4cqw, var(--space-16));
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  }
-
-  .selected-work-window .case-thesis {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: 0;
-  }
-
-  .selected-work-window .case-thesis h1 {
-    font-size: clamp(3.5rem, 5.3cqw, 5.5rem) !important;
-  }
 
   .selected-work-window .case-interaction {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -5199,36 +4310,6 @@ html[data-system-mode="phone"] .window-control-cluster {
 .workspace-work-window {
   container-name: projects-app github-project-window;
   container-type: inline-size;
-}
-
-/* The index shares the 88rem reading rail and container gutters with the tape and the case document. */
-.home-window .editorial-work {
-  box-sizing: border-box;
-  margin-inline: auto;
-  max-inline-size: 88rem;
-  padding-inline: clamp(16px, 4cqw, 64px);
-}
-
-.home-window .editorial-footer {
-  min-block-size: 0;
-  padding-inline: max(clamp(16px, 4cqw, 64px), calc((100% - 88rem) / 2));
-}
-
-@container projects-app (max-width: 41.999rem) {
-  .workspace-work-window > .window-chrome .case-back-action {
-    inline-size: 44px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .workspace-work-window > .window-chrome .case-back-label {
-    block-size: 1px;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
-  }
 }
 
 .workspace-github-project-window,
@@ -5695,8 +4776,6 @@ html[data-system-mode="computer"] .desktop-identity button:focus-visible {
 .desktop-identity button:focus-visible .inline-icon,
 .solid-link:hover .inline-icon,
 .solid-link:focus-visible .inline-icon,
-.editorial-footer a:hover .inline-icon,
-.editorial-footer a:focus-visible .inline-icon,
 .contact-directory-action:hover .inline-icon,
 .contact-directory-action:focus-visible .inline-icon {
   transform: none !important;
@@ -5757,12 +4836,6 @@ html[data-system-mode="computer"] .desktop-identity button:focus-visible {
 
 /* Missing telemetry is uncertain, never adverse. */
 
-/* Headings scale to their role: role titles sit below section headings, index letters stay quiet. */
-.workspace-experience-window .experience-main h3 {
-  font-size: clamp(1.35rem, 2.2cqw, 2rem);
-  letter-spacing: -.035em;
-}
-
 .product-link-group > h2 {
   font-size: clamp(1.6rem, 3cqw, 2.4rem);
 }
@@ -5791,16 +4864,6 @@ html[data-system-mode="computer"] .desktop-identity button:focus-visible {
 /* Side projects: the GitHub link always names itself; its rule is the link affordance. */
 
 /* Evidence links inside the trace meet the 44px target. */
-
-/* Experience opens on the person, then the facts; the action bar carries no duplicate identity. */
-.workspace-experience-window .experience-brief-utility {
-  justify-content: flex-start;
-}
-
-.experience-brief-heading h1 {
-  font-size: clamp(2.4rem, 4.4cqw, 3.75rem);
-  max-width: none;
-}
 
 /* Missing samples are named in the plot itself, so an empty chart never reads as zero. */
 

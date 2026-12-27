@@ -227,6 +227,18 @@ describe("DebuggerWorkspace", () => {
     expect(screen.getByRole("navigation", { name: "Case chapters" }).querySelector('a[href="#evidence"]')?.getAttribute("aria-current")).toBe("step");
   });
 
+  it("lights Story at the top of a case, however short the story is", () => {
+    render(
+      <WorkspaceManagerProvider>
+        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={scenarios[0].defaults} onClose={vi.fn()} />
+      </WorkspaceManagerProvider>,
+    );
+    // Without a layout every section starts at 0, above the reading line: the last one would win.
+    act(() => vi.advanceTimersByTime(400));
+    const current = screen.getByRole("navigation", { name: "Case chapters" }).querySelectorAll("[aria-current]");
+    expect(Array.from(current, (link) => link.getAttribute("href"))).toEqual(["#context"]);
+  });
+
   it("plays a move, opens and closes evidence, and switches projects", () => {
     const onSelectScenario = vi.fn();
     render(
@@ -462,23 +474,18 @@ describe("DebuggerWorkspace", () => {
     for (let index = 1; index < placed.length; index += 1) {
       expect(placed[index - 1].compareDocumentPosition(placed[index]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-    expect(document.querySelector(".case-position")?.textContent).toBe(`Case ${scenarios.indexOf(scenario) + 1} of ${scenarios.length}`);
-    // The story reads in order without eyebrow labels: failure, constraint, situation, decision.
-    expect(screen.queryByText("Failure")).toBeNull();
-    expect(screen.queryByText("Constraint")).toBeNull();
     expect(screen.getByRole("heading", { name: "Try it" })).toBeTruthy();
     const intro = document.querySelector<HTMLElement>(".case-intro")!;
     expect(intro.querySelector("h1")?.textContent).toBe(scenario.title);
-    expect(intro.querySelector(".case-consequence")?.textContent).toBe(scenario.consequence);
-    expect(intro.querySelector(".case-situation")?.textContent).toBe(scenario.premise);
-    expect(intro.querySelector(".case-decision-line")?.textContent).toBe(`Decision${scenario.decision}`);
+    expect(Array.from(intro.querySelectorAll("p"), (line) => line.textContent)).toEqual([scenario.lead, scenario.rules]);
+    // Above the game there is no picture and no key: the visitor is already here.
+    expect(intro.querySelector("svg, img, a, button")).toBeNull();
     // Limits close the result, after the outcome they qualify.
     const result = screen.getByRole("group", { name: "Result" });
     expect(result.querySelector(".case-limits")?.textContent).toBe(`Limits${scenario.limitation}`);
-    expect(result.querySelector(".case-result-note")?.textContent).toBe(scenario.outcome);
     expect(document.querySelector(".case-index-block")).toBeNull();
     expect(document.querySelector(".case-workspace-chrome")?.textContent).not.toContain(scenario.shortTitle);
-    expect(screen.getAllByText(scenario.outcome)).toHaveLength(1);
+    expect(screen.queryByText(scenario.outcome)).toBeNull();
     expect(screen.getAllByText(scenario.limitation)).toHaveLength(1);
     expect(screen.getAllByText(scenario.technology)).toHaveLength(1);
     expect(document.querySelectorAll(`a[href="${scenario.repo}"]`)).toHaveLength(1);

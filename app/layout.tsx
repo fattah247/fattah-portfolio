@@ -18,6 +18,7 @@ import "./environment.css";
 import "./break-it.css";
 import "./scenarios.css";
 import "./pay-tap.css";
+import "./language.css";
 
 export const metadata: Metadata = {
   title: {

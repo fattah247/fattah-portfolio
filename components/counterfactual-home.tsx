@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { ChevronIcon } from "./icons";
-import { CaseCover } from "./case-cover";
+import { CasePicture } from "./case-pictures";
 import { DebuggerWorkspace } from "./debugger-workspace";
 import { ExperienceBriefContent } from "./experience-brief-content";
 import { GithubProjectPreview, GithubProjectsIndex } from "./github-projects";
@@ -31,46 +30,23 @@ function WindowSnapPreview({ edge }: { edge: SnapEdge }) {
 }
 
 const caseDetails = Object.fromEntries(scenarios.map((scenario) => [scenario.slug, {
-  area: scenario.category, technology: scenario.indexTechnology,
-}])) as Record<ScenarioSlug, { area: string; technology: string }>;
+  area: scenario.category,
+}])) as Record<ScenarioSlug, { area: string }>;
 
-function WorkRow({
-  onOpenCase,
-  scenario,
-}: {
-  onOpenCase: (slug: ScenarioSlug) => void;
-  scenario: (typeof scenarios)[number];
-}) {
-  const detail = caseDetails[scenario.slug];
+/** One case: its picture, its question, its key. All three are equal, and the case opens from its top. */
+function CaseRow({ onOpenCase, scenario }: { onOpenCase: (slug: ScenarioSlug) => void; scenario: (typeof scenarios)[number] }) {
+  const open = (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); onOpenCase(scenario.slug); };
   return (
-    <a
-      href={`/case/${scenario.slug}`}
-      className="case-entry"
-      data-case={scenario.slug}
-      onClick={(event) => {
-        event.preventDefault();
-        onOpenCase(scenario.slug);
-      }}
-    >
-      <span className="case-entry-cover" aria-hidden="true">
-        <CaseCover slug={scenario.slug} />
-      </span>
-      <span className="case-entry-body">
-        <span className="case-entry-meta">
-          <span className="case-entry-number" style={{ viewTransitionName: `case-number-${scenario.slug}` } as CSSProperties}>{scenario.number}</span>
-          <span>{detail.area}</span>
-        </span>
-        <strong style={{ viewTransitionName: `case-title-${scenario.slug}` } as CSSProperties}>{scenario.shortTitle}</strong>
-        <span className="case-entry-summary">{scenario.consequence}</span>
-        <span className="case-entry-facts">
-          <span>{detail.technology}</span>
-        </span>
-        <span className="case-entry-open" aria-hidden="true">Open case <ChevronIcon direction="right" /></span>
-      </span>
-    </a>
+    <article className="case-row" data-case={scenario.slug}>
+      <a aria-hidden="true" className="picture" href={`/case/${scenario.slug}`} onClick={open} tabIndex={-1}><CasePicture slug={scenario.slug} /></a>
+      <div>
+        <p className="t-note">{scenario.category}</p>
+        <h2 className="t-title">{scenario.question}</h2>
+      </div>
+      <a className="blue-key" href={`/case/${scenario.slug}`} onClick={open}>{scenario.play}</a>
+    </article>
   );
 }
-
 
 export function CounterfactualHome({
   githubProjects: initialGithubProjects = [],
@@ -100,6 +76,8 @@ export function CounterfactualHome({
   const [selectedCaseSlug, setSelectedCaseSlug] = useState<ScenarioSlug>(() => initialCaseSlug ?? (workspace.readDocumentState("work", "session")?.data?.slug as ScenarioSlug) ?? "payflow");
   const [selectedGithubProjectId, setSelectedGithubProjectId] = useState(() => initialGithubProjectId ?? (workspace.readDocumentState("work", "session")?.data?.repository as string) ?? githubProjects[0]?.id ?? "");
   const [workView, setWorkView] = useState<WorkView>(() => initialGithubProjectId ? "github-project" : initialCaseSlug ? "full-case" : (workspace.readDocumentState("work", "session")?.data?.view as WorkView) ?? "index");
+  const workDocument = workView === "full-case" ? `case:${selectedCaseSlug}` : workView === "github-project" ? `project:${selectedGithubProjectId}` : workView;
+  const shownDocument = useRef(workDocument);
   const experienceCloseRef = useRef<HTMLButtonElement>(null);
   const workContentRef = useRef<HTMLDivElement>(null);
   const initialConditionsConsumed = useRef(false);
@@ -352,7 +330,7 @@ export function CounterfactualHome({
 
   function scrollWorkToSelected(behavior: ScrollBehavior = "smooth") {
     const container = workScrollFrame();
-    const target = workContentRef.current?.querySelector<HTMLElement>("#selected-work");
+    const target = workContentRef.current?.querySelector<HTMLElement>(".projects-index");
     if (!container || !target) return;
 
     const containerRect = container.getBoundingClientRect();
@@ -491,15 +469,17 @@ export function CounterfactualHome({
     returnToProjectIndex();
   }
 
-  /** Index → case → index: the frame restores the recorded index position on desktop. */
+  /** Back on the list, the keyboard picks up at the case or project it left. */
+  function focusRowOf(left: string) {
+    const row = left.startsWith("project:") ? `.github-project-row[href="/projects/${encodeURIComponent(left.slice(8))}"]` : `.case-row[data-case="${left.slice(5)}"] .blue-key`;
+    (workFrameRef.current?.querySelector<HTMLElement>(row) ?? workFrameRef.current)?.focus({ preventScroll: true });
+  }
+
+  /** Index → case → index: the frame restores the recorded index position. */
   function returnToProjectIndex() {
     setWorkView("index");
     workspaceHistory.replaceState(null, portfolioTitle.default, "/#selected-work");
-    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-      if (workspace.mode !== "computer") scrollWorkToSelected("auto");
-      // Back on the list, the keyboard picks up at the case it left.
-      (workFrameRef.current?.querySelector<HTMLElement>(`.case-entry[data-case="${selectedCaseSlug}"]`) ?? workFrameRef.current)?.focus({ preventScroll: true });
-    }));
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => focusRowOf(workDocument)));
   }
 
   function openGithubProject(projectId: string) {
@@ -583,6 +563,22 @@ export function CounterfactualHome({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [githubProjects, workspace]);
 
+  // Opening a side project, and the browser's own back, take away the control that had the focus.
+  // A case takes the focus itself.
+  useEffect(() => {
+    const left = shownDocument.current;
+    shownDocument.current = workDocument;
+    if (left === workDocument || activeWindow !== "work" || workView === "full-case") return;
+    // The browser drops the focus once more after moving to an address with a hash.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      if (workView === "index") focusRowOf(left);
+      else workFrameRef.current?.querySelector<HTMLElement>("[data-window-title]")?.focus({ preventScroll: true });
+    }));
+  // The row is looked up in the frame as it stands after this change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeWindow, workDocument, workView]);
+
   useEffect(() => {
     if (workspace.activeApp !== "work") return;
     return workspace.registerBackHandler("work-navigation", () => {
@@ -653,11 +649,6 @@ export function CounterfactualHome({
     workspace.launchApp("contact");
   }
 
-  function openWorkFromExperience(event: MouseEvent<HTMLAnchorElement>) {
-    event.preventDefault();
-    openWindow("work", "selected-work");
-  }
-
   function windowState(windowName: WorkspaceWindow) {
     if (!workspace.modeReady && ((windowName === "work" && (initialCaseSlug || initialGithubProjectId)) || (windowName === "experience" && initialExperienceOpen) || (windowName === "products" && initialProductsOpen))) return "active";
     return workspace.stateFor(windowName);
@@ -694,7 +685,7 @@ export function CounterfactualHome({
         <WindowSnapPreview edge={activeSnapCandidate} key={activeSnapCandidate ?? "none"} />
         {hasOpenWindows ? (
           <>
-          {isWorkOpen ? <ApplicationFrame windowId="work" documentId={workView === "full-case" ? `case:${selectedCaseSlug}` : workView === "github-project" ? `project:${selectedGithubProjectId}` : workView} resizeHandleProps={workResizeHandleProps}
+          {isWorkOpen ? <ApplicationFrame windowId="work" documentId={workDocument} resizeHandleProps={workResizeHandleProps}
             className={`portfolio-window home-window workspace-work-window ${workView === "full-case" ? "workspace-case-window" : ""} ${workView === "github-project" ? "workspace-github-project-window" : ""}`.trim()}
             aria-label="Projects window"
             data-active-window={activeWindow === "work"}
@@ -719,11 +710,6 @@ export function CounterfactualHome({
             tabIndex={-1}
           >
             <WindowChrome
-              actions={workView === "github-project" ? <div className="case-workspace-actions case-preview-titlebar-actions">
-                <button className="case-back-action" onClick={returnToProjectIndex} type="button"><ChevronIcon /><span className="case-back-label">All projects</span></button>
-              </div> : workView === "full-case" ? <div className="case-workspace-actions case-preview-titlebar-actions">
-                <button className="case-back-action" onClick={() => closeDetailedCaseWindow(selectedCaseSlug)} type="button"><ChevronIcon /><span className="case-back-label">All projects</span></button>
-              </div> : null}
               app="work"
               className="portfolio-window-chrome"
               closeLabel="Close Projects window"
@@ -733,34 +719,19 @@ export function CounterfactualHome({
               label="Projects"
               maximized={workMaximized}
               onClose={() => closeApplication("work")}
-              onCompactBack={workspace.mode !== "computer" && workView !== "index" ? workspace.requestBack : undefined}
+              onCompactBack={workView === "index" ? undefined : workspace.mode === "computer" ? returnToProjectIndex : workspace.requestBack}
               onMinimize={() => workspace.minimizeWindow("work")}
               onToggleMaximize={toggleWorkMaximize}
               title={workView === "index" ? undefined : workView === "github-project" ? selectedGithubProject?.displayName : caseDetails[selectedCaseSlug].area}
               {...workTitlebarProps}
             />
             {workView === "index" ? <div className="portfolio-window-content" ref={workContentRef}>
-              <section className="editorial-work projects-index" id="selected-work" aria-labelledby="work-title">
-                <div className="work-intro">
-                  <div className="projects-index-heading">
-                    <WindowTitle id="work-title">Engineering cases</WindowTitle>
-                  </div>
-                  <p>Three small public cases, each built around one failure in payment reliability, service observability, or Android device trust.<span className="work-intro-how"> Open one to read what went wrong and the decision that handles it, then run it yourself.</span></p>
-                </div>
-                <div className="editorial-work-list">
-                  {scenarios.map((scenario) => <WorkRow scenario={scenario} key={scenario.slug} onOpenCase={openCaseWindow} />)}
-                </div>
+              {/* No id "selected-work": the browser would jump to it on Back, over the place the frame restores. */}
+              <section className="editorial-work projects-index program" aria-labelledby="work-title">
+                <WindowTitle className="sr-only" id="work-title">Engineering cases</WindowTitle>
+                {scenarios.map((scenario) => <CaseRow key={scenario.slug} onOpenCase={openCaseWindow} scenario={scenario} />)}
+                {githubLoading ? <section className="github-project-index" aria-label="Side projects" aria-busy="true"><p>Loading side projects…</p></section> : <GithubProjectsIndex onOpenProject={openGithubProject} projects={githubProjects} source={githubProjectsSource} />}
               </section>
-
-              {githubLoading ? <section className="github-project-index" aria-label="Side projects" aria-busy="true"><p>Loading side projects…</p></section> : <GithubProjectsIndex onOpenProject={openGithubProject} projects={githubProjects} source={githubProjectsSource} />}
-
-              <p className="editorial-footer">
-                Role history, scope, and the CV are in{" "}
-                <a href="/brief" onClick={(event) => {
-                  event.preventDefault();
-                  openWindow("experience");
-                }}>Experience <ChevronIcon direction="right" /></a>
-              </p>
             </div> : workView === "github-project" && selectedGithubProject ? (
               <GithubProjectPreview key={selectedGithubProject.id} onSelectProject={selectGithubProject} project={selectedGithubProject} projects={githubProjects} />
             ) : (
@@ -806,7 +777,7 @@ export function CounterfactualHome({
               onToggleMaximize={toggleExperienceMaximize}
               {...experienceTitlebarProps}
             />
-            <ExperienceBriefContent onOpenContact={openContactWindow} onOpenWork={openWorkFromExperience} />
+            <ExperienceBriefContent onOpenContact={openContactWindow} />
           </ApplicationFrame> : null}
           {isProductsOpen ? <ApplicationFrame windowId="products" resizeHandleProps={productsResizeHandleProps}
             className="portfolio-window home-window product-links-window"

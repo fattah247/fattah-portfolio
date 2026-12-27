@@ -71,6 +71,15 @@ describe("window headings and focus", () => {
     expect(exposedHeadings()).toContainEqual({ level: 2, text: "Engineering cases" });
   });
 
+  it.each([["computer", 1440, 900], ["tablet", 768, 1024], ["phone", 390, 844]])("names the Projects list \"Engineering cases\" for a screen reader (%s)", (mode, width, height) => {
+    viewport(width, height, mode === "computer");
+    window.history.replaceState(null, "", "/#selected-work");
+    renderSite();
+    act(() => vi.advanceTimersByTime(400));
+    expect(document.documentElement.dataset.systemMode).toBe(mode);
+    expect(topLevel()).toEqual(["Engineering cases"]);
+  });
+
   it("puts focus on the title of a window that opens, and leaves it alone when a window only comes forward", () => {
     renderSite();
     const taskbar = within(screen.getByRole("navigation", { name: "System taskbar" }));
@@ -85,7 +94,7 @@ describe("window headings and focus", () => {
     expect(document.activeElement?.hasAttribute("data-window-title")).toBe(true);
     expect(document.activeElement?.closest(".contact-window")).toBeTruthy();
 
-    const caseLink = projectsTitle.closest("section")!.querySelector<HTMLElement>(".case-entry")!;
+    const caseLink = projectsTitle.closest("section")!.querySelector<HTMLElement>(".blue-key")!;
     caseLink.focus();
     act(() => vi.advanceTimersByTime(200));
     expect(document.activeElement).toBe(caseLink);

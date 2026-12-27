@@ -234,8 +234,8 @@ export function sceneAt(plan: ScenePlan, t: number, still = false): Sheet[] {
   return [...leaving, ...shown];
 }
 
-const TEAR = `M1 1H199V212${Array.from({ length: 18 }, (_, n) => `L${199 - 11 * (n + 1)} ${n % 2 ? 212 : 220}`).join("")}Z`;
-const SIGNATURE = "M14 140C24 118 37 88 32 80C24 78 19 128 27 139C34 146 45 121 53 122C60 124 50 142 59 142C69 141 73 122 80 123C87 125 77 142 87 141C98 139 102 122 110 123C117 125 107 141 117 140C134 137 152 116 163 96C172 80 178 74 176 82C172 100 146 134 154 139C162 143 174 132 188 126";
+export const TEAR = `M1 1H199V212${Array.from({ length: 18 }, (_, n) => `L${199 - 11 * (n + 1)} ${n % 2 ? 212 : 220}`).join("")}Z`;
+export const SIGNATURE = "M14 140C24 118 37 88 32 80C24 78 19 128 27 139C34 146 45 121 53 122C60 124 50 142 59 142C69 141 73 122 80 123C87 125 77 142 87 141C98 139 102 122 110 123C117 125 107 141 117 140C134 137 152 116 163 96C172 80 178 74 176 82C172 100 146 134 154 139C162 143 174 132 188 126";
 /** A turn and a scale about the middle of the thing that turns. */
 const about = (x: number, y: number, dx: number, dy: number, turn: number, scale = 1) => `translate(${(x + dx).toFixed(2)} ${(y + dy).toFixed(2)}) rotate(${turn.toFixed(2)}) scale(${scale.toFixed(3)}) translate(${-x} ${-y})`;
 

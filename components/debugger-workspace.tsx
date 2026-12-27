@@ -6,7 +6,6 @@ import type { CSSProperties, MouseEvent, RefObject } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { ArrowIcon, ChevronIcon } from "./icons";
-import { CaseCover } from "./case-cover";
 import { CaseInstrument } from "./case-instrument";
 import { useSound } from "./sound-provider";
 import { readableOutcome } from "../lib/instruments";
@@ -608,7 +607,8 @@ export function DebuggerWorkspace({
           nextActive = section.id;
         }
       }
-      setActiveSection(nextActive);
+      // At the very top it is always the first one, however short the story is.
+      setActiveSection(container && container.scrollTop < 2 ? caseSections[0].id : nextActive);
     };
 
     const requestRead = () => {
@@ -882,23 +882,14 @@ export function DebuggerWorkspace({
           ))}
         </nav>
         <section className="case-intro" data-case={scenario.slug} id="context">
-          <header className="case-thesis">
-            <p className="case-position">Case {scenarios.findIndex((item) => item.slug === scenario.slug) + 1} of {scenarios.length}</p>
-            <WindowTitle ref={workspaceTitleRef} tabIndex={-1} style={{ viewTransitionName: `case-title-${scenario.slug}` } as CSSProperties}>{scenario.title}</WindowTitle>
-            <p className="case-consequence">{scenario.consequence}</p>
+          <header className="opening">
+            <WindowTitle className="t-title" ref={workspaceTitleRef} tabIndex={-1} style={{ viewTransitionName: `case-title-${scenario.slug}` } as CSSProperties}>{scenario.title}</WindowTitle>
+            <p className="t-lead">{scenario.lead}</p>
+            <p className="t-text">{scenario.rules}</p>
           </header>
-          <div className="case-narrative">
-            <p className="case-situation">{scenario.premise}</p>
-            <p className="case-decision-line"><span>Decision</span>{scenario.decision}</p>
-          </div>
-          <figure className="case-figure">
-            <CaseCover slug={scenario.slug} />
-            <figcaption>Schematic, not measured data.</figcaption>
-          </figure>
         </section>
 
         <div className="mobile-outcome-strip case-result" id="decision" role="group" aria-label="Result">
-          <p className="case-result-note">{scenario.outcome}</p>
           {storyRows.map((row) => (
             <div data-path={row.path} data-tone={"tone" in row ? row.tone : undefined} key={row.path}><span>{row.label}</span><strong>{row.value}</strong></div>
           ))}
