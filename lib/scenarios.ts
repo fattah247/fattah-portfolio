@@ -316,9 +316,6 @@ export const scenarios: Scenario[] = [
   },
 ];
 
-/** The comparison's name for labels and sentences: its baseline label without the "(comparison)" tag or what follows a comma. */
-export const comparisonName = (scenario: Scenario) => (scenario.baselineLabel ?? "").replace(/ \(comparison\)$/, "").split(",")[0];
-
 export function getScenario(slug: string) {
   return scenarios.find((scenario) => scenario.slug === slug);
 }

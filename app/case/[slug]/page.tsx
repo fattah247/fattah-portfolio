@@ -25,20 +25,11 @@ export default async function CasePage({ params, searchParams }: CasePageProps) 
   const scenario = getScenario(slug);
   if (!scenario) notFound();
 
-  const initialConditions = { ...scenario.defaults };
-  for (const control of scenario.controls) {
-    const candidate = query[control.key];
-    if (typeof candidate === "string" && control.options.some((option) => option.value === candidate)) {
-      initialConditions[control.key] = candidate;
-    }
-  }
-
   return (
     <>
       <PortfolioHeader />
       <PortfolioWorkspace
         github={await getGithubProjects()}
-        initialCaseConditions={initialConditions}
         initialCaseSlug={scenario.slug}
         initialCaseTechnical={query.technical === "1"}
         key={scenario.slug}

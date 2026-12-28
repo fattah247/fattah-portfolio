@@ -21,15 +21,15 @@ The shell adapts to the device it runs on (`lib/device-capabilities.ts`):
 
 ### Cases
 
-| Case | Repository | Simulator |
+| Case | Repository | Game |
 |---|---|---|
 | Payment reliability | [Payflow Reliability](https://github.com/fattah247/payflow-reliability) | Break the payment |
-| Service observability | [iYup](https://github.com/fattah247/iYup) | Website monitor |
-| Android device trust | [TrustGate Android](https://github.com/fattah247/trustgate-android) | Payment gate |
+| Service observability | [iYup](https://github.com/fattah247/iYup) | Break the shop |
+| Android device trust | [TrustGate Android](https://github.com/fattah247/trustgate-android) | Fool the server |
 
-Each case reads in order: Story, Result, Try it, Evidence. "Try it" is a live simulator that runs the rules of its repository (`lib/payment-flow.ts`, `lib/uptime.ts`, `lib/device-risk.ts`). A dashed lane labelled "For comparison, not in the repo" runs the same inputs through a simpler system. Simulated values are labelled as simulated.
+Each case reads in order: Story, Result, Try it, Evidence. "Try it" is a small game: choose one of five or six scenarios, such as "Paying twice" or "Changed total", and watch what the project does with it. The answers come from a copy of the repository's own rules (`lib/payment-flow.ts`, `lib/uptime.ts`, `lib/lab.ts`). The Result compares the project with a simpler system, marked "(comparison)". The games are marked "Simulated".
 
-Every simulator has a "How Payflow / iYup / TrustGate decided" section. It shows the current input, the lines of repository code that decided the result, the answer, and the repository tests that cover it. Code links point to a fixed commit with line numbers. "Technical details" switches the simulator to the repository's own names, and `?technical=1` on a case URL turns it on.
+"Technical details" shows the lines of repository code that decide each answer, and the repository tests that cover it. Code links point to a fixed commit with line numbers. `?technical=1` on a case URL turns it on.
 
 ### Routes
 
@@ -47,7 +47,7 @@ Every simulator has a "How Payflow / iYup / TrustGate decided" section. It shows
 - Next.js (App Router) and React
 - TypeScript
 - Hand-written CSS, with Tailwind CSS as the PostCSS base
-- IBM Plex Sans and IBM Plex Mono through Fontsource
+- IBM Plex Sans, IBM Plex Mono and, in the games, M PLUS Rounded 1c, through Fontsource
 - Sound synthesized with Web Audio in a Web Worker; no audio files
 - Vitest with Testing Library and jsdom
 - Vercel hosting and Vercel Web Analytics
@@ -74,7 +74,7 @@ Projects lists public repositories owned by `fattah247` that carry the `portfoli
 ## Project layout
 
 - `app/`: routes and global CSS
-- `components/`: client UI: shell, windows, Home, cases, simulators, sound
+- `components/`: client UI: shell, windows, Home, cases, games, sound
 - `lib/`: case models, repository proofs, navigation, motion, content, GitHub loader
 - `lib/sound/`: sound synthesis and playback
 - `public/`: CV, logos, and case screenshots
