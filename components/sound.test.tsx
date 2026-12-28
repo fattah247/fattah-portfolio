@@ -34,7 +34,7 @@ function withSound(ui: ReactNode) {
 
 const caseOf = (index: number) => (
   <WorkspaceManagerProvider>
-    <DebuggerWorkspace scenario={scenarios[index]} initialConditions={scenarios[index].defaults} onClose={vi.fn()} />
+    <DebuggerWorkspace scenario={scenarios[index]} onClose={vi.fn()} />
   </WorkspaceManagerProvider>
 );
 

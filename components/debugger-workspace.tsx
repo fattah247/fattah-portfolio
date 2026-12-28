@@ -9,7 +9,6 @@ import { ArrowIcon, ChevronIcon } from "./icons";
 import { CaseInstrument } from "./case-instrument";
 import type { Shown } from "./scenario-player";
 import { useSound } from "./sound-provider";
-import { readableOutcome } from "../lib/instruments";
 import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springAt, springDuration, springTo, windowSpring } from "../lib/motion";
 import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow, liftToStart, liftToTop, type Course } from "../lib/scroll-glide";
 import { FrontWindowProvider, WindowTitle, findScrollOwner } from "./application-frame";
@@ -18,13 +17,10 @@ import { WindowChrome } from "./window-chrome";
 import { isWorkspaceTraversal, workspaceHistory, workspaceStackOf } from "../lib/workspace-navigation";
 import { useWorkspaceManager, type WorkspaceWindowId } from "./workspace-manager";
 import {
-  hasComparison,
-  projectScenario,
-  resolveScenarioConditions,
   scenarios,
-  type Conditions,
+  smallPicture,
+  storyResult,
   type Evidence,
-  type ProjectionMode,
   type Scenario,
 } from "../lib/scenarios";
 
@@ -367,7 +363,6 @@ export function DebuggerWorkspace({
   onClose,
   onSelectScenario,
   scenario,
-  initialConditions,
   initialTechnical = false,
   scrollContainerRef,
   workspaceWindowId,
@@ -376,7 +371,6 @@ export function DebuggerWorkspace({
   onClose?: () => void;
   onSelectScenario?: (slug: Scenario["slug"]) => void;
   scenario: Scenario;
-  initialConditions: Conditions;
   /** Whether Technical starts on (`?technical=1`), passed from the server so hydration matches. */
   initialTechnical?: boolean;
   scrollContainerRef?: RefObject<HTMLElement | null>;
@@ -401,11 +395,6 @@ export function DebuggerWorkspace({
     play("sys.file-open");
   }, [play, scenario.slug]);
   useEffect(() => () => play("sys.file-close"), [play]);
-  const [conditions, setConditions] = useState<Conditions>(() => resolveScenarioConditions(scenario, (workspace.readDocumentState("work", `case:${scenario.slug}`)?.data?.conditions as Conditions) ?? initialConditions));
-  const [selectedConditions, setSelectedConditions] = useState<Conditions>(() => resolveScenarioConditions(scenario, (workspace.readDocumentState("work", `case:${scenario.slug}`)?.data?.conditions as Conditions) ?? initialConditions));
-  const [statusMessage, setStatusMessage] = useState("Replay ready.");
-  // The simulators run only the repo's rules; the comparison is drawn beside them, never switched to.
-  const [approach, setApproach] = useState<ProjectionMode>("designed");
   const [technical, setTechnical] = useState<boolean>(() => {
     const saved = workspace.readDocumentState("work", `case:${scenario.slug}`)?.data?.technical;
     return typeof saved === "boolean" ? saved : initialTechnical;
@@ -413,14 +402,10 @@ export function DebuggerWorkspace({
   const [evidence, setEvidence] = useState<Evidence | null>(null);
   const [activeSection, setActiveSection] = useState<CaseSectionId>("context");
   const [pageVisible, setPageVisible] = useState(true);
-  const resolvedConditions = useMemo(() => resolveScenarioConditions(scenario, conditions), [conditions, scenario]);
-  const resolvedSelectedConditions = useMemo(() => resolveScenarioConditions(scenario, selectedConditions), [scenario, selectedConditions]);
-  const timers = useRef<number[]>([]);
   const stopCaseScroll = useRef(() => {});
   const embeddedFrameRef = useRef<HTMLDivElement>(null);
   const evidenceTriggerRef = useRef<HTMLElement | null>(null);
   const previousScenarioSlugRef = useRef(scenario.slug);
-  const targetConditions = useRef<Conditions>(resolveScenarioConditions(scenario, (workspace.readDocumentState("work", `case:${scenario.slug}`)?.data?.conditions as Conditions) ?? initialConditions));
   const workspaceTitleRef = useRef<HTMLHeadingElement>(null);
   const {
     dragging,
@@ -488,19 +473,14 @@ export function DebuggerWorkspace({
   const { readDocumentState, writeDocumentState } = workspace;
   useEffect(() => {
     if (previousScenarioSlugRef.current !== scenario.slug) return;
-    writeDocumentState("work", `case:${scenario.slug}`, { data: { approach, conditions: resolvedSelectedConditions, technical } });
-    // A restored non-default selection must be addressable: keep the query in step so a refresh reconstructs it.
+    writeDocumentState("work", `case:${scenario.slug}`, { data: { technical } });
+    // The address carries only Technical details, so a refresh restores it; anything else is dropped.
     if (window.location.pathname === `/case/${scenario.slug}`) {
-      const params = new URLSearchParams();
-      for (const control of scenario.controls) {
-        if (resolvedSelectedConditions[control.key] !== scenario.defaults[control.key]) params.set(control.key, resolvedSelectedConditions[control.key]);
-      }
-      if (technical) params.set("technical", "1");
-      const query = params.toString();
+      const query = technical ? "technical=1" : "";
       const next = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
       if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) workspaceHistory.replaceState(null, "", next);
     }
-  }, [approach, resolvedSelectedConditions, scenario, technical, writeDocumentState]);
+  }, [scenario.slug, technical, writeDocumentState]);
 
   useEffect(() => {
     // The host ApplicationFrame owns scroll records for embedded cases; only the
@@ -514,30 +494,20 @@ export function DebuggerWorkspace({
     return () => container?.removeEventListener("scroll", remember);
   }, [embedded, scenario.slug, scrollFrame, workspace.mode, readDocumentState, writeDocumentState]);
 
-  useEffect(() => () => {
-    timers.current.forEach(window.clearTimeout);
-    stopCaseScroll.current();
-  }, []);
+  useEffect(() => () => stopCaseScroll.current(), []);
 
   useEffect(() => {
     if (previousScenarioSlugRef.current === scenario.slug) return;
     const savedData = workspace.readDocumentState("work", `case:${scenario.slug}`)?.data;
-    const nextConditions = resolveScenarioConditions(scenario, (savedData?.conditions as Conditions) ?? initialConditions);
     const resetTimer = window.setTimeout(() => {
       previousScenarioSlugRef.current = scenario.slug;
-      timers.current.forEach(window.clearTimeout);
-      timers.current = [];
-      targetConditions.current = nextConditions;
-      setConditions(nextConditions);
-      setSelectedConditions(nextConditions);
       // Technical belongs to each case: one never opened starts in everyday words.
       setTechnical(savedData?.technical === true);
       setEvidence(null);
       setActiveSection("context");
-      setStatusMessage("Replay ready.");
     }, 0);
     return () => window.clearTimeout(resetTimer);
-  // `initialConditions` is an initial snapshot; project identity owns the reset boundary.
+  // Only another case resets it; the workspace is read at that moment.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenario.slug]);
 
@@ -668,90 +638,15 @@ export function DebuggerWorkspace({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenario.slug, workspace.mode]);
 
-  // The Result chapter reports the story's own conditions; the simulator below it reports
-  // whatever the visitor sets, so the two never contradict each other.
-  // A comparing case reports the old and the designed handling; a single-system case (case 03)
-  // reports the risk it found and the decision it reached.
-  const storyRows = useMemo(() => {
-    const project = (mode: ProjectionMode) => projectScenario(scenario.slug, scenario.defaults, mode);
-    const read = (mode: ProjectionMode) => readableOutcome(scenario.slug, project(mode).find((item) => item.id === scenario.outcomeNodeId)?.value ?? "Unknown");
-    if (hasComparison(scenario)) {
-      return [
-        { path: "baseline", label: scenario.baselineLabel!, value: read("baseline") },
-        { path: "designed", label: scenario.designedLabel!, value: read("designed") },
-      ];
-    }
-    const nodes = project("designed");
-    const level = nodes.find((item) => item.id === "level");
-    const score = nodes.find((item) => item.id === "score");
-    const decision = nodes.find((item) => item.id === scenario.outcomeNodeId);
-    return [
-      { path: "baseline", label: level?.label ?? "Risk", value: `${level?.value.toLowerCase()} · ${score?.value.toLowerCase()}`, tone: level?.tone },
-      { path: "designed", label: decision?.label ?? "Decision", value: read("designed"), tone: decision?.tone },
-    ];
-  }, [scenario]);
-  const isDefault = scenario.controls.every((control) => resolvedSelectedConditions[control.key] === scenario.defaults[control.key]);
+  // The Result chapter reports the story's own conditions, whatever is played below it.
+  const storyRows = useMemo(() => [
+    { path: "baseline", label: scenario.baselineLabel, value: storyResult(scenario, "baseline") },
+    { path: "designed", label: scenario.designedLabel, value: storyResult(scenario, "designed") },
+  ], [scenario]);
   const caseCategory = scenario.category;
   const scenarioIndex = Math.max(0, scenarios.findIndex((item) => item.slug === scenario.slug));
   const previousScenario = scenarios[(scenarioIndex - 1 + scenarios.length) % scenarios.length];
   const nextScenario = scenarios[(scenarioIndex + 1) % scenarios.length];
-
-  function updateUrl(next: Conditions) {
-    const params = new URLSearchParams();
-    for (const control of scenario.controls) {
-      if (next[control.key] !== scenario.defaults[control.key]) {
-        params.set(control.key, next[control.key]);
-      }
-    }
-    if (technical) params.set("technical", "1");
-    const query = params.toString();
-    const hash = window.location.hash;
-    workspaceHistory.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${hash}`);
-  }
-
-  function resultFor(next: Conditions, mode: ProjectionMode) {
-    const value = projectScenario(scenario.slug, next, mode).find((item) => item.id === scenario.outcomeNodeId)?.value ?? "Unknown";
-    return readableOutcome(scenario.slug, value);
-  }
-
-  /** Applies new conditions at once: a key the visitor pressed answers immediately. */
-  function settle(next: Conditions, message: string | null) {
-    timers.current.forEach(window.clearTimeout);
-    timers.current = [];
-    setConditions(next);
-    updateUrl(next);
-    if (message !== null) setStatusMessage(message);
-  }
-
-  /**
-   * Applies conditions a world sets as a round starts. The world says what happens in its own live
-   * region, as it happens, so the case stays quiet rather than announcing the outcome ahead of it.
-   */
-  function changeConditions(changes: Conditions) {
-    const keys = Object.keys(changes).filter((key) => targetConditions.current[key] !== changes[key]);
-    if (!keys.length) return;
-    const next = { ...targetConditions.current, ...changes };
-    targetConditions.current = next;
-    setSelectedConditions(next);
-    settle(next, null);
-  }
-
-  function changeCondition(key: string, value: string) {
-    changeConditions({ [key]: value });
-  }
-
-  function changeApproach(mode: ProjectionMode) {
-    if (mode === approach) return;
-    setApproach(mode);
-    setStatusMessage(`${(mode === "designed" ? scenario.designedLabel : scenario.baselineLabel) ?? "Approach changed"}. Result: ${resultFor(targetConditions.current, mode)}.`);
-  }
-
-  function reset() {
-    if (scenario.controls.every((control) => targetConditions.current[control.key] === scenario.defaults[control.key])) return;
-    targetConditions.current = scenario.defaults;
-    setSelectedConditions(scenario.defaults);
-    settle(scenario.defaults, `Conditions reset. Result: ${resultFor(scenario.defaults, approach)}.`);
-  }
 
   function scrollContainerToSection(sectionId: CaseSectionId, behavior: ScrollBehavior) {
     const container = scrollFrame();
@@ -895,28 +790,18 @@ export function DebuggerWorkspace({
 
         <div className="mobile-outcome-strip case-result" id="decision" role="group" aria-label="Result">
           {storyRows.map((row) => (
-            <div data-path={row.path} data-tone={"tone" in row ? row.tone : undefined} key={row.path}><span>{row.label}</span><strong>{row.value}</strong></div>
+            <div data-path={row.path} key={row.path}><span>{row.label}</span><strong>{row.value}</strong></div>
           ))}
           <p className="case-limits"><span>Limits</span>{scenario.limitation}</p>
         </div>
 
         <CaseInstrument
-          approach={approach}
-          conditions={resolvedConditions}
           foreground={onScreen}
-          isDefault={isDefault}
-          onApproachChange={changeApproach}
-          onChange={changeCondition}
-          onChanges={changeConditions}
-          onReset={reset}
           onShow={showPlayer}
           onTechnicalChange={pressTechnical}
           scenario={scenario}
-          selectedConditions={resolvedSelectedConditions}
           technical={technical}
         />
-
-        <p className="sr-only" role="status" aria-live="polite">{statusMessage}</p>
 
         <section className="case-evidence" id="evidence">
           <div className="evidence-intro">
@@ -932,7 +817,7 @@ export function DebuggerWorkspace({
                 <span className="evidence-number">Exhibit {scenario.number}.{index + 1}</span>
                 <span className="evidence-focus">{item.focus}</span>
                 <span className="evidence-thumb">
-                  <Image src={item.src} alt="" className="evidence-thumb-image" fill loading={index === 0 ? "eager" : "lazy"} sizes="(max-width: 800px) 90vw, 30vw" unoptimized />
+                  <Image src={smallPicture(item.src)} alt="" className="evidence-thumb-image" fill loading="lazy" sizes="(max-width: 800px) 90vw, 30vw" unoptimized />
                 </span>
                 <span className="evidence-caption">{item.caption}</span>
                 <span className="evidence-view">Open evidence <ChevronIcon direction="right" /></span>

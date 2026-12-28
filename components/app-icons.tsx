@@ -148,39 +148,6 @@ export function AppIcon({ app, className = "", size, variant = "large" }: { app:
   );
 }
 
-/**
- * The colours of the pixel maps, the sprites in pixel-objects.tsx.
- *
- * Map key: . clear, k ink, w white, p paper, g/G sky shades, s/S border blue and slate,
- * b/B/D cobalt light, face, deep, A accent, N navy, t/T/Y mint pale, face, deep,
- * l/f/F/E skin light, face, shade, deep, m mouth, h/H hair and its sheen.
- */
-export const appIconPalette: Record<string, string> = {
-  k: "#2a2433", w: "#ffffff", p: "#ffffff", g: "#d9ecfa", G: "#b9d6ec",
-  s: "#8fb3d1", S: "#4a5a6e",
-  b: "#cfe0ff", B: "#8fb0f5", D: "#5c84ec", A: "#2f5bd3", N: "#2446a6",
-  t: "#c6efe5", T: "#2fb39c", Y: "#17866f",
-  l: "#f9e4c4", f: "#f1d0a0", F: "#d9ac78", E: "#c0915f", m: "#e07a6a",
-  h: "#2b2523", H: "#5a4a40",
-};
-
-export type PixelMap = readonly string[];
-
-/** One path per colour: each horizontal run of a colour becomes a one-pixel-high rectangle. */
-export function compilePixels(rows: PixelMap, palette: Record<string, string> = appIconPalette) {
-  const runs = new Map<string, string>();
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length;) {
-      const colour = row[x];
-      let end = x + 1;
-      while (end < row.length && row[end] === colour) end += 1;
-      if (colour !== ".") runs.set(colour, `${runs.get(colour) ?? ""}M${x} ${y}h${end - x}v1h${x - end}z`);
-      x = end;
-    }
-  });
-  return Array.from(runs, ([colour, d]) => ({ colour, d, fill: palette[colour] }));
-}
-
 /** The owner's portrait, a painting. Their name stands beside it everywhere, so it says nothing itself. */
 export function OwnerMark({ className = "" }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element

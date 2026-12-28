@@ -15,8 +15,6 @@ import {
   MoreIcon,
   PairIcon,
   PlayIcon,
-  ResetIcon,
-  StartOverIcon,
   SystemIcon,
 } from "./icons";
 import { SoundControl } from "./sound-control";
@@ -37,8 +35,6 @@ describe("interface glyphs", () => {
   it("gives every control its own drawing, so no two meanings share a shape", () => {
     const drawings = Object.entries(glyphMaps).map(([name, rows]) => [rows.join(""), name] as const);
     expect(new Map(drawings).size).toBe(drawings.length);
-    // Start over and Reset were once the same arrow; they now mean different things and look it.
-    expect(glyphMaps["start-over"]).not.toEqual(glyphMaps.reset);
   });
 
   it("renders whole-unit runs with crisp edges in the text colour, never a stroke", () => {
@@ -47,8 +43,6 @@ describe("interface glyphs", () => {
         <ArrowIcon />
         <PlayIcon />
         <PlayIcon paused />
-        <StartOverIcon />
-        <ResetIcon />
         <CloseIcon />
         <MinimizeIcon />
         <MaximizeIcon />
@@ -62,7 +56,7 @@ describe("interface glyphs", () => {
       </>,
     );
     const glyphs = Array.from(container.querySelectorAll("svg"));
-    expect(glyphs).toHaveLength(21);
+    expect(glyphs).toHaveLength(19);
     for (const svg of glyphs) {
       expect(svg.classList.contains("pixel-glyph")).toBe(true);
       expect(svg.getAttribute("viewBox")).toBe("0 0 16 16");

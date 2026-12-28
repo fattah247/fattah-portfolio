@@ -85,6 +85,10 @@
 }
 @container selected-work (min-width: 42rem) {
   .case-result { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The two results share a line when one label wraps. */
+  .case-result > div { grid-row: span 2; grid-template-rows: subgrid; }
+  .case-result > div > span { align-items: start; }
+  .case-result > div > span::before { margin-block-start: calc(.65em - 5px); }
 }
 @container selected-work (min-width: 48rem) {
   .opening { grid-template-columns: repeat(2, minmax(0, 1fr)); }
