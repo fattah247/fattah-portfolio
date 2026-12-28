@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { Metadata } from "next";
 import { ChevronIcon } from "@/components/icons";
+import { pageMetadata } from "@/lib/link-preview";
+import { siteDescription } from "@/lib/portfolio-identity";
 
-export const metadata: Metadata = { title: "Not found" };
+export const metadata = pageMetadata({ title: "Not found", description: siteDescription });
 
 /** An unknown address still lands inside the environment, with a way back to the work. */
 export default function NotFound() {

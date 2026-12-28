@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { PortfolioHeader } from "@/components/portfolio-header";
 import { PortfolioWorkspace } from "@/components/portfolio-workspace";
 import { getGithubProjects } from "@/lib/github-projects";
+import { pageMetadata } from "@/lib/link-preview";
 import { getScenario, scenarios } from "@/lib/scenarios";
 import type { Metadata } from "next";
 
@@ -16,7 +17,7 @@ type CasePageProps = {
 
 export async function generateMetadata({ params }: CasePageProps): Promise<Metadata> {
   const scenario = getScenario((await params).slug);
-  return scenario ? { title: scenario.category, description: `${scenario.title}. ${scenario.consequence}` } : { title: "Case not found" };
+  return scenario ? pageMetadata({ title: scenario.category, description: scenario.consequence, path: `/case/${scenario.slug}`, picture: scenario.slug }) : { title: "Case not found" };
 }
 
 export default async function CasePage({ params, searchParams }: CasePageProps) {

@@ -18,6 +18,8 @@ export function displayHandle(url: string) {
   return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 }
 
+export const siteDescription = "Engineering cases about payment reliability, service observability, and Android device trust.";
+
 /** Document titles follow the route metadata template so in-app URL changes keep the tab honest. */
 export const portfolioTitle = {
   default: `${portfolioIdentity.name}, ${portfolioIdentity.role}`,

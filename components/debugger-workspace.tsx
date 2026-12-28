@@ -9,7 +9,6 @@ import { ArrowIcon, ChevronIcon } from "./icons";
 import { CaseInstrument } from "./case-instrument";
 import type { Shown } from "./scenario-player";
 import { useSound } from "./sound-provider";
-import { readableOutcome } from "../lib/instruments";
 import { fadeOutCopy, leaveSpring, pointerTrail, project, rubberband, sheetSpring, springAt, springDuration, springTo, windowSpring } from "../lib/motion";
 import { atRest, glideScroll, liftFor, liftIfItHelps, liftToShow, liftToStart, liftToTop, type Course } from "../lib/scroll-glide";
 import { FrontWindowProvider, WindowTitle, findScrollOwner } from "./application-frame";
@@ -18,11 +17,10 @@ import { WindowChrome } from "./window-chrome";
 import { isWorkspaceTraversal, workspaceHistory, workspaceStackOf } from "../lib/workspace-navigation";
 import { useWorkspaceManager, type WorkspaceWindowId } from "./workspace-manager";
 import {
-  hasComparison,
-  projectScenario,
   scenarios,
+  smallPicture,
+  storyResult,
   type Evidence,
-  type ProjectionMode,
   type Scenario,
 } from "../lib/scenarios";
 
@@ -641,26 +639,10 @@ export function DebuggerWorkspace({
   }, [scenario.slug, workspace.mode]);
 
   // The Result chapter reports the story's own conditions, whatever is played below it.
-  // A comparing case reports the old and the designed handling; a single-system case (case 03)
-  // reports the risk it found and the decision it reached.
-  const storyRows = useMemo(() => {
-    const project = (mode: ProjectionMode) => projectScenario(scenario.slug, scenario.defaults, mode);
-    const read = (mode: ProjectionMode) => readableOutcome(scenario.slug, project(mode).find((item) => item.id === scenario.outcomeNodeId)?.value ?? "Unknown");
-    if (hasComparison(scenario)) {
-      return [
-        { path: "baseline", label: scenario.baselineLabel!, value: read("baseline") },
-        { path: "designed", label: scenario.designedLabel!, value: read("designed") },
-      ];
-    }
-    const nodes = project("designed");
-    const level = nodes.find((item) => item.id === "level");
-    const score = nodes.find((item) => item.id === "score");
-    const decision = nodes.find((item) => item.id === scenario.outcomeNodeId);
-    return [
-      { path: "baseline", label: level?.label ?? "Risk", value: `${level?.value.toLowerCase()} · ${score?.value.toLowerCase()}`, tone: level?.tone },
-      { path: "designed", label: decision?.label ?? "Decision", value: read("designed"), tone: decision?.tone },
-    ];
-  }, [scenario]);
+  const storyRows = useMemo(() => [
+    { path: "baseline", label: scenario.baselineLabel, value: storyResult(scenario, "baseline") },
+    { path: "designed", label: scenario.designedLabel, value: storyResult(scenario, "designed") },
+  ], [scenario]);
   const caseCategory = scenario.category;
   const scenarioIndex = Math.max(0, scenarios.findIndex((item) => item.slug === scenario.slug));
   const previousScenario = scenarios[(scenarioIndex - 1 + scenarios.length) % scenarios.length];
@@ -808,7 +790,7 @@ export function DebuggerWorkspace({
 
         <div className="mobile-outcome-strip case-result" id="decision" role="group" aria-label="Result">
           {storyRows.map((row) => (
-            <div data-path={row.path} data-tone={"tone" in row ? row.tone : undefined} key={row.path}><span>{row.label}</span><strong>{row.value}</strong></div>
+            <div data-path={row.path} key={row.path}><span>{row.label}</span><strong>{row.value}</strong></div>
           ))}
           <p className="case-limits"><span>Limits</span>{scenario.limitation}</p>
         </div>
@@ -835,7 +817,7 @@ export function DebuggerWorkspace({
                 <span className="evidence-number">Exhibit {scenario.number}.{index + 1}</span>
                 <span className="evidence-focus">{item.focus}</span>
                 <span className="evidence-thumb">
-                  <Image src={item.src} alt="" className="evidence-thumb-image" fill loading={index === 0 ? "eager" : "lazy"} sizes="(max-width: 800px) 90vw, 30vw" unoptimized />
+                  <Image src={smallPicture(item.src)} alt="" className="evidence-thumb-image" fill loading="lazy" sizes="(max-width: 800px) 90vw, 30vw" unoptimized />
                 </span>
                 <span className="evidence-caption">{item.caption}</span>
                 <span className="evidence-view">Open evidence <ChevronIcon direction="right" /></span>

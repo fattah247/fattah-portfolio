@@ -2,7 +2,7 @@ import type { ScenarioSlug } from "../lib/scenarios";
 
 /**
  * Cover schematics for the three case files. Each one draws the shape of its own problem
- * (a repeated event stopped at the inbox, check times crossing the page's limit, device checks adding up to a decision)
+ * (a repeated event stopped at the inbox, check times crossing the page's limit, a total changed after signing)
  * rather than a generic illustration. They are schematic, not measurements.
  */
 export function CaseCover({ slug, className = "" }: { slug: ScenarioSlug; className?: string }) {
@@ -58,37 +58,24 @@ function ServiceCover() {
 }
 
 function DeviceCover() {
-  // The story's own phone: two weak checks found (+2, +1) and two strong ones clear; three points
-  // pass the confirm mark (2) but not the block mark (5).
   return (
     <g>
-      <text className="case-cover-label" x="16" y="24">checks</text>
-      <text className="case-cover-label" x="114" y="24">points</text>
-      <text className="case-cover-label" x="186" y="24">decision</text>
+      <text className="case-cover-label" x="16" y="24">signed</text>
+      <text className="case-cover-label" x="138" y="24">arrived</text>
       <path className="case-cover-rule" d="M16 34h208" />
-      <g className="case-cover-signals">
-        <rect className="case-cover-signal case-cover-signal-suspect" height="14" width="86" x="16" y="44" />
-        <text className="case-cover-signal-text" x="22" y="55">+2 test build</text>
-        <rect className="case-cover-signal case-cover-signal-suspect" height="14" width="86" x="16" y="62" />
-        <text className="case-cover-signal-text" x="22" y="73">+1 installer</text>
-        <rect className="case-cover-signal" height="14" width="86" x="16" y="80" />
-        <text className="case-cover-signal-text case-cover-signal-clear" x="22" y="91">· root app</text>
-        <rect className="case-cover-signal" height="14" width="86" x="16" y="98" />
-        <text className="case-cover-signal-text case-cover-signal-clear" x="22" y="109">· debugger</text>
-      </g>
-      <path className="case-cover-flow" d="M102 51h6M102 69h6M108 51v18M108 60h6" />
-      {[0, 1, 2, 3, 4, 5].map((index) => (
-        <rect className={index < 3 ? "case-cover-cell case-cover-cell-on" : "case-cover-cell"} height="14" key={index} width="10" x={114 + index * 10} y="53" />
-      ))}
-      <path className="case-cover-mark" d="M134 48v24M164 48v24" />
-      <text className="case-cover-signal-text" textAnchor="middle" x="134" y="82">2</text>
-      <text className="case-cover-signal-text" textAnchor="middle" x="164" y="82">5</text>
-      <path className="case-cover-flow case-cover-flow-designed" d="M174 60h10" />
-      <rect className="case-cover-decision" height="26" width="46" x="184" y="47" />
-      <text className="case-cover-decision-text" x="188" y="64">CONFIRM</text>
-      <text className="case-cover-note" x="16" y="138">3 points</text>
-      <path className="case-cover-arrow" d="M70 134h16m-5-4 5 4-5 4" />
-      <text className="case-cover-note" x="92" y="138">confirm first</text>
+      <rect className="case-cover-phone" height="80" rx="6" width="60" x="17" y="42" />
+      <path className="case-cover-flow" d="M41 48h12" />
+      <rect className="case-cover-event" height="16" width="36" x="29" y="57" />
+      <text className="case-cover-amount" textAnchor="middle" x="47" y="68.5">1,250</text>
+      <path className="case-cover-signature" d="M29 101c5-3 9-14 7-17-3-2-5 14-2 16 3 1 4-7 7-7 3 1 0 7 3 7 3 0 4-7 7-7 3 1 0 7 4 7 4-1 6-5 10-6" />
+      <path className="case-cover-flow" d="M90 82h32" />
+      <path className="case-cover-arrow" d="m115 75 8 7-8 7" />
+      <path className="case-cover-paper" d="M138 42h70v80l-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5z" />
+      <rect className="case-cover-changed" height="18" width="56" x="145" y="50" />
+      <text className="case-cover-amount case-cover-amount-changed" textAnchor="middle" x="173" y="62.5">12,500</text>
+      <path className="case-cover-signature" d="M147 101c5-3 9-14 7-17-3-2-5 14-2 16 3 1 4-7 7-7 3 1 0 7 3 7 3 0 4-7 7-7 3 1 0 7 4 7 4-1 6-5 10-6" />
+      <path className="case-cover-cross" d="m196 86 26 26M222 86l-26 26" />
+      <text className="case-cover-note" x="16" y="140">changed after signing · refused</text>
     </g>
   );
 }

@@ -3,7 +3,8 @@ import { WorkspaceManagerProvider } from "@/components/workspace-manager";
 import { LimitedAnalytics } from "@/components/limited-analytics";
 import { SoundProvider } from "@/components/sound-provider";
 import { firstPaintScript } from "@/lib/first-paint";
-import { portfolioTitle } from "@/lib/portfolio-identity";
+import { pageMetadata, SITE_URL } from "@/lib/link-preview";
+import { portfolioTitle, siteDescription } from "@/lib/portfolio-identity";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
@@ -25,18 +26,9 @@ import "./shop-watch.css";
 import "./language.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: portfolioTitle.default,
-    template: portfolioTitle.template,
-  },
-  description:
-    "Engineering cases about payment reliability, service observability, and Android device trust.",
-  openGraph: {
-    title: portfolioTitle.default,
-    description:
-      "Engineering cases about payment reliability, service observability, and Android device trust.",
-    type: "website",
-  },
+  ...pageMetadata({ description: siteDescription }),
+  metadataBase: new URL(SITE_URL),
+  title: { default: portfolioTitle.default, template: portfolioTitle.template },
 };
 
 export default function RootLayout({

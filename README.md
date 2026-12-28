@@ -77,7 +77,7 @@ Projects lists public repositories owned by `fattah247` that carry the `portfoli
 - `components/`: client UI: shell, windows, Home, cases, games, sound
 - `lib/`: case models, repository proofs, navigation, motion, content, GitHub loader
 - `lib/sound/`: sound synthesis and playback
-- `public/`: CV, logos, and case screenshots
+- `public/`: CV, logos, case screenshots, and the pictures for the games, the wallpaper and shared links
 - `design.md`: the design contract for devices, cases, layout, colour, motion, sound, and accessibility
 
 Tests sit next to the code they cover as `*.test.ts` and `*.test.tsx`.

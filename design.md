@@ -114,8 +114,13 @@ Each case's "Try it" is a live simulator of the case's own system: something to 
 - **Service observability's "Break the shop" (owner's choice, 2026-12-26).** Your shop's site stands open in two browser windows, place A and place B, with your phone beside them. Six scenarios ask one thing: does the phone ring? Normal day, Short hiccup, Slow page, Down in one place, Silent checker, Down everywhere; only the last one rings, the others stay quiet or send a message. A place that can't open the page shows the browser's own error page, and a silent checker shows "No news from here", never an error. "Yup.", "Yup… mostly." and "Nope." are iYup's own words. The shop's three products are painted pictures (`public/shop/`), the only ones on the site; everything else is drawn.
 - **The code behind each answer.** Technical details quotes the repository's lines that decide the answer, links them to GitHub at a pinned commit with line numbers, and names the repository's tests that hold it ("Answer and test"). Re-pin and re-check every quote when a case repo moves. `?technical=1` in the case URL turns it on.
 - **The difference is shown beside the repo's system, never as a mode of it.** No game has a switch that turns the repo's rules off. The comparison stands once, in the Result, labelled "(comparison)".
+- **Android device trust tells one story (owner's choice, 2026-12-28).** Someone changes the total after the payment was signed: the title, the Result, Home's drawing and the first evidence picture all say so, and the game lets the visitor do it. The Result's two lines are written, not computed on the page; a test sends the changed total to the paying address and fails if they stop being true. Missing data is unknown in every case, never zero, quiet, or down.
 - Cause and effect: a value that just changed is outlined once. Reduced motion plays the same steps without movement; values never depend on motion.
 - Layout follows the game's own width: Technical details stands beside the picture when there is room and under it in a narrow container. Resizing, rotation or a device-mode change never restarts a scenario.
+
+## Shared links
+
+A link someone shares is often the first thing people see of the site. Every page gives its own title, description and picture through `pageMetadata` in `lib/link-preview.ts`; a new page must use it, because Next replaces these tags whole instead of merging them. A case shows its own drawing and its question; every other page shows the portrait, the name and the beach (owner's choice, 2026-12-28). Pictures are 1200 by 630, in `public/og/`, and their words must stay readable at 300 pixels wide.
 
 ## Device capabilities and document composition
 
