@@ -1,9 +1,8 @@
 import type { ScenarioSlug } from "./scenarios";
 
 /*
- * The simulators' models live with their repos' rules: case 01 in ./payment-flow (Payflow), case 02
- * in ./uptime (iYup) and case 03 in ./device-risk (TrustGate). This file keeps the plain-language
- * labels for the outcomes the case model projects.
+ * Plain-language labels for the outcomes the case models project: case 01's in ./payment-flow
+ * (Payflow) and case 02's in ./uptime (iYup).
  */
 
 /** Plain-language label for a projected outcome value. */
@@ -25,9 +24,6 @@ export function readableOutcome(slug: ScenarioSlug, value: string) {
     "iyup:PAGE": "Paged",
     "iyup:FALSE PAGE": "Paged for an outage that isn't one",
     "iyup:SAYS UP WHILE SLOW": "Says up while visitors wait",
-    "trustgate:ALLOW": "Payment allowed",
-    "trustgate:BLOCK": "Blocked, nothing signed",
-    "trustgate:REQUIRE CONFIRMATION": "Confirmation required",
   };
   return labels[`${slug}:${value}`] ?? value.toLowerCase().replaceAll("_", " ");
 }

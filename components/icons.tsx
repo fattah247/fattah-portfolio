@@ -137,42 +137,6 @@ export const glyphMaps = {
     "................",
     "................",
   ],
-  "start-over": [
-    "................",
-    "................",
-    "................",
-    "................",
-    "..##....#...#...",
-    "..##...##..##...",
-    "..##..###.###...",
-    "..##.########...",
-    "..##.########...",
-    "..##..###.###...",
-    "..##...##..##...",
-    "..##....#...#...",
-    "................",
-    "................",
-    "................",
-    "................",
-  ],
-  "reset": [
-    "................",
-    "......##........",
-    ".....###........",
-    "....#######.....",
-    "....#########...",
-    ".....###...###..",
-    "......##....##..",
-    "...##.......##..",
-    "...##.......##..",
-    "...##.......##..",
-    "...###.....###..",
-    "....#########...",
-    "......#####.....",
-    "................",
-    "................",
-    "................",
-  ],
   "close": [
     "................",
     "................",
@@ -398,16 +362,6 @@ export function PlayIcon({ paused = false, className = "inline-icon" }: IconProp
 /** The wallpaper's waves over what a press does: pause bars while they move, a play triangle while still. */
 export function WallpaperMotionIcon({ playing }: { playing: boolean }) {
   return glyph(playing ? "waves-pause" : "waves-play", "wallpaper-motion-glyph");
-}
-
-/** Start over: back to the start (a bar, and two triangles running to it). */
-export function StartOverIcon({ className = "inline-icon" }: IconProps) {
-  return glyph("start-over", className);
-}
-
-/** Reset: put things back as they were (a loop running anticlockwise into its arrowhead). */
-export function ResetIcon({ className = "inline-icon" }: IconProps) {
-  return glyph("reset", className);
 }
 
 export function CloseIcon({ className = "system-control-icon" }: IconProps) {

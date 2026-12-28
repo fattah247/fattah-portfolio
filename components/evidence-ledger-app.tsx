@@ -11,7 +11,7 @@ import { ApplicationFrame, WindowTitle } from "@/components/application-frame";
 import { WindowChrome } from "@/components/window-chrome";
 import { Wallpaper } from "@/components/wallpaper";
 import { useWorkspaceManager } from "@/components/workspace-manager";
-import { scenarios } from "@/lib/scenarios";
+import { scenarios, smallPicture } from "@/lib/scenarios";
 
 export function EvidenceLedgerApp() {
   const router = useRouter();
@@ -109,7 +109,7 @@ export function EvidenceLedgerApp() {
             <article className="claim-row" key={scenario.slug}>
               <div><span>{scenario.number}</span><h2>{scenario.shortTitle}</h2><p>{scenario.outcome}</p></div>
               <div className="claim-evidence">
-                <div className="claim-thumb"><Image src={scenario.evidence[0].src} alt="" fill sizes="180px" unoptimized /></div>
+                <div className="claim-thumb"><Image src={smallPicture(scenario.evidence[0].src)} alt="" fill sizes="180px" unoptimized /></div>
                 <div><p>{scenario.evidence[0].caption}</p><Link aria-label={`Open case: ${scenario.shortTitle}`} href={`/case/${scenario.slug}`}>Open case <ChevronIcon direction="right" /></Link></div>
               </div>
               <p>{scenario.limitation}</p>

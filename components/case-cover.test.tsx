@@ -17,11 +17,11 @@ function fontSize(className: string) {
 
 const number = (tag: string, name: string) => Number(tag.match(new RegExp(`\\s${name}="([\\d.]+)"`))?.[1] ?? 0);
 
-/** How many words each cover draws on a box: ids and the state, none, the checks and the decision. */
-const boxedWords = { payflow: 3, iyup: 0, trustgate: 5 } as const;
+/** How many words each cover draws on a box: ids and the state, none, the two totals. */
+const boxedWords = { payflow: 3, iyup: 0, trustgate: 2 } as const;
 
 describe("case covers", () => {
-  // Each word drawn on a box (an event id, a state, a check, a decision) stays inside that box.
+  // Each word drawn on a box (an event id, a state, a total) stays inside that box.
   it.each(["payflow", "iyup", "trustgate"] as const)("keeps every boxed word inside its box on the %s cover", (slug) => {
     const markup = renderToStaticMarkup(<CaseCover slug={slug} />);
     const pairs = [...markup.matchAll(/(<rect [^>]*>)(?:<\/rect>)?(<text [^>]*>)([^<]+)<\/text>/g)];

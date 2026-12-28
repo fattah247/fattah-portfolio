@@ -6,7 +6,7 @@ import { PayTap } from "./pay-tap";
 import type { ShowPlayer } from "./scenario-player";
 import { ShopWatch } from "./shop-watch";
 import { useSound } from "./sound-provider";
-import { type Conditions, type ProjectionMode, type Scenario } from "../lib/scenarios";
+import type { Scenario } from "../lib/scenarios";
 
 /** Each game has a name, like a small piece of equipment. */
 const simName: Record<Scenario["slug"], string> = {
@@ -20,28 +20,18 @@ const simName: Record<Scenario["slug"], string> = {
  * "Technical details" kept among its actions.
  */
 export function CaseInstrument({
-  approach,
   foreground = true,
   onShow,
   onTechnicalChange,
   scenario,
   technical: controlledTechnical,
 }: {
-  approach: ProjectionMode;
-  conditions: Conditions;
   /** False while the case is off screen (Home, Recents, another app, a hidden tab). */
   foreground?: boolean;
-  isDefault?: boolean;
-  onApproachChange: (mode: ProjectionMode) => void;
-  onChange: (key: string, value: string) => void;
-  /** Several changes made as one, such as a preset; falls back to one `onChange` each. */
-  onChanges?: (changes: Conditions) => void;
-  onReset?: () => void;
   /** Moves the page until the scenario player's controls are in sight. */
   onShow?: ShowPlayer;
   onTechnicalChange?: (technical: boolean) => void;
   scenario: Scenario;
-  selectedConditions: Conditions;
   technical?: boolean;
 }) {
   const titleId = `${scenario.slug}-instrument-title`;
@@ -58,7 +48,7 @@ export function CaseInstrument({
     </button>
   );
   return (
-    <section aria-labelledby={titleId} className="instrument" data-approach={approach} data-instrument={scenario.slug} data-technical={technical || undefined} id="replay">
+    <section aria-labelledby={titleId} className="instrument" data-instrument={scenario.slug} data-technical={technical || undefined} id="replay">
       <header className="instrument-plate">
         <h2 className="interaction-title" id={titleId}>Try it</h2>
         <p className="instrument-plate-name"><span>{simName[scenario.slug]}</span> <small>Simulated</small></p>

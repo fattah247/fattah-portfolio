@@ -1,5 +1,19 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { projectScenario, resolveScenarioConditions, scenarios } from "./scenarios";
+import { projectScenario, resolveScenarioConditions, scenarios, smallPicture, storyResult } from "./scenarios";
+
+/** A WebP's own size, from its lossless, extended or lossy header. */
+function webpSize(src: string) {
+  const bytes = readFileSync(resolve("public", `.${src}`));
+  const kind = bytes.toString("latin1", 12, 16);
+  if (kind === "VP8L") {
+    const bits = bytes.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+  }
+  if (kind === "VP8X") return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 };
+  return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
+}
 
 describe("selected work scenario contracts", () => {
   it("keeps every project and its exhibits available, two or four so they fill the evidence grid", () => {
@@ -8,6 +22,15 @@ describe("selected work scenario contracts", () => {
       expect([2, 4]).toContain(scenario.evidence.length);
       expect(new Set(scenario.evidence.map((item) => item.src)).size).toBe(scenario.evidence.length);
       expect(scenario.evidence.every((item) => item.src.startsWith(`/projects/${scenario.slug}/`))).toBe(true);
+    }
+  });
+
+  it("has every exhibit's picture, and a small one of the same shape for lists", () => {
+    for (const { src } of scenarios.flatMap((scenario) => scenario.evidence)) {
+      const full = webpSize(src);
+      const small = webpSize(smallPicture(src));
+      expect(Math.max(small.width, small.height), src).toBe(800);
+      expect(small.width / small.height, src).toBeCloseTo(full.width / full.height, 2);
     }
   });
 
@@ -26,7 +49,7 @@ describe("selected work scenario contracts", () => {
     }
   });
 
-  it.each(scenarios)("falls back to $slug defaults for missing or invalid condition values", (scenario) => {
+  it.each(scenarios.filter((scenario) => scenario.controls.length))("falls back to $slug defaults for missing or invalid condition values", (scenario) => {
     const incomplete = Object.fromEntries(
       scenario.controls.map((control) => [control.key, undefined]),
     ) as unknown as Record<string, string>;
@@ -36,25 +59,24 @@ describe("selected work scenario contracts", () => {
 
     expect(resolveScenarioConditions(scenario, incomplete)).toEqual(scenario.defaults);
     expect(resolveScenarioConditions(scenario, invalid)).toEqual(scenario.defaults);
-    expect(() => projectScenario(scenario.slug, incomplete, "designed")).not.toThrow();
   });
 
-  it("keeps a weak device check visible when the payment is allowed", () => {
-    const onlyInstaller = Object.fromEntries(scenarios[2].controls.map((control) => [control.key, control.key === "installer_source_unknown" ? "found" : control.options[0].value]));
-    const projection = projectScenario("trustgate", onlyInstaller, "designed");
-
-    expect(projection.find((node) => node.id === "checks")?.value).toBe("1 OF 11 FOUND");
-    expect(projection.find((node) => node.id === "level")?.value).toBe("LOW");
-    expect(projection.find((node) => node.id === "decision")?.value).toBe("ALLOW");
-  });
-
-  it("starts case 03 on the repo's medium-risk test phone, confirmed rather than blocked", () => {
-    const projection = projectScenario("trustgate", scenarios[2].defaults, "designed");
-
-    expect(projection.find((node) => node.id === "score")?.value).toBe("3 POINTS");
-    expect(projection.find((node) => node.id === "decision")?.value).toBe("REQUIRE CONFIRMATION");
-    expect(projection.find((node) => node.id === "signing")?.value).toBe("STEP-UP KEY");
-    // The comparison, a gate that blocks on any signal, blocks the same phone outright.
-    expect(projectScenario("trustgate", scenarios[2].defaults, "baseline").find((node) => node.id === "decision")?.value).toBe("BLOCK");
+  it("ends each story in the repo's system and in the comparison", () => {
+    expect(scenarios.map((scenario) => [storyResult(scenario, "baseline"), storyResult(scenario, "designed")])).toMatchInlineSnapshot(`
+      [
+        [
+          "Recorded twice",
+          "Captured once, reconciled at the bank",
+        ],
+        [
+          "Says up while visitors wait",
+          "Slow warning after 5 minutes",
+        ],
+        [
+          "Charges 12,500",
+          "Refused, nothing charged",
+        ],
+      ]
+    `);
   });
 });

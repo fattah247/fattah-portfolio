@@ -5,6 +5,7 @@ import {
   checksFor,
   createPhone,
   HEADER,
+  HELD_BACK,
   LabBench,
   LabServer,
   reasonOf,
@@ -13,6 +14,8 @@ import {
   type LabPhone,
   type LabRequest,
 } from "./lab";
+import { printed, totalOf } from "./lab-run";
+import { scenarios, trustgateResult } from "./scenarios";
 
 const START = Date.parse("2026-12-22T05:00:00.000Z");
 let phone: LabPhone;
@@ -107,6 +110,37 @@ describe("the payment in the visitor's hands", () => {
     expect(again.outcome).toBe("repeated");
     expect(statuses(again.checks)).toEqual(["passed", "passed", "passed", "stopped", "unreached", "unreached"]);
     expect(bench.chargedPayments).toBe(1);
+  });
+
+  it("ends as the case's Result says: a changed total is refused and nothing is charged", async () => {
+    const story = scenarios.find((scenario) => scenario.slug === "trustgate")!;
+    expect(story.consequence).toBe("The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.");
+    expect(trustgateResult).toEqual({ baseline: "Charges 12,500", designed: "Refused, nothing charged" });
+
+    const bench = await LabBench.open(crypto, START);
+    const signed = await bench.newPayment();
+    expect(printed(totalOf(signed.body))).toBe("1,250");
+    const changed = { ...signed, body: signed.body.replace('"amountMinor":125000', '"amountMinor":1250000') };
+    expect(printed(totalOf(changed.body))).toBe("12,500");
+
+    const refused = await bench.send(changed);
+    expect(refused.endpoint).toBe("pay");
+    expect(refused.deliveries[0].answer).toEqual({ kind: "rejected", reason: "SIGNATURE_MISMATCH" });
+    expect(bench.chargedPayments).toBe(0);
+    // The refusal leaves no trace: the genuine payment is a first charge, not a repeat.
+    expect((await bench.send(signed)).deliveries[0].answer).toEqual({ kind: "processed", replayed: false });
+    expect(bench.chargedPayments).toBe(1);
+  });
+
+  it("is refused on the paying address when it arrives late, and charges nothing", async () => {
+    let clock = START;
+    const server = new LabServer(crypto, () => clock);
+    const bench = await LabBench.open(crypto, START);
+    server.register(bench.phone);
+    const signed = await bench.newPayment();
+    clock = Date.parse(signed.headers[HEADER.timestamp]) + HELD_BACK;
+    expect(await server.pay(signed)).toEqual({ kind: "rejected", reason: "OUTSIDE_TIME_WINDOW" });
+    expect(server.chargedPayments).toBe(0);
   });
 
   it("never runs an honest visitor into the payment limit", async () => {

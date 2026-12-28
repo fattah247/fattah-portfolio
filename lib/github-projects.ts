@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { canoeShowcase, type SiteShowcase } from "./canoe";
+import { pageMetadata } from "./link-preview";
 import { scenarios } from "./scenarios";
 
 const githubOwner = "fattah247";
@@ -225,7 +226,7 @@ function isPortfolioRepository(repository: GithubRepositoryResponse) {
 /** A project's tab title and description; an unknown id gets the not-found page's title. */
 export function githubProjectMetadata(projects: readonly GithubProject[], repository: string) {
   const project = projects.find((item) => item.id.toLocaleLowerCase() === repository.toLocaleLowerCase());
-  return project ? { title: project.displayName, description: project.description } : { title: "Not found" };
+  return project ? pageMetadata({ title: project.displayName, description: project.description, path: `/projects/${project.id}` }) : { title: "Not found" };
 }
 
 export const getGithubProjects = cache(async function getGithubProjects(): Promise<GithubProjectsPayload> {

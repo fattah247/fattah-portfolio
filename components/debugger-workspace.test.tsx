@@ -27,7 +27,6 @@ function ScenarioRoundTripHost({ first = 0 }: { first?: number }) {
     <WorkspaceManagerProvider>
       <DebuggerWorkspace
         scenario={scenario}
-        initialConditions={scenario.defaults}
         onClose={vi.fn()}
         onSelectScenario={setSlug}
       />
@@ -51,7 +50,7 @@ describe("DebuggerWorkspace", () => {
   it("exposes the complete chapter sequence and preserves smooth in-window navigation", () => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={scenarios[0].defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[0]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
 
@@ -69,7 +68,7 @@ describe("DebuggerWorkspace", () => {
     try {
       render(
         <WorkspaceManagerProvider>
-          <DebuggerWorkspace scenario={scenarios[2]} initialConditions={scenarios[2].defaults} onClose={vi.fn()} />
+          <DebuggerWorkspace scenario={scenarios[2]} onClose={vi.fn()} />
         </WorkspaceManagerProvider>,
       );
       const page = document.querySelector<HTMLElement>("#case-workspace")!;
@@ -99,7 +98,7 @@ describe("DebuggerWorkspace", () => {
     try {
       render(
         <WorkspaceManagerProvider>
-          <DebuggerWorkspace initialConditions={scenarios[index].defaults} initialTechnical onClose={vi.fn()} scenario={scenarios[index]} />
+          <DebuggerWorkspace initialTechnical onClose={vi.fn()} scenario={scenarios[index]} />
         </WorkspaceManagerProvider>,
       );
       document.documentElement.dataset.systemMode = "phone";
@@ -127,7 +126,7 @@ describe("DebuggerWorkspace", () => {
     try {
       render(
         <WorkspaceManagerProvider>
-          <DebuggerWorkspace initialConditions={scenarios[index].defaults} onClose={vi.fn()} scenario={scenarios[index]} />
+          <DebuggerWorkspace onClose={vi.fn()} scenario={scenarios[index]} />
         </WorkspaceManagerProvider>,
       );
       const page = document.querySelector<HTMLElement>("#case-workspace")!;
@@ -161,7 +160,7 @@ describe("DebuggerWorkspace", () => {
     try {
       render(
         <WorkspaceManagerProvider>
-          <DebuggerWorkspace initialConditions={scenarios[0].defaults} onClose={vi.fn()} scenario={scenarios[0]} />
+          <DebuggerWorkspace onClose={vi.fn()} scenario={scenarios[0]} />
         </WorkspaceManagerProvider>,
       );
       const page = document.querySelector<HTMLElement>("#case-workspace")!;
@@ -208,7 +207,7 @@ describe("DebuggerWorkspace", () => {
 
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={scenarios[0].defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[0]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
 
@@ -221,7 +220,7 @@ describe("DebuggerWorkspace", () => {
   it("lights Story at the top of a case, however short the story is", () => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={scenarios[0].defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[0]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
     // Without a layout every section starts at 0, above the reading line: the last one would win.
@@ -236,17 +235,14 @@ describe("DebuggerWorkspace", () => {
       <WorkspaceManagerProvider>
         <DebuggerWorkspace
           scenario={scenarios[0]}
-          initialConditions={scenarios[0].defaults}
           onClose={vi.fn()}
           onSelectScenario={onSelectScenario}
         />
       </WorkspaceManagerProvider>,
     );
 
-    // The picture tells what happens, so the workspace stays quiet.
     fireEvent.click(screen.getByRole("button", { name: /^Paying twice/ }));
     act(() => vi.advanceTimersByTime(900));
-    expect(document.querySelector('.sr-only[role="status"]')?.textContent).not.toMatch(/Result:/);
 
     const evidenceButton = screen.getAllByText("Open evidence")[0].closest("button");
     expect(evidenceButton).toBeTruthy();
@@ -264,59 +260,67 @@ describe("DebuggerWorkspace", () => {
     expect(onSelectScenario).toHaveBeenCalledWith("iyup");
   });
 
-  it("draws Payflow's card machine, not a pixel world, and leaves the address's conditions alone", () => {
+  it("draws Payflow's card machine and says how the scenario ended", () => {
     window.history.replaceState(null, "", "/case/payflow");
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={{ ...scenarios[0].defaults, amount: "differs" }} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[0]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
     const replay = within(document.querySelector<HTMLElement>('[data-instrument="payflow"]')!);
-    expect(document.querySelector('[data-instrument="payflow"] [data-world]')).toBeNull();
     expect(replay.getByText("5 scenarios")).toBeTruthy();
     fireEvent.click(replay.getByRole("button", { name: /^Paying twice/ }));
     act(() => vi.advanceTimersByTime(30_000));
     expect(replay.getByRole("status").textContent).toBe("Order 12 is already paid, so the card is not charged again.");
-    expect(window.location.search).toContain("amount=differs");
   });
 
-  it("draws iYup's shop, not a pixel world, and leaves the address's conditions and the case's announcer alone", () => {
+  it("draws iYup's shop and says how the scenario ended", () => {
     window.history.replaceState(null, "", "/case/iyup");
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[1]} initialConditions={{ ...scenarios[1].defaults, page: "error" }} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[1]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    const announced = () => Array.from(document.querySelectorAll('.sr-only[role="status"]')).find((status) => !status.closest(".instrument"))!.textContent;
-    const before = announced();
     const replay = within(document.querySelector<HTMLElement>('[data-instrument="iyup"]')!);
-    expect(document.querySelector('[data-instrument="iyup"] [data-world]')).toBeNull();
     expect(replay.getByText("Break the shop")).toBeTruthy();
     expect(replay.getByText("6 scenarios")).toBeTruthy();
     fireEvent.click(replay.getByRole("button", { name: /^Down everywhere/ }));
     act(() => vi.advanceTimersByTime(30_000));
     expect(replay.getByRole("status").textContent).toBe("Now your phone rings: the shop is down.");
-    expect(window.location.search).toContain("page=error");
-    expect(announced()).toBe(before);
   });
 
-  it("draws TrustGate's payment, not a pixel world, whatever phone the address names", () => {
+  it("draws TrustGate's payment and its scenarios", () => {
     window.history.replaceState(null, "", "/case/trustgate");
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[2]} initialConditions={{ ...scenarios[2].defaults, root_package: "found" }} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[2]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
-    expect(document.querySelector('[data-instrument="trustgate"] [data-world]')).toBeNull();
     expect(screen.getByText("6 scenarios")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Hacked phone/ })).toBeTruthy();
-    expect(new URLSearchParams(window.location.search).get("root_package")).toBe("found");
+  });
+
+  it.each([
+    ["/case/payflow?amount=differs#evidence", false, "", "#evidence"],
+    ["/case/payflow?amount=differs&technical=1", true, "?technical=1", ""],
+  ])("opens the case at an old address with settings, and makes %s plain", (address, technical, search, hash) => {
+    window.history.replaceState(null, "", address);
+    render(
+      <WorkspaceManagerProvider>
+        <DebuggerWorkspace initialTechnical={technical} scenario={scenarios[0]} onClose={vi.fn()} />
+      </WorkspaceManagerProvider>,
+    );
+    act(() => vi.advanceTimersByTime(0));
+    expect(screen.getByRole("heading", { name: scenarios[0].title })).toBeTruthy();
+    expect(window.location.pathname).toBe("/case/payflow");
+    expect(window.location.search).toBe(search);
+    expect(window.location.hash).toBe(hash);
   });
 
   it("says so in the picture's place when a screenshot doesn't load, and asks for it again", () => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={scenarios[0].defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[0]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
 
@@ -337,7 +341,7 @@ describe("DebuggerWorkspace", () => {
   it("lets evidence switch between fit and actual pixels once the image has loaded", async () => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenarios[0]} initialConditions={scenarios[0].defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenarios[0]} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
 
@@ -410,7 +414,7 @@ describe("DebuggerWorkspace", () => {
     window.history.replaceState(null, "", `/case/${scenario.slug}`);
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenario} initialConditions={scenario.defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenario} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
 
@@ -446,7 +450,7 @@ describe("DebuggerWorkspace", () => {
   it.each(scenarios)("opens every $slug exhibit at its original public asset", (scenario) => {
     render(
       <WorkspaceManagerProvider>
-        <DebuggerWorkspace scenario={scenario} initialConditions={scenario.defaults} onClose={vi.fn()} />
+        <DebuggerWorkspace scenario={scenario} onClose={vi.fn()} />
       </WorkspaceManagerProvider>,
     );
 

@@ -1,14 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { deviceProofFor, TRUSTGATE_REPO, trustgateCodeLink } from "./device-proof";
-import { assessDevice } from "./device-risk";
+import { TRUSTGATE_REPO, trustgateCodeLink } from "./device-proof";
 import { createPhone, runMove, serverChecks, type MoveId } from "./lab";
 import { checkSource, labProofFor } from "./lab-proof";
 import { codeLink, REPO_AT } from "./pay-rounds";
 import { answerDetails, detailLines, detailLink, payAnswers, type PayOutcome } from "./pay-tap-detail";
 import { answerDetails as watchAnswers, answerNotes, detailLines as watchLines, detailLink as watchLink, type WatchOutcome } from "./shop-watch-detail";
-import { runUptime } from "./uptime";
-import { iyupCodeLink, IYUP_REPO, uptimeProofFor } from "./uptime-proof";
+import { iyupCodeLink, IYUP_REPO } from "./uptime-proof";
 
 describe("repo proofs", () => {
   it("link every case repo at a fixed commit, so the cited lines cannot move", () => {
@@ -16,12 +14,6 @@ describe("repo proofs", () => {
     expect(codeLink("a.java", 3, 5)).toBe(`${REPO_AT}/a.java#L3-L5`);
     expect(trustgateCodeLink("a.kt", 7)).toBe(`${TRUSTGATE_REPO}/a.kt#L7`);
     expect(iyupCodeLink("a.go", 1, 2)).toBe(`${IYUP_REPO}/a.go#L1-L2`);
-  });
-
-  it("quote TrustGate's backend scorer and gate, and the phone's re-check only when a payment is confirmed", () => {
-    const files = (proof: ReturnType<typeof deviceProofFor>) => proof.code.map((excerpt) => excerpt.file.split("/").pop());
-    expect(files(deviceProofFor(assessDevice({})))).toEqual(["RiskScorer.kt", "SensitiveActionGate.kt"]);
-    expect(files(deviceProofFor(assessDevice({ test_keys: "found" })))).toEqual(["RiskScorer.kt", "SensitiveActionGate.kt", "ReferenceBackend.kt", "TrustGateViewModel.kt"]);
   });
 
   it.each<[MoveId, string, string]>([
@@ -71,13 +63,5 @@ describe("repo proofs", () => {
     expect(watchLines[code].lines.find(({ number }) => number === line)?.text).toContain(text);
     const { test } = answerNotes[outcome];
     expect(iyupCodeLink(test.file, test.line).endsWith(tested)).toBe(true);
-  });
-
-  it("quote iYup's slow rule only for the slow page", () => {
-    const slow = runUptime({ page: "slow", scope: "both", agent: "reporting" }, 12).at(-1)!;
-    const quick = runUptime({ page: "quick", scope: "both", agent: "reporting" }, 12).at(-1)!;
-    const lines = (proof: ReturnType<typeof uptimeProofFor>) => proof.code.flatMap((excerpt) => excerpt.lines).join("\n");
-    expect(lines(uptimeProofFor({ page: "slow", scope: "both", agent: "reporting" }, slow))).toContain("res.Degraded =");
-    expect(lines(uptimeProofFor({ page: "quick", scope: "both", agent: "reporting" }, quick))).not.toContain("res.Degraded =");
   });
 });

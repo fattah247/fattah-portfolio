@@ -30,14 +30,10 @@ export const CHECK_INTERVAL_S = 30;
 export const CHECK_TIMEOUT_S = 10;
 /** The demo slow page's threshold (`degraded_after: 1s`). */
 export const DEGRADED_AFTER_MS = 1000;
-export const STALE_AFTER_S = 91.5;
-/** The agent's retries after a failed attempt (`PING_RETRY_COUNT`, default 2) and the pause before each. */
+/** The agent's retries after a failed attempt (`PING_RETRY_COUNT`, default 2). */
 export const CHECK_RETRIES = 2;
-export const RETRY_BACKOFF_MS = [500, 1000];
 /** How long the alert rules keep an agent's last result (`last_over_time(...[2m])`), in checks. */
 export const ALERT_LOOKBACK_CHECKS = (2 * 60) / CHECK_INTERVAL_S;
-/** Alertmanager's pause before the first notification of a firing alert (`group_wait: 30s`). */
-export const GROUP_WAIT_S = 30;
 export const regions = ["lab-a", "lab-b"] as const;
 export type Region = (typeof regions)[number];
 

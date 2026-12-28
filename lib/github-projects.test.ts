@@ -136,7 +136,7 @@ describe("githubProjectMetadata", () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
     const { projects } = await getGithubProjects();
     const known = projects[0];
-    expect(githubProjectMetadata(projects, known.id.toUpperCase())).toEqual({ title: known.displayName, description: known.description });
+    expect(githubProjectMetadata(projects, known.id.toUpperCase())).toMatchObject({ title: known.displayName, description: known.description, openGraph: { url: `/projects/${known.id}` } });
     expect(githubProjectMetadata(projects, "no-such-project")).toEqual({ title: "Not found" });
   });
 });

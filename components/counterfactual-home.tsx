@@ -14,7 +14,7 @@ import { portfolioApp } from "./app-registry";
 import { loadGithubProjects } from "../lib/github-project-loader";
 import { portfolioTitle } from "../lib/portfolio-identity";
 import { useWorkspaceManager, type PortfolioAppId, type WorkspaceWindowId } from "./workspace-manager";
-import { scenarios, type Conditions, type ScenarioSlug } from "../lib/scenarios";
+import { scenarios, type ScenarioSlug } from "../lib/scenarios";
 import type { GithubProject, GithubProjectsPayload } from "../lib/github-projects";
 import { useWindowFrame, type SnapEdge } from "./use-window-frame";
 import { fadeOutCopy } from "../lib/motion";
@@ -51,7 +51,6 @@ function CaseRow({ onOpenCase, scenario }: { onOpenCase: (slug: ScenarioSlug) =>
 export function CounterfactualHome({
   githubProjects: initialGithubProjects = [],
   githubProjectsSource: initialGithubProjectsSource = "fallback",
-  initialCaseConditions,
   initialCaseSlug,
   initialCaseTechnical,
   initialExperienceOpen,
@@ -60,7 +59,6 @@ export function CounterfactualHome({
 }: {
   githubProjects?: GithubProject[];
   githubProjectsSource?: GithubProjectsPayload["source"];
-  initialCaseConditions?: Conditions;
   initialCaseSlug?: ScenarioSlug;
   initialCaseTechnical?: boolean;
   initialExperienceOpen?: boolean;
@@ -80,7 +78,7 @@ export function CounterfactualHome({
   const shownDocument = useRef(workDocument);
   const experienceCloseRef = useRef<HTMLButtonElement>(null);
   const workContentRef = useRef<HTMLDivElement>(null);
-  const initialConditionsConsumed = useRef(false);
+  const initialTechnicalConsumed = useRef(false);
   const openedApps = useRef(new Set<PortfolioAppId>());
   const workCloseRef = useRef<HTMLButtonElement>(null);
   const productsCloseRef = useRef<HTMLButtonElement>(null);
@@ -213,7 +211,7 @@ export function CounterfactualHome({
   useEffect(() => {
     if (workspace.mode !== "phone" || !workspace.modeReady) return;
     syncWorkspaceStack(phoneStack());
-  // phoneStack reads the visible Work document and the saved conditions behind its address.
+  // phoneStack reads the visible Work document and what its address keeps.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeWindow, githubProjects, selectedCaseSlug, selectedGithubProjectId, workView, workspace.mode, workspace.modeReady, workspace.surface]);
 
@@ -230,18 +228,11 @@ export function CounterfactualHome({
     syncRouteToWindow(windowName);
   }
 
-  /** The visible Work document's own address, including any restored non-default conditions. */
+  /** The visible Work document's own address, with Technical details when the case has it on. */
   function workDocumentRoute() {
     if (workView === "full-case") {
       const savedData = workspace.readDocumentState("work", `case:${selectedCaseSlug}`)?.data;
-      const saved = savedData?.conditions as Conditions | undefined;
-      const params = new URLSearchParams();
-      for (const control of selectedScenarioFor(selectedCaseSlug).controls) {
-        const value = saved?.[control.key];
-        if (value && value !== selectedScenarioFor(selectedCaseSlug).defaults[control.key]) params.set(control.key, value);
-      }
-      if (savedData?.technical === true) params.set("technical", "1");
-      return { pathname: `/case/${selectedCaseSlug}`, search: params.toString(), title: portfolioTitle.for(caseDetails[selectedCaseSlug].area) };
+      return { pathname: `/case/${selectedCaseSlug}`, search: savedData?.technical === true ? "technical=1" : "", title: portfolioTitle.for(caseDetails[selectedCaseSlug].area) };
     }
     if (workView === "github-project" && selectedGithubProjectId) {
       return { pathname: `/projects/${encodeURIComponent(selectedGithubProjectId)}`, title: portfolioTitle.for(githubProjects.find((project) => project.id === selectedGithubProjectId)?.displayName) };
@@ -610,8 +601,8 @@ export function CounterfactualHome({
   }, [workspace]);
 
   useEffect(() => {
-    // The route's query conditions seed the first case only; later opens start from defaults.
-    if (workView === "full-case" && workspace.isAppOpen("work")) initialConditionsConsumed.current = true;
+    // The address's Technical details is for the first case only; later opens start without it.
+    if (workView === "full-case" && workspace.isAppOpen("work")) initialTechnicalConsumed.current = true;
   }, [workView, workspace]);
 
   useEffect(() => {
@@ -737,8 +728,7 @@ export function CounterfactualHome({
             ) : (
               <DebuggerWorkspace
                 embedded
-                initialConditions={!initialConditionsConsumed.current && initialCaseSlug === selectedCaseSlug && initialCaseConditions ? initialCaseConditions : { ...selectedScenario.defaults }}
-                initialTechnical={!initialConditionsConsumed.current && initialCaseSlug === selectedCaseSlug && initialCaseTechnical === true}
+                initialTechnical={!initialTechnicalConsumed.current && initialCaseSlug === selectedCaseSlug && initialCaseTechnical === true}
                 onClose={() => closeDetailedCaseWindow(selectedCaseSlug)}
                 onSelectScenario={switchDetailedCase}
                 scenario={selectedScenario}
