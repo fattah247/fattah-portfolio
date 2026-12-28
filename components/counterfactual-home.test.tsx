@@ -6,6 +6,7 @@ import { PortfolioHeader } from "./portfolio-header";
 import { SystemShell } from "./system-shell";
 import { useWorkspaceManager, WorkspaceManagerProvider } from "./workspace-manager";
 import { scenarios } from "../lib/scenarios";
+import { loadGithubProjects } from "../lib/github-project-loader";
 import type { GithubProject } from "../lib/github-projects";
 
 const push = vi.fn();
@@ -540,6 +541,85 @@ describe("CounterfactualHome", () => {
     expect(Array.from(list.querySelectorAll("a")).map((link) => link.getAttribute("href"))).toEqual(
       rollingGithubProjects.map((project) => `/projects/${encodeURIComponent(project.id)}`),
     );
+  });
+
+  describe("a saved list and GitHub's later answer", () => {
+    const note = () => screen.queryByText(/this is a saved copy of the list/);
+    const ids = () => Array.from(screen.getByRole("list", { name: "Side projects" }).querySelectorAll("a")).map((link) => link.getAttribute("href"));
+    const settle = (ms = 0) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+    const saved = githubProjects.map((project) => `/projects/${project.id}`);
+    const live = rollingGithubProjects.map((project) => `/projects/${project.id}`);
+    const answer = (projects: GithubProject[], source: "github" | "fallback" = "github") => {
+      vi.mocked(loadGithubProjects).mockClear();
+      vi.mocked(loadGithubProjects).mockResolvedValueOnce({ projects, source });
+    };
+    const renderSaved = (props = {}) => render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="fallback" {...props} /></WorkspaceManagerProvider>);
+
+    it("holds the answer while the list is on screen and puts it in after leaving it", async () => {
+      answer(rollingGithubProjects);
+      renderSaved();
+      openWorkFromDesktop();
+      expect(screen.queryByText("Loading side projects…")).toBeNull();
+      await settle();
+      expect(ids()).toEqual(saved);
+      expect(note()).toBeTruthy();
+
+      fireEvent.click(screen.getByRole("button", { name: "Close Projects window" }));
+      await settle();
+      openWorkFromDesktop();
+      expect(ids()).toEqual(live);
+      expect(note()).toBeNull();
+      expect(loadGithubProjects).toHaveBeenCalledTimes(1);
+    });
+
+    it("puts it in once Projects has been out of sight for a second", async () => {
+      answer(rollingGithubProjects);
+      renderSaved();
+      openWorkFromDesktop();
+      await settle(5_000);
+      const minimize = () => fireEvent.click(screen.getByRole("button", { name: "Minimize Projects" }));
+      minimize();
+      await settle(900);
+      openWorkFromDesktop();
+      await settle(5_000);
+      expect(ids()).toEqual(saved);
+
+      minimize();
+      await settle(1_100);
+      openWorkFromDesktop();
+      expect(ids()).toEqual(live);
+      expect(note()).toBeNull();
+      expect(loadGithubProjects).toHaveBeenCalledTimes(1);
+    });
+
+    it("puts it in at once while a case is open", async () => {
+      answer(rollingGithubProjects);
+      window.history.replaceState(null, "", "/case/payflow");
+      renderSaved({ initialCaseSlug: "payflow" });
+      await settle();
+      fireEvent.click(screen.getAllByRole("button", { name: "Back to Projects" })[0]);
+      expect(ids()).toEqual(live);
+      expect(note()).toBeNull();
+    });
+
+    it("keeps the project being read, and changes nothing when the ask fails", async () => {
+      answer(rollingGithubProjects);
+      window.history.replaceState(null, "", "/projects/trustgate-android");
+      const reading = renderSaved({ initialGithubProjectId: "trustgate-android" });
+      await settle();
+      expect(screen.getByRole("heading", { name: "TrustGate Android" })).toBeTruthy();
+      fireEvent.click(screen.getAllByRole("button", { name: "Back to Projects" })[0]);
+      expect(ids()).toEqual(saved);
+      reading.unmount();
+
+      answer(rollingGithubProjects, "fallback");
+      window.history.replaceState(null, "", "/case/payflow");
+      renderSaved({ initialCaseSlug: "payflow" });
+      await settle();
+      fireEvent.click(screen.getAllByRole("button", { name: "Back to Projects" })[0]);
+      expect(ids()).toEqual(saved);
+      expect(note()).toBeTruthy();
+    });
   });
 
   it("restores a directly loaded GitHub project in the Projects-owned route host", () => {

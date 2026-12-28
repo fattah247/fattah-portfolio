@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { cache } from "react";
 import { canoeShowcase, type SiteShowcase } from "./canoe";
 import { pageMetadata } from "./link-preview";
@@ -8,6 +9,8 @@ const githubApiVersion = "2022-11-28";
 const portfolioTopic = "portfolio";
 const maxLiveProjects = 8;
 const refreshSeconds = 6 * 60 * 60;
+const visitorWaitMs = 2_000;
+const failureMemoryMs = 60_000;
 
 export type GithubProject = {
   description: string;
@@ -85,20 +88,20 @@ const fallbackProjects: GithubProject[] = [
     updatedLabel: "Oct 2026",
   },
   {
-    description: "IDX filing analysis automation system.",
+    description: "IDX filing analysis automation system",
     displayName: "Stock Triage",
     homepageUrl: null,
     id: "Stock-Triage",
     language: "Python",
     previewImageUrl: "https://opengraph.githubassets.com/portfolio/fattah247/Stock-Triage",
-    readmeExcerpt: "A local workflow for collecting public IDX filings, preserving evidence, applying deterministic rules, and reviewing company-level signals.",
+    readmeExcerpt: "A free, local-first system that discovers official IDX filings, stores them with strong provenance, extracts normalized metrics and events, and produces evidence-backed summaries using a local model.",
     repositoryUrl: "https://github.com/fattah247/Stock-Triage",
     topics: [],
-    updatedAt: "2026-04-21T00:44:26Z",
-    updatedLabel: "Apr 2026",
+    updatedAt: "2026-10-27T09:53:30Z",
+    updatedLabel: "Oct 2026",
   },
   {
-    description: "An iOS app to review, organize, and clean up a photo library with swipe actions, smart analysis, and stats widgets.",
+    description: "An iOS app to review, organize, and clean up your photo library with swipe actions, smart analysis, and stats widgets.",
     displayName: "SnapSort iOS",
     homepageUrl: null,
     id: "SnapSort-iOS",
@@ -106,9 +109,22 @@ const fallbackProjects: GithubProject[] = [
     previewImageUrl: "https://opengraph.githubassets.com/portfolio/fattah247/SnapSort-iOS",
     readmeExcerpt: "Swipe through your camera roll, keep what matters, and clear out the rest. A friendly photo cleaner for iPhone that does all of its work on your device.",
     repositoryUrl: "https://github.com/fattah247/SnapSort-iOS",
-    topics: ["ios", "swiftui", "photo-management"],
+    topics: ["coredata", "ios", "photo-management", "photos-framework"],
     updatedAt: "2026-10-13T10:23:31Z",
     updatedLabel: "Oct 2026",
+  },
+  {
+    description: "Local-first debate workbench with persistent sessions, explicit role routing, moderation, and resumable browser-driven runs.",
+    displayName: "ai debate arena",
+    homepageUrl: null,
+    id: "ai-debate-arena",
+    language: "Python",
+    previewImageUrl: "https://opengraph.githubassets.com/portfolio/fattah247/ai-debate-arena",
+    readmeExcerpt: "I built this project to run a structured multi room debate across fixed role tabs while keeping the working state on disk between runs.",
+    repositoryUrl: "https://github.com/fattah247/ai-debate-arena",
+    topics: [],
+    updatedAt: "2026-06-30T14:36:58Z",
+    updatedLabel: "Jun 2026",
   },
   {
     description: "Track item expiration dates and get reminders before they expire.",
@@ -119,8 +135,8 @@ const fallbackProjects: GithubProject[] = [
     previewImageUrl: "https://opengraph.githubassets.com/portfolio/fattah247/Xpire",
     readmeExcerpt: "Xpire helps households track perishable items, highlight what will expire soon, and remove stale inventory quickly.",
     repositoryUrl: "https://github.com/fattah247/Xpire",
-    topics: ["productivity", "reminders", "web-app"],
-    updatedAt: "2026-02-16T21:41:30Z",
+    topics: ["javascript", "productivity", "reminders", "web-app"],
+    updatedAt: "2026-02-16T21:41:27Z",
     updatedLabel: "Feb 2026",
   },
   {
@@ -130,10 +146,10 @@ const fallbackProjects: GithubProject[] = [
     id: "IoTifyHome",
     language: "JavaScript",
     previewImageUrl: "https://opengraph.githubassets.com/portfolio/fattah247/IoTifyHome",
-    readmeExcerpt: "A smart-home dashboard with local controls, user authentication, cloud state synchronization, automation rules, and command routing to a device bridge.",
+    readmeExcerpt: "IoTifyHome is a smart-home dashboard with a real backend for authentication, cloud state sync, and command routing to a device bridge.",
     repositoryUrl: "https://github.com/fattah247/IoTifyHome",
-    topics: ["automation", "iot", "smart-home"],
-    updatedAt: "2026-02-16T21:37:39Z",
+    topics: ["automation", "iot", "mobile-app", "smart-home"],
+    updatedAt: "2026-02-16T21:37:35Z",
     updatedLabel: "Feb 2026",
   },
 ];
@@ -229,6 +245,12 @@ export function githubProjectMetadata(projects: readonly GithubProject[], reposi
   return project ? pageMetadata({ title: project.displayName, description: project.description, path: `/projects/${project.id}` }) : { title: "Not found" };
 }
 
+const savedProjects = (): GithubProjectsPayload => ({ projects: [...siteProjects, ...fallbackProjects.filter(isSideProject)].map(copyProject), source: "fallback" });
+
+/** Per server instance: when GitHub last failed to answer, until it answers again. */
+let failedAt = -Infinity;
+
+/** Waits for GitHub's whole answer. For prerendered pages, which keep the list they get for hours. */
 export const getGithubProjects = cache(async function getGithubProjects(): Promise<GithubProjectsPayload> {
   const budget = AbortSignal.timeout(8_000);
   try {
@@ -265,8 +287,39 @@ export const getGithubProjects = cache(async function getGithubProjects(): Promi
       }
     };
     await Promise.all(Array.from({ length: Math.min(3, repositories.length) }, worker));
+    failedAt = -Infinity;
     return { projects: [...siteProjects.map(copyProject), ...projects.filter(isSideProject)], source: "github" };
   } catch {
-    return { projects: [...siteProjects, ...fallbackProjects.filter(isSideProject)].map(copyProject), source: "fallback" };
+    failedAt = Date.now();
+    return savedProjects();
   }
+});
+
+let pending: Promise<GithubProjectsPayload> | undefined;
+
+/**
+ * Joins the request already running for another visit, and doesn't ask again within a minute of a failure.
+ * Never for Home: its own requests set its refresh time.
+ */
+export async function joinGithubProjects(): Promise<GithubProjectsPayload> {
+  if (!pending && Date.now() - failedAt < failureMemoryMs) return savedProjects();
+  return pending ??= getGithubProjects().finally(() => { pending = undefined; });
+}
+
+/**
+ * For pages built while a visitor waits: the saved list when GitHub takes too long. Only GitHub can say
+ * whether a repository outside that list exists, so an unknown id waits for the whole answer.
+ */
+export const getGithubProjectsForVisit = cache(async function getGithubProjectsForVisit(repository?: string): Promise<GithubProjectsPayload> {
+  const saved = savedProjects();
+  if (repository && !saved.projects.some((project) => project.id.toLocaleLowerCase() === repository.toLocaleLowerCase())) return getGithubProjects();
+
+  const request = joinGithubProjects();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const answer = await Promise.race([request, new Promise<null>((resolve) => { timer = setTimeout(resolve, visitorWaitMs, null); })]);
+  clearTimeout(timer);
+  if (answer) return answer;
+  // As a function, so that Next also waits until the answer is in its cache.
+  after(() => request);
+  return saved;
 });

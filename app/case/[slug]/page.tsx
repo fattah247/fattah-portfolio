@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { PortfolioHeader } from "@/components/portfolio-header";
 import { PortfolioWorkspace } from "@/components/portfolio-workspace";
-import { getGithubProjects } from "@/lib/github-projects";
+import { getGithubProjectsForVisit } from "@/lib/github-projects";
 import { pageMetadata } from "@/lib/link-preview";
 import { getScenario, scenarios } from "@/lib/scenarios";
 import type { Metadata } from "next";
@@ -30,7 +30,7 @@ export default async function CasePage({ params, searchParams }: CasePageProps) 
     <>
       <PortfolioHeader />
       <PortfolioWorkspace
-        github={await getGithubProjects()}
+        github={await getGithubProjectsForVisit()}
         initialCaseSlug={scenario.slug}
         initialCaseTechnical={query.technical === "1"}
         key={scenario.slug}

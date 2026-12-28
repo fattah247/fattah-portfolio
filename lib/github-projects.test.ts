@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getGithubProjects, githubProjectMetadata, type GithubProject } from "./github-projects";
 
 type NextRequestInit = RequestInit & { next?: { revalidate?: number } };
@@ -109,6 +109,7 @@ describe("getGithubProjects", () => {
       "canoe",
       "Stock-Triage",
       "SnapSort-iOS",
+      "ai-debate-arena",
       "Xpire",
       "IoTifyHome",
     ]);
@@ -128,6 +129,111 @@ describe("getGithubProjects", () => {
     expect(images).toHaveLength(5);
     for (const image of images) expect(existsSync(resolve(process.cwd(), "public", image.slice(1))), image).toBe(true);
     for (const sample of site.showcase?.samples ?? []) expect(sample.href.startsWith("https://canoe.quest/")).toBe(true);
+  });
+});
+
+describe("getGithubProjectsForVisit", () => {
+  const later: (() => unknown)[] = [];
+  const repositories = () => new Response(JSON.stringify([repository({ name: "new-project", full_name: "fattah247/new-project" })]));
+  /** GitHub answers its list after the given time, or never; either way it stops when the budget runs out. */
+  const githubAfter = (ms: number) => vi.fn((input: string | URL | Request, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
+    if (!String(input).includes("/users/")) { resolve(new Response("# New\n\nA public repository README paragraph with enough detail for the preview.")); return; }
+    if (Number.isFinite(ms)) setTimeout(() => resolve(repositories()), ms);
+    init?.signal?.addEventListener("abort", () => reject(new Error("budget spent")));
+  }));
+  const settledWithin = async <T,>(request: Promise<T>, ms: number) => {
+    let answer: T | undefined;
+    void request.then((value) => { answer = value; });
+    await vi.advanceTimersByTimeAsync(ms);
+    return answer;
+  };
+  /** A fresh server instance: what the last one remembered is gone. */
+  const load = async () => { vi.resetModules(); return import("./github-projects"); };
+
+  beforeEach(() => {
+    later.length = 0;
+    vi.useFakeTimers();
+    vi.doMock("next/server", () => ({ after: (task: () => unknown) => { later.push(task); } }));
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), ms);
+      return controller.signal;
+    });
+  });
+  afterEach(() => { vi.doUnmock("next/server"); vi.restoreAllMocks(); vi.useRealTimers(); });
+
+  it("shows GitHub's list when it answers within two seconds", async () => {
+    vi.stubGlobal("fetch", githubAfter(1_900));
+    const { getGithubProjectsForVisit } = await load();
+    const answer = await settledWithin(getGithubProjectsForVisit(), 1_950);
+    expect(answer?.source).toBe("github");
+    expect(later).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(1); // only the request's own eight-second budget
+  });
+
+  it("shows the saved list after two seconds and lets the request finish after the response", async () => {
+    vi.stubGlobal("fetch", githubAfter(4_000));
+    const { getGithubProjectsForVisit } = await load();
+    const request = getGithubProjectsForVisit();
+    expect(await settledWithin(request, 1_990)).toBeUndefined();
+    expect((await settledWithin(request, 20))?.source).toBe("fallback");
+    expect(later).toHaveLength(1);
+    expect(await settledWithin(Promise.resolve(later[0]()), 2_100)).toMatchObject({ source: "github" });
+  });
+
+  it("asks GitHub once for visits that overlap", async () => {
+    const github = githubAfter(4_000);
+    vi.stubGlobal("fetch", github);
+    const { getGithubProjectsForVisit, joinGithubProjects } = await load();
+    await settledWithin(getGithubProjectsForVisit(), 2_010);
+    void getGithubProjectsForVisit("Xpire");
+    expect((await settledWithin(joinGithubProjects(), 2_000))?.source).toBe("github");
+    expect(github).toHaveBeenCalledTimes(2); // the list and its one README
+  });
+
+  it("keeps Home waiting past two seconds, up to the whole budget", async () => {
+    vi.stubGlobal("fetch", githubAfter(7_000));
+    const { getGithubProjects } = await load();
+    const slow = getGithubProjects();
+    expect(await settledWithin(slow, 6_900)).toBeUndefined();
+    expect((await settledWithin(slow, 200))?.source).toBe("github");
+    vi.stubGlobal("fetch", githubAfter(Infinity));
+    const silent = getGithubProjects();
+    expect(await settledWithin(silent, 7_900)).toBeUndefined();
+    expect((await settledWithin(silent, 200))?.source).toBe("fallback");
+  });
+
+  it("remembers a failure for a minute, for visits but not for Home", async () => {
+    const down = vi.fn(async () => new Response("", { status: 503 }));
+    vi.stubGlobal("fetch", down);
+    const { getGithubProjects, getGithubProjectsForVisit, joinGithubProjects } = await load();
+    expect((await getGithubProjectsForVisit()).source).toBe("fallback");
+    const up = githubAfter(0);
+    vi.stubGlobal("fetch", up);
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect((await getGithubProjectsForVisit("Xpire")).source).toBe("fallback");
+    expect((await joinGithubProjects()).source).toBe("fallback");
+    expect(up).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect((await settledWithin(getGithubProjectsForVisit(), 10))?.source).toBe("github");
+
+    vi.stubGlobal("fetch", down);
+    await getGithubProjects();
+    vi.stubGlobal("fetch", up);
+    expect((await settledWithin(getGithubProjects(), 10))?.source).toBe("github");
+    // Home's good answer cleared the memory.
+    expect((await settledWithin(getGithubProjectsForVisit(), 10))?.source).toBe("github");
+  });
+
+  it("waits for the whole answer when only GitHub can know the repository", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    const { getGithubProjectsForVisit } = await load();
+    await getGithubProjectsForVisit();
+    vi.stubGlobal("fetch", githubAfter(4_000));
+    expect((await settledWithin(getGithubProjectsForVisit("xpire"), 10))?.source).toBe("fallback");
+    const unknown = getGithubProjectsForVisit("new-project");
+    expect(await settledWithin(unknown, 3_900)).toBeUndefined();
+    expect((await settledWithin(unknown, 200))?.projects.map((project) => project.id)).toContain("new-project");
   });
 });
 
