@@ -29,6 +29,9 @@ function WindowSnapPreview({ edge }: { edge: SnapEdge }) {
   return <div className="window-snap-preview" data-edge={edge} aria-hidden="true" />;
 }
 
+/** Longer than any window takes to shrink out of sight. */
+const hiddenForMs = 1_000;
+
 const caseDetails = Object.fromEntries(scenarios.map((scenario) => [scenario.slug, {
   area: scenario.category,
 }])) as Record<ScenarioSlug, { area: string }>;
@@ -70,7 +73,9 @@ export function CounterfactualHome({
   const [githubProjects, setGithubProjects] = useState(initialGithubProjects);
   const [githubProjectsSource, setGithubProjectsSource] = useState(initialGithubProjectsSource);
   const [githubLoading, setGithubLoading] = useState(false);
-  const githubRequested = useRef(initialGithubProjects.length > 0);
+  const [liveGithub, setLiveGithub] = useState<GithubProjectsPayload | null>(null);
+  const savedListShown = useRef(initialGithubProjects.length > 0);
+  const githubRequested = useRef(initialGithubProjects.length > 0 && initialGithubProjectsSource !== "fallback");
   const [selectedCaseSlug, setSelectedCaseSlug] = useState<ScenarioSlug>(() => initialCaseSlug ?? (workspace.readDocumentState("work", "session")?.data?.slug as ScenarioSlug) ?? "payflow");
   const [selectedGithubProjectId, setSelectedGithubProjectId] = useState(() => initialGithubProjectId ?? (workspace.readDocumentState("work", "session")?.data?.repository as string) ?? githubProjects[0]?.id ?? "");
   const [workView, setWorkView] = useState<WorkView>(() => initialGithubProjectId ? "github-project" : initialCaseSlug ? "full-case" : (workspace.readDocumentState("work", "session")?.data?.view as WorkView) ?? "index");
@@ -132,13 +137,32 @@ export function CounterfactualHome({
   useEffect(() => {
     if (!isWorkOpen || githubRequested.current) return;
     githubRequested.current = true;
-    setGithubLoading(true);
+    if (!savedListShown.current) setGithubLoading(true);
     void loadGithubProjects().then((payload) => {
+      if (savedListShown.current) {
+        if (payload.source === "github") setLiveGithub(payload);
+        return;
+      }
       setGithubProjects(payload.projects);
       setGithubProjectsSource(payload.source);
     }).catch(() => { /* The compact empty state retains the public GitHub link. */ })
       .finally(() => setGithubLoading(false));
   }, [isWorkOpen]);
+  const sideProjectsShown = isWorkOpen && workView !== "full-case";
+  const projectsHidden = ["background", "minimized"].includes(windowState("work"));
+  // GitHub's list can differ in order and length, so it goes in only while no side project is on screen.
+  useEffect(() => {
+    if (!liveGithub || !liveGithub.projects.some((project) => project.id === selectedGithubProjectId)) return;
+    const putIn = () => {
+      setGithubProjects(liveGithub.projects);
+      setGithubProjectsSource(liveGithub.source);
+      setLiveGithub(null);
+    };
+    if (!sideProjectsShown) { putIn(); return; }
+    if (!projectsHidden) return;
+    const timer = window.setTimeout(putIn, hiddenForMs);
+    return () => window.clearTimeout(timer);
+  }, [liveGithub, projectsHidden, selectedGithubProjectId, sideProjectsShown]);
   const hasOpenWindows = openWindows.length > 0 || isWorkOpen || isExperienceOpen || isProductsOpen;
   const activeWindow = workspace.activeWindow;
   const latestActiveWindow = useRef(activeWindow);
