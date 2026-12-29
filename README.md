@@ -96,6 +96,7 @@ The portfolio is designed to run without a paid service:
 
 - GitHub data uses the public REST API. `GITHUB_TOKEN` is optional and does not unlock a paid feature.
 - Repository data is cached for six hours and limited to eight portfolio repositories, bounding a refresh to at most nine GitHub requests.
+- Pages built per visit wait at most two seconds for GitHub, then show the bundled list; the request finishes in the background for the next visitor.
 - README requests run at most three at a time under one eight-second budget to avoid bursts and secondary rate limits.
 - A bundled repository index keeps Projects usable when GitHub is unavailable or rate-limited.
 - Repository previews use ordinary remote images, not metered image optimization.

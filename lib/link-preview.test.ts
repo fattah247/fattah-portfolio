@@ -45,7 +45,7 @@ describe("what a shared link shows", () => {
     ["/products", `Product Links · ${owner}`, "Products Muhammad A. Fattah uses.", "site"],
     ["/evidence", `Evidence ledger · ${owner}`, "Public evidence and limits for payment reliability, service observability, and Android device trust cases.", "site"],
     ...scenarios.map(({ category, consequence, slug }) => [`/case/${slug}`, `${category} · ${owner}`, consequence, slug] as const),
-    ["/projects/SnapSort-iOS", `SnapSort iOS · ${owner}`, "An iOS app to review, organize, and clean up a photo library with swipe actions, smart analysis, and stats widgets.", "site"],
+    ["/projects/SnapSort-iOS", `SnapSort iOS · ${owner}`, "An iOS app to review, organize, and clean up your photo library with swipe actions, smart analysis, and stats widgets.", "site"],
   ] as const)("%s has its own title, description and address, and the right picture", (path, title, description, picture) => {
     const image = { ...linkPictures[picture], ...LINK_PICTURE_SIZE };
     expect(pages[path]).toMatchObject({

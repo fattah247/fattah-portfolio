@@ -79,11 +79,11 @@ describe("side projects", () => {
   });
 });
 
-describe("GithubProjectsIndex when GitHub can't be reached", () => {
+describe("GithubProjectsIndex when GitHub isn't answering", () => {
   afterEach(cleanup);
 
   it("says the list beside it is a saved copy, and says nothing when it is live", () => {
-    const note = "GitHub can't be reached right now, so this is a saved copy of the list.";
+    const note = "GitHub isn't answering right now, so this is a saved copy of the list.";
     const { rerender } = render(<GithubProjectsIndex onOpenProject={vi.fn()} projects={[site, repository]} source="fallback" />);
     expect(screen.getByText(note)).toBeTruthy();
     rerender(<GithubProjectsIndex onOpenProject={vi.fn()} projects={[site, repository]} source="github" />);
