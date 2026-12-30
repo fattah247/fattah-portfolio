@@ -224,7 +224,7 @@ html[data-system-mode="computer"] .desktop-identity > p.desktop-identity-title {
 html[data-system-mode="computer"] .desktop-identity-mark { grid-column: 2; margin-top: 14px; }
 html[data-system-mode="computer"] .desktop-identity-copy { grid-column: 4; padding-top: 14px; }
 
-html[data-system-mode="computer"] .desktop-identity h1 {
+html[data-system-mode="computer"] .desktop-identity :is(h1, h2) {
   color: var(--ink);
   font: 650 1.3rem/1.1 var(--font-body), sans-serif;
   letter-spacing: -.015em;
@@ -1145,7 +1145,7 @@ html[data-system-mode="phone"] .contact-window > .window-chrome:not(:has(.window
 
 .contact-card-mark { block-size: 48px; inline-size: 48px; }
 
-.contact-card-head h2 {
+.contact-card-head [data-window-title] {
   font-size: 1.3rem !important;
   font-weight: 650 !important;
   letter-spacing: -.015em !important;
@@ -1308,7 +1308,7 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
 
 .product-links-intro > * { margin-inline: 0 !important; max-width: none !important; }
 
-.product-links-intro h1 {
+.product-links-intro [data-window-title] {
   font-size: clamp(1.6rem, 3.6cqw, 2.2rem) !important;
   font-weight: 650 !important;
   letter-spacing: -.025em !important;
@@ -1863,7 +1863,7 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
   padding-block: clamp(28px, 4cqw, 48px) clamp(20px, 3cqw, 32px) !important;
 }
 
-.evidence-route-window .evidence-hero h1 {
+.evidence-route-window .evidence-hero [data-window-title] {
   font-size: clamp(1.9rem, 3.4cqw, 2.6rem) !important;
   font-weight: 650 !important;
   letter-spacing: -.03em !important;
@@ -2163,7 +2163,7 @@ html[data-system-mode="computer"] .desktop-object .desktop-object-copy strong {
 }
 
 /* Evidence inspector heading uses the document title scale. */
-.evidence-inspector-copy h2 {
+.evidence-inspector-copy [data-window-title] {
   font: var(--type-section) !important;
   font-size: clamp(1.35rem, 2.2vw, 1.75rem) !important;
   letter-spacing: -.02em !important;
@@ -2185,7 +2185,7 @@ html[data-system-mode="tablet"] .window-chrome .window-location strong::before {
 .github-project-preview-intro dd { font: var(--type-label) !important; }
 .github-project-switcher > span { color: var(--ink-secondary); font: var(--type-mono) !important; font-size: .8rem !important; }
 
-.github-project-preview-intro h2 {
+.github-project-preview-intro [data-window-title] {
   font: var(--type-title) !important;
   letter-spacing: -.03em !important;
 }
@@ -2710,7 +2710,7 @@ html[data-system-mode="tablet"] nav.tablet-shelf .tablet-pair-control[aria-press
 .system-recents > .system-recents-list,
 .system-recents > .system-recents-empty { position: relative; z-index: 1; }
 
-.system-recents > header h2 { color: var(--shell-ink) !important; font: 650 1.4rem/1.15 var(--font-body), sans-serif !important; letter-spacing: -.01em; margin: 0; }
+.system-recents > header :is(h1, h2) { color: var(--shell-ink) !important; font: 650 1.4rem/1.15 var(--font-body), sans-serif !important; letter-spacing: -.01em; margin: 0; }
 /* This text lies on the moving water, so it is full ink, not the muted one. */
 .system-recents > header p { color: var(--shell-ink) !important; font: var(--type-label) !important; letter-spacing: 0 !important; margin: 4px 0 0; text-transform: none !important; }
 /* Closing the last card lands here, so the empty state lines up with the heading above it: in the
@@ -3233,7 +3233,7 @@ html[data-system-mode="computer"] .evidence-dialog .evidence-scrim { background:
 html[data-system-mode="phone"] .evidence-sheet-content { display: flex !important; flex-direction: column; }
 html[data-system-mode="phone"] .evidence-inspector { display: contents !important; }
 html[data-system-mode="phone"] .evidence-inspector-copy { margin: 0 !important; order: 1; padding: 18px 16px 14px !important; }
-html[data-system-mode="phone"] .evidence-inspector-copy h2 { font-size: 1.25rem !important; line-height: 1.25 !important; }
+html[data-system-mode="phone"] .evidence-inspector-copy [data-window-title] { font-size: 1.25rem !important; line-height: 1.25 !important; }
 html[data-system-mode="phone"] .evidence-stage { order: 2; }
 html[data-system-mode="phone"] .evidence-meta { margin: 0 !important; order: 3; padding: 14px 16px 0 !important; }
 html[data-system-mode="phone"] .evidence-sheet .evidence-original { align-self: stretch !important; inline-size: auto !important; margin: 12px 16px 20px !important; order: 4; width: auto !important; }

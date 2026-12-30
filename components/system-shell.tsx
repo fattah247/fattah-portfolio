@@ -7,8 +7,8 @@ import {
   type PortfolioAppId,
 } from "./workspace-manager";
 import { portfolioApp, portfolioApps } from "./app-registry";
-import { portfolioIdentity } from "../lib/portfolio-identity";
-import { decodeWorkspaceRoute } from "../lib/workspace-navigation";
+import { portfolioIdentity, portfolioTitle } from "../lib/portfolio-identity";
+import { decodeWorkspaceRoute, workspaceHistory } from "../lib/workspace-navigation";
 import { ChevronIcon, CloseIcon, DownloadIcon, PairIcon, SystemIcon } from "./icons";
 import { AppIcon, OwnerMark } from "./app-icons";
 import { CaseCover } from "./case-cover";
@@ -368,9 +368,16 @@ export function SystemShell() {
     }
   }
 
+  /** On a tablet, going Home adds Home's entry, so the browser's Back returns to the app that was there. */
+  function showHome() {
+    const atHome = `${window.location.pathname}${window.location.search}${window.location.hash}` === "/";
+    if (workspace.mode === "tablet" && workspace.surface !== "home" && !atHome) workspaceHistory.pushState(null, portfolioTitle.default, "/");
+    workspace.goHome();
+  }
+
   const homeGesture = useHomeGesture({
     app: () => (workspace.surface === "application" && workspace.activeApp ? document.querySelector<HTMLElement>(`:is(.portfolio-window, .contact-window)[data-app-id="${workspace.activeApp}"]`) : null),
-    home: (scaleVelocity) => { thrown.current = scaleVelocity; workspace.goHome(); },
+    home: (scaleVelocity) => { thrown.current = scaleVelocity; showHome(); },
     recents: workspace.openRecents,
   });
 
@@ -546,13 +553,13 @@ export function SystemShell() {
         <Wallpaper showing={workspace.modeReady && workspace.surface === "recents"} />
         <header>
           <div>
-            <h2 aria-level={1}>Recents</h2>
+            <h1>Recents</h1>
             <p>{runningApps.length ? `${runningApps.length} ${runningApps.length === 1 ? "app" : "apps"} open` : "No apps open"}</p>
           </div>
           {/* A landscape phone hides the status bar, so its tray controls live here instead. */}
           <WallpaperMotionControl className="wallpaper-motion-recents" />
           <SoundControl className="sound-control-recents" />
-          <button className="system-recents-home" onClick={workspace.goHome} type="button">Return home</button>
+          <button className="system-recents-home" onClick={showHome} type="button">Return home</button>
         </header>
         {runningApps.length ? null : <p className="system-recents-empty">Nothing is running. Open an app from Home and it will wait here.</p>}
         <div className="system-recents-list" ref={recentsListRef}>
@@ -618,8 +625,8 @@ export function SystemShell() {
       {workspace.mode === "tablet" ? <nav className="tablet-shelf" aria-label="Tablet application shelf" {...homeGesture}>
         <div className="tablet-shelf-group" data-group="system">
           {/* Home has nothing behind it, so Back rests disabled there instead of doing nothing. */}
-          <button disabled={workspace.surface === "home"} onClick={workspace.requestBack} type="button" aria-label="Back"><SystemIcon name="back" /><span className="tablet-app-label" aria-hidden="true">Back</span></button>
-          <button aria-current={workspace.surface === "home" ? "page" : undefined} data-active={workspace.surface === "home"} onClick={workspace.goHome} type="button" aria-label="Home"><SystemIcon name="home" /><span className="tablet-app-label" aria-hidden="true">Home</span></button>
+          <button disabled={workspace.surface === "home"} onClick={() => workspace.requestBack({ undoOpening: true })} type="button" aria-label="Back"><SystemIcon name="back" /><span className="tablet-app-label" aria-hidden="true">Back</span></button>
+          <button aria-current={workspace.surface === "home" ? "page" : undefined} data-active={workspace.surface === "home"} onClick={showHome} type="button" aria-label="Home"><SystemIcon name="home" /><span className="tablet-app-label" aria-hidden="true">Home</span></button>
         </div>
         <div className="tablet-shelf-group" data-group="apps">
         {portfolioApps.map((app) => {
@@ -658,7 +665,7 @@ export function SystemShell() {
 
       {workspace.mode === "phone" ? <nav className="phone-system-navigation" aria-label="Phone system navigation" {...homeGesture}>
         {/* Home is the bottom of the phone's stack, so Back rests disabled there, as on the tablet shelf. */}
-        <button disabled={workspace.surface === "home"} onClick={workspace.requestBack} type="button" aria-label="Back"><SystemIcon name="back" /><span>Back</span></button>
+        <button disabled={workspace.surface === "home"} onClick={() => workspace.requestBack()} type="button" aria-label="Back"><SystemIcon name="back" /><span>Back</span></button>
         <button aria-current={workspace.surface === "home" ? "page" : undefined} data-active={workspace.surface === "home"} onClick={workspace.goHome} type="button" aria-label="Home"><SystemIcon name="home" /><span>Home</span></button>
         <button aria-pressed={workspace.surface === "recents"} data-active={workspace.surface === "recents"} onClick={workspace.surface === "recents" ? workspace.dismissRecents : workspace.openRecents} type="button" aria-label="Recents"><SystemIcon name="overview" /><span>Recents</span></button>
       </nav> : null}

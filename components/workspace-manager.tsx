@@ -14,7 +14,7 @@ import {
 } from "react";
 import { capabilitiesForWindow, capabilitiesForViewport, initialDeviceCapabilities, type DeviceCapabilities } from "../lib/device-capabilities";
 import type { FrameRect } from "./use-window-frame";
-import { setWorkspaceStackManaged } from "../lib/workspace-navigation";
+import { openedApp, setWorkspaceStackManaged } from "../lib/workspace-navigation";
 import { portfolioTitle } from "../lib/portfolio-identity";
 
 export type DeviceMode = "computer" | "tablet" | "phone";
@@ -267,7 +267,8 @@ export type WorkspaceManagerValue = {
   /** A launcher opens or focuses its app; `documentId` (e.g. "case:payflow") opens that document inside it. */
   registerAppLauncher: (app: PortfolioAppId, launch: (documentId?: string) => void) => () => void;
   launchApp: (app: PortfolioAppId, documentId?: string) => boolean;
-  requestBack: () => void;
+  /** `undoOpening`: the tablet shelf's Back, which steps the browser back over an app it just opened. */
+  requestBack: (options?: { undoOpening?: boolean }) => void;
   stateFor: (id: WorkspaceWindowId) => WorkspaceWindowState;
   surface: SystemSurface;
   zIndexFor: (id: WorkspaceWindowId) => number;
@@ -387,12 +388,14 @@ export function WorkspaceManagerProvider({ children }: { children: ReactNode }) 
       backHandlers.current = backHandlers.current.filter((item) => item.key !== key);
     };
   }, []);
-  const requestBack = useCallback(() => {
+  const requestBack = useCallback((options?: { undoOpening?: boolean }) => {
     if (state.surface === "recents") {
       dispatch({ type: "surface", surface: activeWindow ? "application" : "home" });
       return;
     }
     if (state.surface === "home") return;
+    // Still on the entry that opened the window in front: the browser's Back restores what was there before.
+    if (options?.undoOpening && activeWindow && openedApp() === activeWindow) { window.history.back(); return; }
     const handlers = [...backHandlers.current].reverse();
     if (handlers.some(({ handler }) => handler())) return;
     dispatch({ type: "surface", surface: "home" });

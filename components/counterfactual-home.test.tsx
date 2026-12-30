@@ -433,7 +433,10 @@ describe("CounterfactualHome", () => {
     expect(window.location.pathname).toBe("/projects/Xpire");
     expect(document.querySelectorAll('[data-app-id="work"]')).toHaveLength(1);
 
+    // The list opened it, so this is the browser's own Back, which arrives a moment later.
     fireEvent.click(within(projectsWindow).getByRole("button", { name: "Back to Projects" }));
+    act(() => vi.advanceTimersByTime(400));
+    act(() => vi.advanceTimersByTime(400));
     expect(projectsWindow.getAttribute("data-view")).toBe("index");
     expect(within(projectsWindow).getByRole("heading", { name: "Side projects" })).toBeTruthy();
   });
@@ -455,6 +458,7 @@ describe("CounterfactualHome", () => {
 
     scrollTo.mockClear();
     fireEvent.click(within(projectsWindow).getByRole("button", { name: "Back to Projects" }));
+    act(() => vi.advanceTimersByTime(400));
     act(() => vi.advanceTimersByTime(40));
 
     expect(screen.getByRole("region", { name: "Projects window" })).toBe(projectsWindow);
@@ -488,6 +492,7 @@ describe("CounterfactualHome", () => {
 
       back.focus();
       fireEvent.click(back, { detail: 0 });
+      act(() => vi.advanceTimersByTime(400));
       act(() => vi.advanceTimersByTime(400));
       expect(projectsWindow.getAttribute("data-view")).toBe("index");
       expect(document.activeElement).toBe(within(projectsWindow).getByRole("link", { name }));
@@ -842,6 +847,322 @@ describe("CounterfactualHome", () => {
     });
   });
 
+  describe("the browser's Back undoes opening an app, and Forward opens it again", () => {
+    const devices = [["computer", 1440, 960], ["tablet", 744, 1133]] as const;
+    const settle = () => { for (let step = 0; step < 3; step += 1) act(() => vi.advanceTimersByTime(400)); };
+    const shown = () => {
+      const html = document.documentElement.dataset;
+      return html.systemSurface === "application" ? `${html.systemApp} ${window.location.pathname}${window.location.hash}` : `home ${window.location.pathname}${window.location.hash}`;
+    };
+    const launch = (app: string) => {
+      fireEvent.click(document.querySelector<HTMLButtonElement>(`.taskbar-app[data-app="${app}"], .tablet-shelf [data-app="${app}"]`)!);
+      settle();
+    };
+    const go = (step: "back" | "forward") => { window.history[step](); settle(); };
+    const shelf = (key: "Back" | "Home") => { fireEvent.click(document.querySelector<HTMLButtonElement>(`.tablet-shelf button[aria-label="${key}"]`)!); settle(); };
+    const start = (width: number, height: number) => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
+      // Earlier tests leave Forward entries; a fresh entry drops them so the count starts clean.
+      window.history.pushState(null, "", window.location.href);
+      render(<WorkspaceManagerProvider><PortfolioHeader /><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+      settle();
+      return window.history.length;
+    };
+
+    it.each(devices)("on a %s: Home, Projects, Back, Forward", (_, width, height) => {
+      const entries = start(width, height);
+      launch("work");
+      expect(shown()).toBe("work /#selected-work");
+      expect(window.history.length).toBe(entries + 1);
+      go("back");
+      expect(shown()).toBe("home /");
+      go("forward");
+      expect(shown()).toBe("work /#selected-work");
+    });
+
+    it.each(devices)("on a %s: Home, Projects, a case, Back, Back, Forward, Forward", (_, width, height) => {
+      const entries = start(width, height);
+      launch("work");
+      fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+      settle();
+      expect(shown()).toBe("work /case/trustgate");
+      expect(window.history.length).toBe(entries + 2);
+      go("back");
+      expect(shown()).toBe("work /#selected-work");
+      expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("index");
+      go("back");
+      expect(shown()).toBe("home /");
+      go("forward");
+      expect(shown()).toBe("work /#selected-work");
+      go("forward");
+      expect(shown()).toBe("work /case/trustgate");
+    });
+
+    it.each(devices)("on a %s: Projects, Contact, Back, Forward", (_, width, height) => {
+      const entries = start(width, height);
+      launch("work");
+      launch("contact");
+      expect(shown()).toBe("contact /#contact");
+      expect(window.history.length).toBe(entries + 2);
+      go("back");
+      expect(shown()).toBe("work /#selected-work");
+      go("forward");
+      expect(shown()).toBe("contact /#contact");
+    });
+
+    it.each(devices)("on a %s: bringing an open window forward adds nothing", (_, width, height) => {
+      const entries = start(width, height);
+      launch("work");
+      launch("experience");
+      expect(window.history.length).toBe(entries + 2);
+      launch("work");
+      expect(shown()).toBe("work /#selected-work");
+      launch("experience");
+      expect(shown()).toBe("experience /brief");
+      expect(window.history.length).toBe(entries + 2);
+    });
+
+    it("on a tablet, the shelf's Back undoes an opening as the browser's Back does, so Forward opens it again", () => {
+      start(744, 1133);
+      launch("work");
+      launch("contact");
+      shelf("Back");
+      expect(shown()).toBe("work /#selected-work");
+      shelf("Back");
+      expect(shown()).toBe("home /");
+      go("forward");
+      expect(shown()).toBe("work /#selected-work");
+      go("forward");
+      expect(shown()).toBe("contact /#contact");
+    });
+
+    it("on a tablet, the shelf's Back from a direct link goes Home and stays on the site, with Home's address", () => {
+      window.history.replaceState(null, "", "/#contact");
+      const entries = start(744, 1133);
+      shelf("Back");
+      expect(shown()).toBe("home /");
+      expect(document.title).toBe("Muhammad A. Fattah, Software Engineer");
+      expect(window.history.length).toBe(entries);
+    });
+
+    it("on a tablet, the shelf's Back leaves a case for the list it came from without a second list entry", () => {
+      const entries = start(744, 1133);
+      launch("work");
+      fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+      settle();
+      shelf("Back");
+      expect(shown()).toBe("work /#selected-work");
+      expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("index");
+      shelf("Back");
+      expect(shown()).toBe("home /");
+      expect(window.history.length).toBe(entries + 2);
+      go("forward");
+      go("forward");
+      expect(shown()).toBe("work /case/trustgate");
+    });
+
+    it("on a tablet, the shelf's Home adds one entry for Home, and the browser's Back returns to the app", () => {
+      const entries = start(744, 1133);
+      launch("work");
+      shelf("Home");
+      expect(shown()).toBe("home /");
+      expect(document.title).toBe("Muhammad A. Fattah, Software Engineer");
+      expect(window.history.length).toBe(entries + 2);
+      shelf("Home");
+      expect(window.history.length).toBe(entries + 2);
+      go("back");
+      expect(shown()).toBe("work /#selected-work");
+      expect(document.title).toBe("Projects · Muhammad A. Fattah");
+      go("back");
+      expect(shown()).toBe("home /");
+      go("forward");
+      go("forward");
+      expect(shown()).toBe("home /");
+      expect(window.history.length).toBe(entries + 2);
+    });
+
+    it("on a computer, Show desktop still leaves the address alone", () => {
+      const entries = start(1440, 960);
+      launch("work");
+      fireEvent.click(document.querySelector<HTMLButtonElement>(".taskbar-home")!);
+      settle();
+      expect(document.documentElement.dataset.systemSurface).toBe("home");
+      expect(window.location.hash).toBe("#selected-work");
+      expect(window.history.length).toBe(entries + 1);
+    });
+
+    const projectsWindow = () => screen.getByRole("region", { name: "Projects window" });
+    const openFromList = (kind: "case" | "side project") => {
+      if (kind === "case") fireEvent.click(within(projectsWindow()).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+      else fireEvent.click(document.querySelector<HTMLAnchorElement>('.github-project-row[href="/projects/Xpire"]')!, { detail: 0 });
+      settle();
+    };
+    const leaveBy = {
+      "‹ Projects": () => fireEvent.click(within(projectsWindow()).getByRole("button", { name: "Back to Projects" })),
+      Escape: () => fireEvent.keyDown(window, { key: "Escape" }),
+    } as const;
+
+    describe.each(devices)("on a %s, leaving what the list opened goes back to the list's own entry", (_, width, height) => {
+      it.each([["case", "‹ Projects"], ["case", "Escape"], ["side project", "‹ Projects"], ["side project", "Escape"]] as const)("a %s, by %s, and Forward reopens it", (kind, key) => {
+        const entries = start(width, height);
+        launch("work");
+        openFromList(kind);
+        const opened = shown();
+        leaveBy[key]();
+        settle();
+        expect(shown()).toBe("work /#selected-work");
+        expect(projectsWindow().getAttribute("data-view")).toBe("index");
+        expect(document.title).toBe("Projects · Muhammad A. Fattah");
+        expect(window.history.length).toBe(entries + 2);
+        go("back");
+        expect(shown()).toBe("home /");
+        go("forward");
+        expect(shown()).toBe("work /#selected-work");
+        go("forward");
+        expect(shown()).toBe(opened);
+      });
+
+      it("a case opened from Home has Home behind it, so ‹ Projects rewrites it to the list in place", () => {
+        const entries = start(width, height);
+        const cover = document.querySelector<HTMLElement>('.home-case[data-case="trustgate"]')
+          ?? [...document.querySelectorAll<HTMLElement>('a[href="/case/trustgate"]')].find((link) => !link.closest('[aria-label="Projects window"]'))!;
+        fireEvent.click(cover, { detail: 0 });
+        settle();
+        expect(shown()).toBe("work /case/trustgate");
+        leaveBy["‹ Projects"]();
+        settle();
+        expect(shown()).toBe("work /#selected-work");
+        expect(window.history.length).toBe(entries + 1);
+        go("back");
+        expect(shown()).toBe("home /");
+      });
+    });
+
+    // A reload forgets the open windows but keeps the entries. The browser's Back then crosses to
+    // the "/" page, which Next mounts afresh before the page that was there hears about it.
+    const reloadThenBack = (open: () => void, opened: string, width: number, height: number) => {
+      start(width, height);
+      launch("work");
+      open();
+      settle();
+      expect(shown()).toBe(opened);
+      cleanup();
+      const page = (key: string, props: Partial<Parameters<typeof CounterfactualHome>[0]>) => (
+        <WorkspaceManagerProvider><PortfolioHeader /><CounterfactualHome key={key} githubProjects={githubProjects} githubProjectsSource="github" {...props} /></WorkspaceManagerProvider>
+      );
+      const reloaded = opened.startsWith("work /case/") ? { initialCaseSlug: "trustgate" as const } : { initialGithubProjectId: "Xpire" };
+      const { rerender } = render(page("document", reloaded));
+      settle();
+      expect(shown()).toBe(opened);
+      act(() => {
+        window.history.back();
+        vi.advanceTimersByTime(1);
+        rerender(page("root", {}));
+      });
+      settle();
+      expect(shown()).toBe("work /#selected-work");
+      expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("index");
+      expect(document.title).toBe("Projects · Muhammad A. Fattah");
+      go("back");
+      expect(shown()).toBe("home /");
+    };
+
+    it.each(devices)("on a %s: Home, Projects, a case, reload, Back shows Projects and Back again Home", (_, width, height) => {
+      reloadThenBack(() => fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 }), "work /case/trustgate", width, height);
+    });
+
+    it.each(devices)("on a %s: Home, Projects, a side project, reload, Back shows Projects and Back again Home", (_, width, height) => {
+      reloadThenBack(() => fireEvent.click(document.querySelector<HTMLAnchorElement>('.github-project-row[href="/projects/Xpire"]')!, { detail: 0 }), "work /projects/Xpire", width, height);
+    });
+
+    // Each step names the page Next mounts for its address, as a reload then Back would.
+    type PageProps = Partial<Parameters<typeof CounterfactualHome>[0]>;
+    const pageFor = (address: string): PageProps => address === "/brief" ? { initialExperienceOpen: true } : address === "/products" ? { initialProductsOpen: true } : {};
+    const remountedBack = (rerender: (ui: React.ReactElement) => void, page: (key: string, props: PageProps) => React.ReactElement, key: string, step: "back" | "forward") => {
+      act(() => {
+        window.history[step]();
+        vi.advanceTimersByTime(1);
+        rerender(page(key, pageFor(window.location.pathname)));
+      });
+      settle();
+    };
+
+    it.each(devices)("on a %s: Contact, Experience, Product Links, reload, then Back and Forward across pages: the address decides", (_, width, height) => {
+      start(width, height);
+      launch("contact");
+      launch("experience");
+      launch("products");
+      expect(shown()).toBe("products /products");
+      cleanup();
+      const page = (key: string, props: PageProps) => (
+        <WorkspaceManagerProvider><PortfolioHeader /><CounterfactualHome key={key} githubProjects={githubProjects} githubProjectsSource="github" {...props} /></WorkspaceManagerProvider>
+      );
+      const { rerender } = render(page("products", { initialProductsOpen: true }));
+      settle();
+      remountedBack(rerender, page, "brief", "back");
+      expect(shown()).toBe("experience /brief");
+      remountedBack(rerender, page, "contact", "back");
+      expect(shown()).toBe("contact /#contact");
+      expect(document.title).toBe("Contact · Muhammad A. Fattah");
+      go("back");
+      expect(shown()).toBe("home /");
+      go("forward");
+      expect(shown()).toBe("contact /#contact");
+      remountedBack(rerender, page, "brief-again", "forward");
+      expect(shown()).toBe("experience /brief");
+    });
+
+    it.each(devices)("on a %s: Experience, reload, Back to Home's address shows Home, and Forward Experience", (_, width, height) => {
+      start(width, height);
+      launch("experience");
+      cleanup();
+      const page = (key: string, props: PageProps) => (
+        <WorkspaceManagerProvider><PortfolioHeader /><CounterfactualHome key={key} githubProjects={githubProjects} githubProjectsSource="github" {...props} /></WorkspaceManagerProvider>
+      );
+      const { rerender } = render(page("brief", { initialExperienceOpen: true }));
+      settle();
+      act(() => {
+        window.history.back();
+        vi.advanceTimersByTime(1);
+        rerender(page("home", {}));
+      });
+      settle();
+      expect(shown()).toBe("home /");
+      remountedBack(rerender, page, "brief-again", "forward");
+      expect(shown()).toBe("experience /brief");
+    });
+
+    it.each([["computer", 1440, 960], ["phone", 390, 844]] as const)("on a %s, keeps the Contact title of a direct /#contact when Next then writes the Home page's own", async (_, width, height) => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
+      window.history.replaceState(null, "", "/#contact");
+      render(<WorkspaceManagerProvider><PortfolioHeader /><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+      settle();
+      expect(document.title).toBe("Contact · Muhammad A. Fattah");
+      document.title = "Muhammad A. Fattah, Software Engineer";
+      await act(async () => { await Promise.resolve(); });
+      expect(document.title).toBe("Contact · Muhammad A. Fattah");
+    });
+
+    it("keeps the Projects title when Next then writes the Home page's own", async () => {
+      window.history.replaceState(null, "", "/#selected-work");
+      render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+      settle();
+      expect(document.title).toBe("Projects · Muhammad A. Fattah");
+      document.title = "Muhammad A. Fattah, Software Engineer";
+      await act(async () => { await Promise.resolve(); });
+      expect(document.title).toBe("Projects · Muhammad A. Fattah");
+    });
+
+    it("leaves the site from a direct link, as before: loading one adds nothing", () => {
+      window.history.replaceState(null, "", "/#contact");
+      const entries = start(1440, 960);
+      expect(shown()).toBe("contact /#contact");
+      expect(window.history.length).toBe(entries);
+    });
+  });
+
   it("keeps the merged Projects frame resizable while a full case owns the inner scroll", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
@@ -1157,6 +1478,7 @@ describe("CounterfactualHome", () => {
     expect(projectsWindow.getAttribute("data-view")).toBe("github-project");
 
     fireEvent.keyDown(window, { key: "Escape" });
+    act(() => vi.advanceTimersByTime(400));
     act(() => vi.advanceTimersByTime(400));
 
     expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("index");

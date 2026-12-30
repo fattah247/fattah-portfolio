@@ -9,7 +9,7 @@ import { ProductLinksAppContent } from "./product-links-app";
 import { DesktopSurface } from "./desktop-surface";
 import { WindowChrome } from "./window-chrome";
 import { ApplicationFrame, WindowTitle, findScrollOwner } from "./application-frame";
-import { decodeWorkspaceRoute, documentKey, encodeWorkspaceRoute, isWorkspaceTraversal, overlayNode, syncWorkspaceStack, workspaceHistory, type StackNode } from "../lib/workspace-navigation";
+import { decodeWorkspaceRoute, documentKey, encodeWorkspaceRoute, fromListEntry, isFromList, isWorkspaceTraversal, keepTitle, openingEntry, overlayNode, syncWorkspaceStack, workspaceHistory, type StackNode } from "../lib/workspace-navigation";
 import { portfolioApp } from "./app-registry";
 import { loadGithubProjects } from "../lib/github-project-loader";
 import { portfolioTitle } from "../lib/portfolio-identity";
@@ -31,6 +31,8 @@ function WindowSnapPreview({ edge }: { edge: SnapEdge }) {
 
 /** Longer than any window takes to shrink out of sight. */
 const hiddenForMs = 1_000;
+/** Projects names its tab, so the history list never shows the site's title twice. */
+const projectsTitle = portfolioTitle.for(portfolioApp("work").label);
 
 const caseDetails = Object.fromEntries(scenarios.map((scenario) => [scenario.slug, {
   area: scenario.category,
@@ -220,10 +222,17 @@ export function CounterfactualHome({
   useEffect(() => {
     if (initialCaseSlug || initialGithubProjectId || window.location.pathname !== "/") return;
     if (window.location.hash === "#selected-work") {
+      keepTitle(projectsTitle);
+      // The browser's Back can mount this page again: the address decides the view, not the one shown last.
+      setWorkView("index");
       workspace.openWindow("work");
       workspace.focusWindow("work");
     }
-    if (window.location.hash === "#contact") workspace.openWindow("contact");
+    if (window.location.hash === "#contact") {
+      // Here, not in Contact's own header, so the phone gets it too.
+      keepTitle(portfolioTitle.for(portfolioApp("contact").documentTitle));
+      workspace.openWindow("contact");
+    }
   // Restore only an explicit legacy deep link, never open an app on plain /.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCaseSlug, initialGithubProjectId]);
@@ -249,6 +258,8 @@ export function CounterfactualHome({
 
   function focusWindow(windowName: WorkspaceWindow) {
     workspace.focusWindow(windowName);
+    // An address that already names this window's document stays: right after the browser's Back the view still lags it.
+    if (decodeWorkspaceRoute(window.location.href).app === windowName) return;
     syncRouteToWindow(windowName);
   }
 
@@ -261,7 +272,7 @@ export function CounterfactualHome({
     if (workView === "github-project" && selectedGithubProjectId) {
       return { pathname: `/projects/${encodeURIComponent(selectedGithubProjectId)}`, title: portfolioTitle.for(githubProjects.find((project) => project.id === selectedGithubProjectId)?.displayName) };
     }
-    return { pathname: "/", hash: "#selected-work", title: portfolioTitle.default };
+    return { pathname: "/", hash: "#selected-work", title: projectsTitle };
   }
 
   function stackNode(href: string, title: string): StackNode {
@@ -274,7 +285,7 @@ export function CounterfactualHome({
     const app = workspace.activeApp;
     if (app === "contact") return [stackNode("/#contact", portfolioTitle.for(portfolioApp("contact").label))];
     if (app !== "work") return app ? [stackNode(portfolioApp(app).href, portfolioTitle.for(portfolioApp(app).documentTitle))] : [];
-    const nodes = [stackNode("/#selected-work", portfolioTitle.default)];
+    const nodes = [stackNode("/#selected-work", projectsTitle)];
     if (workView === "index") return nodes;
     const route = workDocumentRoute();
     const documentNode = stackNode(encodeWorkspaceRoute(route), route.title);
@@ -287,15 +298,16 @@ export function CounterfactualHome({
   /**
    * Focus and switching never add history entries, but the address must name the
    * visible application document, so the current entry is rewritten in place.
+   * Opening an app is the exception: it adds one entry, so the browser's Back undoes it.
    */
-  function syncRouteToWindow(windowName: WorkspaceWindow) {
+  function syncRouteToWindow(windowName: WorkspaceWindow, opening = false) {
     const route = windowName === "work"
       ? workDocumentRoute()
       : { pathname: portfolioApp(windowName).href, title: portfolioTitle.for(portfolioApp(windowName).documentTitle) };
     const href = encodeWorkspaceRoute(route);
     // The document's own chapter (a hash the route does not name) survives focus.
     const current = `${window.location.pathname}${window.location.search}${"hash" in route && route.hash ? window.location.hash : ""}`;
-    if (href !== current) workspaceHistory.replaceState(null, route.title, href);
+    if (href !== current) workspaceHistory[opening ? "pushState" : "replaceState"](opening ? openingEntry(windowName) : null, route.title, href);
   }
 
   function frameFor(windowName: WorkspaceWindow) {
@@ -357,12 +369,14 @@ export function CounterfactualHome({
 
   function openWindow(windowName: WorkspaceWindow, target?: "selected-work") {
     const alreadyOpen = openWindows.includes(windowName);
+    // On the phone the history stack writes this entry itself and ignores the push.
+    const opening = !alreadyOpen;
 
     if (windowName === "work" && target) {
       setWorkView("index");
       pendingWorkScroll.current = target;
       if (window.location.pathname !== "/" || window.location.hash !== "#selected-work") {
-        workspaceHistory.replaceState(null, "", "/#selected-work");
+        workspaceHistory[opening ? "pushState" : "replaceState"](opening ? openingEntry("work") : null, projectsTitle, "/#selected-work");
       }
     }
 
@@ -372,11 +386,11 @@ export function CounterfactualHome({
       if (windowName === "work" && target && openWindows.includes("work")) {
         window.requestAnimationFrame(() => window.requestAnimationFrame(() => scrollWorkToSelected(preferredScrollBehavior())));
       }
-      if (window.location.pathname === "/" && window.location.search) {
+      if (!opening && window.location.pathname === "/" && window.location.search) {
         workspaceHistory.pushState(null, "", "/");
       }
-      // The index target already rewrote the address above; other windows name their own document.
-      if (!(windowName === "work" && target)) syncRouteToWindow(windowName);
+      // The index target already wrote the address above; other windows name their own document.
+      if (!(windowName === "work" && target)) syncRouteToWindow(windowName, opening);
       focusWindowControl(windowName);
       return;
     }
@@ -413,10 +427,7 @@ export function CounterfactualHome({
       snapFrameFor(windowName, portrait ? "bottom" : "right");
     }
     workspace.openWindow(windowName);
-    if (window.location.pathname === "/" && window.location.search) {
-      workspaceHistory.pushState(null, "", "/");
-    }
-    if (!(windowName === "work" && target)) syncRouteToWindow(windowName);
+    if (!(windowName === "work" && target)) syncRouteToWindow(windowName, true);
     focusWindowControl(windowName);
   }
 
@@ -469,14 +480,20 @@ export function CounterfactualHome({
     }
   }
 
+  /** A document opened while the list is the current entry, so leaving it can step back to that entry. */
+  function listEntry() {
+    return documentKey(window.location.href) === documentKey("/#selected-work") ? fromListEntry : null;
+  }
+
   function openCaseWindow(slug: ScenarioSlug) {
+    const from = listEntry();
     rememberIndexScroll();
     openDocumentAtTop(`case:${slug}`);
     setSelectedCaseSlug(slug);
     setWorkView("full-case");
     workspace.openWindow("work");
     workspace.focusWindow("work");
-    workspaceHistory.pushState(null, portfolioTitle.for(caseDetails[slug].area), `/case/${slug}`);
+    workspaceHistory.pushState(from, portfolioTitle.for(caseDetails[slug].area), `/case/${slug}`);
   }
 
   function closeDetailedCaseWindow(slug: ScenarioSlug) {
@@ -492,20 +509,23 @@ export function CounterfactualHome({
 
   /** Index → case → index: the frame restores the recorded index position. */
   function returnToProjectIndex() {
+    // Opened from the list: the browser's Back returns to the list's own entry, and Forward reopens it.
+    if (workspace.mode !== "phone" && isFromList()) { window.history.back(); return; }
     setWorkView("index");
-    workspaceHistory.replaceState(null, portfolioTitle.default, "/#selected-work");
+    workspaceHistory.replaceState(null, projectsTitle, "/#selected-work");
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => focusRowOf(workDocument)));
   }
 
   function openGithubProject(projectId: string) {
     if (!githubProjects.some((project) => project.id === projectId)) return;
+    const from = listEntry();
     rememberIndexScroll();
     openDocumentAtTop(`project:${projectId}`);
     setSelectedGithubProjectId(projectId);
     setWorkView("github-project");
     workspace.openWindow("work");
     workspace.focusWindow("work");
-    workspaceHistory.pushState(null, portfolioTitle.for(githubProjects.find((project) => project.id === projectId)?.displayName), `/projects/${encodeURIComponent(projectId)}`);
+    workspaceHistory.pushState(from, portfolioTitle.for(githubProjects.find((project) => project.id === projectId)?.displayName), `/projects/${encodeURIComponent(projectId)}`);
   }
 
   function selectGithubProject(projectId: string) {
@@ -524,6 +544,16 @@ export function CounterfactualHome({
     workspace.focusWindow("work");
     workspaceHistory.pushState(null, portfolioTitle.for(caseDetails[slug].area), `/case/${slug}`);
   }
+
+  // On a tablet Home always has Home's address: the shelf's Home adds its entry first, and any
+  // other way there (Back, closing the last app) rewrites the current one.
+  const surfaceWas = useRef(workspace.surface);
+  useEffect(() => {
+    const was = surfaceWas.current;
+    surfaceWas.current = workspace.surface;
+    if (workspace.mode !== "tablet" || workspace.surface !== "home" || was === "home") return;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== "/") workspaceHistory.replaceState(null, portfolioTitle.default, "/");
+  }, [workspace.mode, workspace.surface]);
 
   useEffect(() => {
     const syncWorkHistory = (event: PopStateEvent) => {
@@ -560,7 +590,7 @@ export function CounterfactualHome({
         return;
       }
       if (window.location.pathname !== "/") return;
-      document.title = portfolioTitle.default;
+      document.title = window.location.hash ? projectsTitle : portfolioTitle.default;
       if (!window.location.hash) { workspace.goHome(); return; }
       const wasOpen = workspace.isAppOpen("work");
       setWorkView("index");

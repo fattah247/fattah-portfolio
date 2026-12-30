@@ -1,4 +1,5 @@
 import type { PortfolioAppId } from "@/components/workspace-manager";
+import { portfolioTitle } from "./portfolio-identity";
 
 export type WorkspaceRoute = {
   app: PortfolioAppId | null;
@@ -161,6 +162,23 @@ export function workspaceStackOf(state: unknown) {
   return readStack(state);
 }
 
+const openingKey = "workspaceOpening";
+/** State for the entry that opens an app or one of its documents, so the tablet shelf's Back can undo it as the browser's Back does. */
+export const openingEntry = (app: PortfolioAppId) => ({ [openingKey]: app });
+
+/** The app whose opening pushed the current entry, if one did. */
+export function openedApp(state: unknown = window.history.state): PortfolioAppId | null {
+  return isRecord(state) && typeof state[openingKey] === "string" ? state[openingKey] as PortfolioAppId : null;
+}
+
+const fromListKey = "workspaceFromList";
+/** State for a case or side project opened from the Projects list, which is the entry behind it. */
+export const fromListEntry = { [fromListKey]: true };
+
+export function isFromList(state: unknown = window.history.state) {
+  return isRecord(state) && state[fromListKey] === true;
+}
+
 let stackManaged = false;
 let stackHomeTitle = "";
 let desiredStack: StackNode[] | null = null;
@@ -196,6 +214,9 @@ function updateHistory(method: "pushState" | "replaceState", documentState: Reco
   delete current.repository;
   // An entry written outside the phone stack must not claim a place in it.
   if (!stackManaged) delete current[stackStateKey];
+  // Only the push that opens marks its entry: later entries don't inherit it, and a rewrite to another document drops it.
+  if (method === "pushState" || documentKey(target) !== documentKey(window.location.href)) delete current[openingKey];
+  if (method === "pushState") delete current[fromListKey];
   // Next's patched pushState/replaceState re-attaches __NA and its tree to entries it does not
   // already own and updates the router's canonical URL (usePathname) in the same call.
   // Passing those fields ourselves would make Next treat the entry as its own and skip that sync.
@@ -204,6 +225,22 @@ function updateHistory(method: "pushState" | "replaceState", documentState: Reco
   const state = mergeWorkspaceHistoryState({ ...current, ...entryState }, { app: decoded.app, documentId: decoded.documentId, href: target });
   window.history[method](state, "", target);
   if (title) document.title = title;
+}
+
+/**
+ * Sets the title of an address the "/" page serves. After the browser's Back crosses to that page,
+ * Next writes the page's own title a moment later; that one write is undone.
+ */
+export function keepTitle(title: string) {
+  document.title = title;
+  const href = window.location.href;
+  const observer = new MutationObserver(() => {
+    if (document.title === title) return;
+    observer.disconnect();
+    if (window.location.href === href && document.title === portfolioTitle.default) document.title = title;
+  });
+  observer.observe(document.head, { characterData: true, childList: true, subtree: true });
+  window.setTimeout(() => observer.disconnect(), 10_000);
 }
 
 export const workspaceHistory = {
