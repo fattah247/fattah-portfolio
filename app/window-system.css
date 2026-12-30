@@ -2947,7 +2947,6 @@ html[data-system-mode="phone"] .window-control-cluster {
   .selected-work-window .evidence-intro h2 {
     font-size: clamp(2rem, 9vw, 2.6rem);
     line-height: 1;
-    max-width: 12ch;
   }
 
   .selected-work-window .evidence-grid {

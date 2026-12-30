@@ -772,7 +772,7 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
   align-items: center;
   color: var(--ink-secondary) !important;
   display: inline-flex;
-  font-size: .86rem !important;
+  font-size: var(--size-note) !important;
   gap: 6px;
   text-decoration: none;
 }
@@ -829,24 +829,26 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
 .github-projects-index .github-project-list .github-project-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .github-projects-index .github-project-list .github-project-row > strong {
-  font-size: .98rem;
+  font-size: var(--size-text);
   font-weight: 600;
   letter-spacing: -.005em;
 }
 
+/* Two lines before the ellipsis, at every width. */
 .github-project-row-description {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--ink-secondary);
-  font-size: .9375rem;
+  display: -webkit-box;
+  font-size: 1rem;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .github-project-row-language {
   align-items: center;
   color: var(--ink-secondary);
   display: inline-flex;
-  font-size: .84rem;
+  font-size: var(--size-note);
   gap: 6px;
 }
 
@@ -861,7 +863,7 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
 
 .github-project-row-updated {
   color: var(--ink-secondary);
-  font-size: .84rem;
+  font-size: var(--size-note);
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
@@ -887,13 +889,7 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
   }
 
   .github-projects-index .github-project-list .github-project-row > strong { grid-area: name; }
-  .github-project-row-description {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    display: -webkit-box;
-    grid-area: description;
-    white-space: normal;
-  }
+  .github-project-row-description { grid-area: description; }
   .github-project-row-language { grid-area: language; }
   .github-project-row-updated { display: none; }
 }
@@ -1043,7 +1039,7 @@ html[data-system-mode="tablet"] .case-close-action {
   align-items: center;
   color: var(--accent-deep);
   display: inline-flex;
-  font: 600 .94rem/1.3 var(--font-body), sans-serif;
+  font: 600 var(--size-text)/1.3 var(--font-body), sans-serif;
   gap: 6px;
   min-block-size: 24px;
   text-underline-offset: 3px;
@@ -1647,18 +1643,18 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 
 .selected-work-window .evidence-number {
   color: var(--ink-secondary) !important;
-  font-size: .78rem !important;
+  font-size: var(--size-note) !important;
   letter-spacing: .02em !important;
 }
 
 .selected-work-window .evidence-focus {
   color: var(--ink) !important;
-  font: 600 .98rem/1.35 var(--font-body), sans-serif !important;
+  font: 600 var(--size-text)/1.35 var(--font-body), sans-serif !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
 
-.selected-work-window .evidence-view { color: var(--accent-deep) !important; font-size: .86rem !important; font-weight: 600; }
+.selected-work-window .evidence-view { color: var(--accent-deep) !important; font-size: var(--size-note) !important; font-weight: 600; }
 
 .selected-work-window .evidence-intro h2 {
   font-size: var(--size-heading) !important;
@@ -1874,7 +1870,7 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
 .evidence-route-window .evidence-hero p { color: var(--ink-secondary) !important; font-size: 1rem !important; max-width: 64ch !important; }
 
 .evidence-route-window .claim-header span {
-  font: 500 .84rem/1.3 var(--font-body), sans-serif !important;
+  font: 500 var(--size-note)/1.3 var(--font-body), sans-serif !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
@@ -1921,7 +1917,7 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .claim-evidence
 /* The state trace disclosure sits flush with the result: a ruled row, not a framed box. */
 
 /* Exhibit labels: identifiers stay mono, at reading size. */
-.selected-work-window .evidence-card .evidence-number { font-size: .8rem !important; }
+.selected-work-window .evidence-card .evidence-number { font-size: var(--size-note) !important; }
 
 /* App icons carry their own fills and strokes; legacy system-bar rules that stroke every SVG
  * must not reach them. */
@@ -2060,9 +2056,10 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
   margin: 0 !important;
 }
 
-.instrument-plate-name { align-items: baseline; color: var(--ink-secondary); display: flex; font: var(--type-caption); gap: 8px; margin: 0; }
-.instrument-plate-name span { color: var(--ink); }
-.instrument-plate-name small { font: var(--type-caption); }
+.instrument-plate-name { align-items: baseline; color: var(--ink-secondary); display: flex; flex-wrap: wrap; font: var(--type-caption); font-size: var(--size-note); gap: 0 8px; margin: 0; }
+/* The game's name stays whole; in a very narrow window "Simulated" goes under it. */
+.instrument-plate-name span { color: var(--ink); white-space: nowrap; }
+.instrument-plate-name small { font: var(--type-caption); font-size: var(--size-note); }
 
 .instrument-technical {
   align-items: center;
@@ -2074,6 +2071,7 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
   display: inline-flex;
   flex: none;
   font: var(--type-label);
+  font-size: var(--size-note);
   gap: 8px;
   min-block-size: 34px;
   padding: 5px 12px;
@@ -3075,7 +3073,7 @@ html[data-system-mode="phone"] .selected-work-window .instrument {
   .selected-work-window .evidence-card > .evidence-focus { margin: 0 !important; padding: 0 !important; }
   .selected-work-window .evidence-card > .evidence-number { grid-area: number; }
   .selected-work-window .evidence-card > .evidence-focus { grid-area: focus; }
-  .selected-work-window .evidence-card > .evidence-caption { font-size: .86rem !important; grid-area: caption; }
+  .selected-work-window .evidence-card > .evidence-caption { font-size: var(--size-note) !important; grid-area: caption; }
   .selected-work-window .evidence-card > .evidence-view { align-self: end; grid-area: view; }
 
   .selected-work-window .evidence-card > .evidence-thumb {
@@ -3635,3 +3633,98 @@ html[data-system-surface="application"]:not([data-workspace-paired]) .system-hom
 
 /* Without JavaScript the device mode is never set, so an address with an app shows its window without Home or the desktop shortcuts on top. */
 html:not([data-system-mode]) body:has(.portfolio-window) :is(.system-home-screen, .desktop-board) { display: none !important; }
+
+/* ------------------------------------------------ Five text sizes in the windows */
+
+/* Inside Projects, a side project, a case, Experience and the evidence ledger, every text outside the
+ * games is one of the five sizes of design.md (language.css holds them). Legacy rules above set these
+ * with !important, so they are answered the same way. The shell's bars, Contact and Product Links keep
+ * their own. Titles are styled by [data-window-title], never by tag, because the tag follows the window. */
+html[data-system-mode] .selected-work-window .case-progress a > b { font-size: var(--size-text) !important; }
+html[data-system-mode="phone"] .selected-work-window .case-progress a > b { font-size: var(--size-note) !important; }
+html .instrument .instrument-plate .interaction-title { font-size: var(--size-text) !important; }
+html .selected-work-window .case-handoff .solid-link { font-size: var(--size-note) !important; }
+html .selected-work-window .evidence-card .evidence-caption { font-size: var(--size-note) !important; }
+html .selected-work-window .evidence-intro > :is(p, .inline-link) { font-size: var(--size-text) !important; }
+/* "Source and evidence" is a heading, which is 19 on phones. */
+html[data-system-mode="phone"] .selected-work-window .evidence-intro h2 { font-size: 1.1875rem !important; }
+
+/* A side project and the evidence ledger step down on phones like the other windows. */
+html[data-system-mode="phone"] :is(.github-project-preview, .evidence-route-content) { --size-title: 1.625rem; --size-heading: 1.1875rem; --size-lead: 1.0625rem; }
+html .github-project-preview-intro [data-window-title] { font-size: var(--size-title) !important; }
+html .github-project-preview-intro > div > span,
+html .github-project-readme > p { font-size: var(--size-lead) !important; }
+html .github-project-preview :is(.github-project-preview-intro > div > p, .github-project-preview-intro dt, .github-project-preview-intro dd, .github-project-preview-figure figcaption, .github-project-switcher > span, .github-project-switcher button) { font-size: var(--size-note) !important; }
+html .github-project-preview .github-project-actions > a { font-size: var(--size-text) !important; }
+html .github-project-preview .github-project-image-fallback small { font-size: var(--size-note) !important; }
+html .evidence-route-content .evidence-hero [data-window-title] { font-size: var(--size-title) !important; }
+html .evidence-hero > p, html .claim-row p { font-size: var(--size-text) !important; }
+html .claim-row > div:first-child > :is(h2, h3) { font-size: var(--size-heading) !important; }
+/* The narrowest phones: a case's name in the ledger stays on one line. */
+@media (max-width: 359px) { html[data-system-mode="phone"] .claim-row > div:first-child > :is(h2, h3) { font-size: var(--size-lead) !important; } }
+html .claim-row > div:first-child > span, html .claim-evidence a { font-size: var(--size-note) !important; }
+
+/* ------------------------------------------------ The narrowest screens (180 to 319px) */
+/* A phone at 200% text zoom, or a very small window. Nothing here reaches 320px and up. */
+@media (max-width: 319px) {
+  /* An exhibit puts its picture above its words, so the words get the card's full width. */
+  html[data-system-mode] .selected-work-window .evidence-card {
+    grid-template-areas: "thumb" "number" "focus" "caption" "view" !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+  }
+  html[data-system-mode] .selected-work-window .evidence-card > .evidence-thumb { aspect-ratio: 2 / 1 !important; block-size: auto !important; inline-size: 100% !important; margin-block-end: 6px !important; }
+  html[data-system-mode] .selected-work-window .evidence-card > .evidence-view { align-self: start; }
+  /* A product's name has the row to itself, its shops go under it. */
+  html[data-system-mode] .product-link-row { grid-template-areas: "copy" "offers" !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: 8px !important; }
+  html[data-system-mode] .product-link-offers { justify-content: start; }
+}
+/* The chapters no longer fit side by side: the row scrolls sideways, the open chapter in view. Each
+ * tab is at least a third of the row, so the next one is always cut by the edge and shows there is more. */
+@media (max-width: 279px) {
+  html[data-system-mode="phone"] .selected-work-window .case-progress { display: flex !important; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 8px; scrollbar-width: none; }
+  html[data-system-mode="phone"] .selected-work-window .case-progress::-webkit-scrollbar { display: none; }
+  html[data-system-mode="phone"] .selected-work-window .case-progress a { flex: 1 0 auto; min-inline-size: 36%; padding: 0 8px !important; white-space: nowrap; }
+  html[data-system-mode="phone"] .selected-work-window .case-progress a[aria-current="step"] { scroll-initial-target: nearest; }
+}
+/* The status bar gives way from the right of the name: first the zone, then the name; the keys and the clock stay. */
+@media (max-width: 269px) {
+  html[data-system-mode="phone"] .system-status-bar :is(time small, .system-status-date) { display: none !important; }
+}
+@media (max-width: 219px) {
+  html[data-system-mode="phone"] .system-status-bar .system-brand strong { display: none !important; }
+}
+/* A narrow, low Home: the role line steps aside so the four apps clear the bar. */
+@media (max-width: 319px) {
+  @container home (max-width: 19rem) and (max-height: 24rem) {
+    html[data-system-mode="phone"] .system-home-screen .home-identity-copy > p { display: none !important; }
+  }
+}
+/* A case's name wraps to two lines in the bar's own height instead of losing its end. */
+@media (max-width: 319px) {
+  html[data-system-mode="phone"] .window-chrome .window-location strong {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    font-size: var(--size-note) !important;
+    line-height: 1.15 !important;
+    overflow-wrap: normal;
+    text-wrap: balance;
+    white-space: normal;
+  }
+}
+/* The evidence page puts a claim's picture above its words, as the case pages do. Recents' title bars let
+ * the name give way before it reaches the close key, and drop the state word (the open card's bar is
+ * already blue). */
+@media (max-width: 319px) {
+  html .evidence-route-window .claim-evidence { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  html[data-system-mode="phone"] :is(.system-recent-preview, .system-recent-preview-body) { grid-template-columns: minmax(0, 1fr); }
+  html[data-system-mode="phone"] .recent-preview { min-inline-size: 0; overflow-wrap: anywhere; }
+  html[data-system-mode="phone"] .system-recent-preview-bar > small { display: none; }
+  html[data-system-mode="phone"] .system-recent-preview-bar > span:not(.system-app-mark) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* Narrower still, the app's mark steps aside so its name can stay whole. */
+@media (max-width: 249px) {
+  html[data-system-mode="phone"] .system-recent-preview-bar > .system-app-mark { display: none !important; }
+  html[data-system-mode="phone"] .system-recent-preview-bar { padding-inline-start: 8px !important; }
+}
