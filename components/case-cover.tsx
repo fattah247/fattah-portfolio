@@ -52,7 +52,7 @@ function ServiceCover() {
       <text className="case-cover-label" x="16" y="128">verdict</text>
       <path className="case-cover-health" d="M58 125h166" />
       <text className="case-cover-health-text" x="192" y="121">SLOW</text>
-      <text className="case-cover-note" x="16" y="144">up, but slow · 2 regions agree</text>
+      <text className="case-cover-note" x="16" y="144">up, but slow · 2 places agree</text>
     </g>
   );
 }
