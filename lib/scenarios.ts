@@ -56,7 +56,7 @@ export type Scenario = {
   baselineLabel?: string;
   designedLabel?: string;
   outcome: string;
-  /** Payflow's and iYup's Result comes from their models; TrustGate's is `trustgateResult`. */
+  /** iYup's Result comes from its model; Payflow's and TrustGate's are written out (`writtenResults`). */
   outcomeNodeId?: string;
   dependencies?: Record<string, string[]>;
   controls: ScenarioControl[];
@@ -71,18 +71,18 @@ export const scenarios: Scenario[] = [
     category: "Payment reliability",
     shortcutLabel: "Payment case",
     number: "01",
-    shortTitle: "A payment callback arrived twice",
-    title: "The same payment callback arrived twice",
-    consequence: "The second delivery must not move the payment again, and its money must still be traced from capture to the bank statement.",
+    shortTitle: "The card was tapped twice",
+    title: "The card was tapped twice for the same order",
+    consequence: "The first tap had already worked. The second must not charge the customer again.",
     question: "Tap the card twice. Do you pay twice?",
     play: "Break the payment",
-    lead: "Payflow records both, and the payment changes once.",
+    lead: "Payflow finds the first payment and gives it back, so the customer pays once.",
     rules: "A wrong amount waits for a person. A payout counts only when the bank statement shows it.",
     repo: "https://github.com/fattah247/payflow-reliability",
     technology: "Java 21 · Spring Boot · PostgreSQL · Flyway · Prometheus · Docker",
     designedLabel: "Payflow",
-    baselineLabel: "Trusting every message (comparison)",
-    outcome: "Two deliveries are recorded. The payment changes once.",
+    baselineLabel: "A checkout without payment keys (comparison)",
+    outcome: "A second tap for the same order gets the first payment back, so the customer is charged once.",
     outcomeNodeId: "money",
     dependencies: {
       delivery: ["event", "inbox", "payment", "money"],
@@ -123,16 +123,16 @@ export const scenarios: Scenario[] = [
     ],
     evidence: [
       {
+        src: "/projects/payflow/04-idempotency-replay.webp",
+        alt: "Payflow idempotency scenario output: a first request creates a payment, the same key and payload returns the same payment ID marked as replayed, the same key with a different payload is rejected, and eight identical requests in parallel end in one payment ID",
+        caption: "The same request sent again gets the first payment back. Eight sent at once still make one payment, and a reused key with a different request is refused.",
+        focus: "One payment, however many tries",
+      },
+      {
         src: "/projects/payflow/05-duplicate-webhook-ignored.webp",
         alt: "Payflow duplicate-webhook scenario output: a redelivery, a restated status and a late authorization all absorbed, and ten parallel deliveries applied once with one transaction, one ledger journal and no review cases",
         caption: "Ten parallel deliveries apply once: one provider transaction, one ledger journal, no review cases. A restated status under a new ID and a late authorization are absorbed too.",
         focus: "Applied once; repeats acknowledged",
-      },
-      {
-        src: "/projects/payflow/15-outbound-key-crash.webp",
-        alt: "Payflow outbound-key scenario output: the provider refunds and then times out, the worker looks the derived key up instead of resending, the refund is applied once, and the payout under its batch key is sent once",
-        caption: "The provider refunds, then answers too late. The outbound key comes from the refund, not the attempt, so the worker looks it up instead of resending: refunded once, and the payout under its batch key is sent once.",
-        focus: "One operation, one outbound key",
       },
       {
         src: "/projects/payflow/16-three-way-reconciliation.webp",
@@ -369,9 +369,20 @@ export const trustgateResult: Record<ProjectionMode, string> = {
   designed: "Refused, nothing charged",
 };
 
+/**
+ * Payflow's Result: the game's "Paying twice" through the repo's rules, and the same two taps sent
+ * without a key, so each is a new request. `pay-tap.test.ts` holds both true.
+ */
+export const payflowResult: Record<ProjectionMode, string> = {
+  baseline: "Charged twice",
+  designed: "Charged once",
+};
+
+const writtenResults: Partial<Record<ScenarioSlug, Record<ProjectionMode, string>>> = { payflow: payflowResult, trustgate: trustgateResult };
+
 /** How the case's story ends in the comparison (baseline) or in the repo's system (designed). */
 export function storyResult({ defaults, outcomeNodeId, slug }: Scenario, mode: ProjectionMode) {
-  if (slug === "trustgate") return trustgateResult[mode];
+  if (slug !== "iyup") return writtenResults[slug]![mode];
   return readableOutcome(slug, projectScenario(slug, defaults, mode).find((item) => item.id === outcomeNodeId)?.value ?? "Unknown");
 }
 
