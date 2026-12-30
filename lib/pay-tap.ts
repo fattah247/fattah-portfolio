@@ -211,8 +211,14 @@ function lostMoneyStory({ hold, read, show }: PayReel, from: PayScene["place"], 
 const isDrawn = (outcome: string): outcome is PayOutcome => outcome in endings;
 
 /** `from`: where the picture is when the run starts, since coming back from Payflow takes longer. */
+/** A move through the repo's rules. `keyless` sends every request under a key of its own, as a checkout without keys would. */
+export function payFlowFor(move: PayMove, { keyless = false } = {}) {
+  const inputs = keyless ? moveInputs[move].map((input, n) => (input.kind === "request" ? { ...input, key: `${input.key}-${n}` } : input)) : moveInputs[move];
+  return playFlow(inputs, orderEleven);
+}
+
 export function payRunFor(move: PayMove, { detailed, from = "shop" }: { detailed: boolean; from?: PayScene["place"] }): PayRun {
-  const entry = playFlow(moveInputs[move], orderEleven).entries.at(-1)!;
+  const entry = payFlowFor(move).entries.at(-1)!;
   const { outcome } = entry;
   if (!isDrawn(outcome)) throw new Error(`The card machine has no picture for ${outcome}`);
   const reel = newReel<PayScene, PayDetail>({ scene: restingScene, say: RESTING, detail: waitingDetail }, detailed);

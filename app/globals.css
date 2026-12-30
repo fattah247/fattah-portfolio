@@ -330,7 +330,7 @@ p {
   padding: clamp(4rem, 10vw, 9rem) 0;
 }
 
-.evidence-hero h1 {
+.evidence-hero [data-window-title] {
   font-size: clamp(3.8rem, 9vw, 9.4rem);
   letter-spacing: -0.065em;
   line-height: 0.88;
@@ -1626,7 +1626,7 @@ body[data-workspace="case"] .portfolio-header {
   text-transform: uppercase;
 }
 
-.evidence-inspector-copy h2 {
+.evidence-inspector-copy [data-window-title] {
   font-size: clamp(2rem, 3vw, 3.55rem);
   letter-spacing: -0.055em;
   line-height: 0.96;
@@ -1782,7 +1782,7 @@ body[data-workspace="case"] .portfolio-header {
     padding: 1.35rem;
   }
 
-  .evidence-inspector-copy h2 {
+  .evidence-inspector-copy [data-window-title] {
     font-size: clamp(2rem, 4.5vw, 3rem);
   }
 }
@@ -1835,7 +1835,7 @@ body[data-workspace="case"] .portfolio-header {
     margin-top: 1.25rem;
   }
 
-  .evidence-inspector-copy h2 {
+  .evidence-inspector-copy [data-window-title] {
     font-size: clamp(2rem, 10vw, 3.2rem);
   }
 
@@ -2071,7 +2071,7 @@ body[data-workspace="case"] .portfolio-header {
   padding: clamp(0.4rem, 2vw, 1.6rem) clamp(0.25rem, 1vw, 0.8rem) 0.4rem;
 }
 
-.contact-window-body h2 {
+.contact-window-body [data-window-title] {
   font-size: clamp(2.1rem, 4.1vw, 4.4rem);
   letter-spacing: -0.065em;
   line-height: 0.92;

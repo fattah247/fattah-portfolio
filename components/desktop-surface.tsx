@@ -381,6 +381,8 @@ export function DesktopSurface({
 
   // Behind an open window the desktop stays clickable but leaves the Tab order, so Tab moves through the window and the taskbar.
   const behindWindows = workspace.surface !== "home";
+  // The page's h1 while the desktop is in front; a window's or Recents' title takes over otherwise.
+  const NameHeading = behindWindows ? "h2" : "h1";
 
   function moveSelection(event: KeyboardEvent<HTMLDivElement>) {
     const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
@@ -396,15 +398,15 @@ export function DesktopSurface({
   return (
     <section className="desktop-surface" aria-labelledby="desktop-surface-title">
       <Wallpaper showing={workspace.modeReady && workspace.mode === "computer" && workspace.surface !== "recents"} />
-      <h2 className="sr-only" id="desktop-surface-title">Desktop</h2>
+      {/* Names the region without a heading, so the page's first heading is its h1. */}
+      <span className="sr-only" id="desktop-surface-title">Desktop</span>
       {/* A pinned desk accessory, in the chrome language of the windows: it names whose computer
           this is and carries the two things a visitor most often wants, the CV and an address. */}
       <div className="desktop-identity" role="group" aria-label={`${portfolioIdentity.name}, ${portfolioIdentity.role}`}>
         <p className="desktop-identity-title" aria-hidden="true">About this computer</p>
         <OwnerMark className="desktop-identity-mark" />
         <div className="desktop-identity-copy">
-          {/* The page's h1 while the desktop is in front; a window's or Recents' title takes over otherwise. */}
-          <h1 aria-level={behindWindows ? 2 : undefined}>{portfolioIdentity.name}</h1>
+          <NameHeading>{portfolioIdentity.name}</NameHeading>
           <p>{portfolioIdentity.role}, {portfolioIdentity.location}</p>
           <p className="desktop-identity-focus">{portfolioIdentity.focus}</p>
         </div>

@@ -87,21 +87,22 @@ describe("PortfolioHeader", () => {
       fireEvent.click(taskbar.getByRole("button", { name: /Open Projects\. Not running/i }));
       fireEvent.click(taskbar.getByRole("button", { name: new RegExp(`Open ${app}\\. Not running`, "i") }));
       act(() => vi.advanceTimersByTime(0));
+      const opened = window.history.length - start;
       fireEvent.click(taskbar.getByRole("button", { name: /Switch to Projects/i }));
       fireEvent.click(taskbar.getByRole("button", { name: new RegExp(`Switch to ${app}`, "i") }));
       act(() => vi.advanceTimersByTime(0));
-      const added = window.history.length - start;
+      const switched = window.history.length - start - opened;
       window.history.back();
       await act(async () => { await vi.advanceTimersByTimeAsync(20); });
       const afterBack = `${window.location.pathname}${window.location.hash}`;
       cleanup();
-      return { added, afterBack };
+      return { afterBack, opened, switched };
     };
 
     const experience = await dance("Experience");
     const contact = await dance("Contact");
     expect(contact).toEqual(experience);
-    // Switching apps rewrites the current entry; it never adds one.
-    expect(contact.added).toBe(0);
+    // Opening an app adds one entry; switching between open apps rewrites the current one.
+    expect(contact).toEqual({ afterBack: "/#selected-work", opened: 2, switched: 0 });
   });
 });

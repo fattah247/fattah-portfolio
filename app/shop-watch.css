@@ -75,7 +75,7 @@
 
 /* On a low screen the picture gives way, so the controls stay in sight. The rest of the window takes 485px. */
 @media (min-height: 480px) {
-  .shop-watch > .scenario-frame { max-inline-size: max(360px, min((100dvh - 485px) * 560 / 412, var(--frame, 560px))); }
+  .shop-watch { --column: max(360px, min((100dvh - 485px) * 560 / 412, var(--frame, 560px))); }
 }
 @media (max-height: 699px) {
   html[data-system-mode="phone"] .shop-watch { gap: 6px; padding-block: 6px 8px; }

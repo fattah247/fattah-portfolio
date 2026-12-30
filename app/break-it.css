@@ -327,3 +327,11 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .lab .lab-code-
 @media (prefers-reduced-motion: reduce) {
   .lab, .lab *, .lab *::before, .lab *::after { transition-property: none; }
 }
+
+/* The narrowest screens (under 320px): the paper and the slot fit the frame, the machine's screen with them.
+ * The paper's words grow as it shrinks, so they stay at least 12px on screen. */
+@media (max-width: 319px) {
+  html[data-system-mode="phone"] .lab-paper { --paper: min(158px, 100cqi - 14px); --pile-x: 2px; --words: 17.5px; }
+  html[data-system-mode="phone"] .paper-machine { grid-template-columns: minmax(0, 1fr); }
+  html[data-system-mode="phone"] .paper-slot { inline-size: min(calc(var(--paper) + 30px), 100%); }
+}

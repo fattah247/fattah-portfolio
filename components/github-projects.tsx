@@ -115,7 +115,7 @@ export function GithubProjectPreview({
       <section className="github-project-preview-intro" aria-labelledby="github-project-preview-title">
         <div>
           <p>{project.kind === "site" ? "Live site" : project.language ?? "GitHub repository"}</p>
-          <WindowTitle as="h2" id="github-project-preview-title">{project.displayName}</WindowTitle>
+          <WindowTitle id="github-project-preview-title">{project.displayName}</WindowTitle>
           <span>{project.description}</span>
         </div>
         <dl>
