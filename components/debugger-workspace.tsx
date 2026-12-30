@@ -299,7 +299,7 @@ function EvidenceDialog({
           <aside className="evidence-inspector">
             <div className="evidence-inspector-copy">
               <p className="evidence-focus-label">What to verify</p>
-              <WindowTitle as="h2">{evidence.focus}</WindowTitle>
+              <WindowTitle>{evidence.focus}</WindowTitle>
               <p>{evidence.caption}</p>
             </div>
             <dl className="evidence-meta">

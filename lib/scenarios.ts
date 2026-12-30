@@ -56,7 +56,7 @@ export type Scenario = {
   baselineLabel?: string;
   designedLabel?: string;
   outcome: string;
-  /** Payflow's and iYup's Result comes from their models; TrustGate's is `trustgateResult`. */
+  /** iYup's Result comes from its model; Payflow's and TrustGate's are written out (`writtenResults`). */
   outcomeNodeId?: string;
   dependencies?: Record<string, string[]>;
   controls: ScenarioControl[];
@@ -71,18 +71,18 @@ export const scenarios: Scenario[] = [
     category: "Payment reliability",
     shortcutLabel: "Payment case",
     number: "01",
-    shortTitle: "A payment callback arrived twice",
-    title: "The same payment callback arrived twice",
-    consequence: "The second delivery must not move the payment again, and its money must still be traced from capture to the bank statement.",
+    shortTitle: "The card was tapped twice",
+    title: "The card was tapped twice for the same order",
+    consequence: "The first tap had already worked. The second must not charge the customer again.",
     question: "Tap the card twice. Do you pay twice?",
     play: "Break the payment",
-    lead: "Payflow records both, and the payment changes once.",
+    lead: "Payflow finds the first payment and gives it back, so the customer pays once.",
     rules: "A wrong amount waits for a person. A payout counts only when the bank statement shows it.",
     repo: "https://github.com/fattah247/payflow-reliability",
     technology: "Java 21 · Spring Boot · PostgreSQL · Flyway · Prometheus · Docker",
     designedLabel: "Payflow",
-    baselineLabel: "Trusting every message (comparison)",
-    outcome: "Two deliveries are recorded. The payment changes once.",
+    baselineLabel: "A checkout without payment keys (comparison)",
+    outcome: "A second tap for the same order gets the first payment back, so the customer is charged once.",
     outcomeNodeId: "money",
     dependencies: {
       delivery: ["event", "inbox", "payment", "money"],
@@ -123,16 +123,16 @@ export const scenarios: Scenario[] = [
     ],
     evidence: [
       {
+        src: "/projects/payflow/04-idempotency-replay.webp",
+        alt: "Payflow idempotency scenario output: a first request creates a payment, the same key and payload returns the same payment ID marked as replayed, the same key with a different payload is rejected, and eight identical requests in parallel end in one payment ID",
+        caption: "The same request sent again gets the first payment back. Eight sent at once still make one payment, and a reused key with a different request is refused.",
+        focus: "One payment, however many tries",
+      },
+      {
         src: "/projects/payflow/05-duplicate-webhook-ignored.webp",
         alt: "Payflow duplicate-webhook scenario output: a redelivery, a restated status and a late authorization all absorbed, and ten parallel deliveries applied once with one transaction, one ledger journal and no review cases",
         caption: "Ten parallel deliveries apply once: one provider transaction, one ledger journal, no review cases. A restated status under a new ID and a late authorization are absorbed too.",
         focus: "Applied once; repeats acknowledged",
-      },
-      {
-        src: "/projects/payflow/15-outbound-key-crash.webp",
-        alt: "Payflow outbound-key scenario output: the provider refunds and then times out, the worker looks the derived key up instead of resending, the refund is applied once, and the payout under its batch key is sent once",
-        caption: "The provider refunds, then answers too late. The outbound key comes from the refund, not the attempt, so the worker looks it up instead of resending: refunded once, and the payout under its batch key is sent once.",
-        focus: "One operation, one outbound key",
       },
       {
         src: "/projects/payflow/16-three-way-reconciliation.webp",
@@ -161,12 +161,12 @@ export const scenarios: Scenario[] = [
     question: "The shop opens slowly. Does anyone notice?",
     play: "Break the shop",
     lead: "iYup warns about the slow page before anyone calls it an outage.",
-    rules: "Two regions vote on every check. Slow has to last five minutes before it warns, and down one minute.",
+    rules: "Two places vote on every check. Slow has to last five minutes before it warns, and down one minute.",
     repo: "https://github.com/fattah247/iYup",
     technology: "Go · Prometheus · Alertmanager · Grafana · Python · Helm",
     designedLabel: "iYup",
-    baselineLabel: "A health-only monitor in one region (comparison)",
-    outcome: "A slow page raises a warning before anyone calls it an outage, and one region failing stays a warning.",
+    baselineLabel: "A health-only monitor in one place (comparison)",
+    outcome: "A slow page raises a warning before anyone calls it an outage, and one place failing stays a warning.",
     outcomeNodeId: "alert",
     dependencies: {
       page: ["checks", "verdict", "headline", "alert"],
@@ -210,30 +210,30 @@ export const scenarios: Scenario[] = [
       {
         src: "/projects/iyup/grafana-dashboard.webp",
         alt: "iYup Grafana dashboard, Right now: 8 targets up, 3 down, 1 slow, none stale, 6 alerts firing, and a table of targets with their state, last result, failing regions, latency and error budget left",
-        caption: "The dashboard opens on right now: 8 up, 3 down, 1 slow, nothing stale. Each target shows its state, the reason for its last result, and how many regions see it failing.",
+        caption: "The dashboard opens on right now: 8 up, 3 down, 1 slow, nothing stale. Each target shows its state, the reason for its last result, and how many places see it failing.",
         focus: "What is down or slow, and why",
       },
       {
         src: "/projects/iyup/status-page.webp",
         alt: "iYup status page: a regional outage target still up while failing from one of two regions, and a slow page still up but marked slow at 1.57 seconds against a 1.00 second threshold",
-        caption: "A slow page stays up but is marked slow: 1.57 s against its 1.00 s threshold. A failure seen from one of two regions is a warning, not an outage.",
-        focus: "Slow is not down; one region is not an outage",
+        caption: "A slow page stays up but is marked slow: 1.57 s against its 1.00 s threshold. A failure seen from one of two places, which iYup calls regions, is a warning, not an outage.",
+        focus: "Slow is not down; one place is not an outage",
       },
       {
         src: "/projects/iyup/status-api.webp",
         alt: "iYup status API output: overall status degraded with 7 up, 3 down, 0 unknown, 1 slow and 1 in maintenance, then each target's state, reason, and what each region saw",
-        caption: "The status API reports one verdict (degraded: 7 up, 3 down, 1 slow, 1 in maintenance) and, for each target, its state, its reason, and what each region saw.",
-        focus: "Each target's verdict, region by region",
+        caption: "The status API reports one verdict (degraded: 7 up, 3 down, 1 slow, 1 in maintenance) and, for each target, its state, its reason, and what each place saw.",
+        focus: "Each target's verdict, place by place",
       },
       {
         src: "/projects/iyup/prometheus-targets.webp",
         alt: "Prometheus targets page: the API gateway and both regions' ping agents being scraped, all up",
-        caption: "Prometheus scrapes both regions' agents and the API, so missing data reads as unknown, never as down or as zero.",
+        caption: "Prometheus scrapes both places' agents and the API, so missing data reads as unknown, never as down or as zero.",
         focus: "Collection state at the scrape boundary",
       },
     ],
     limitation:
-      "The demo's two regions run on one machine, and useful production thresholds still require real traffic history and service objectives.",
+      "The demo's two places run on one machine, and useful production thresholds still require real traffic history and service objectives.",
   },
   {
     slug: "trustgate",
@@ -369,9 +369,20 @@ export const trustgateResult: Record<ProjectionMode, string> = {
   designed: "Refused, nothing charged",
 };
 
+/**
+ * Payflow's Result: the game's "Paying twice" through the repo's rules, and the same two taps sent
+ * without a key, so each is a new request. `pay-tap.test.ts` holds both true.
+ */
+export const payflowResult: Record<ProjectionMode, string> = {
+  baseline: "Charged twice",
+  designed: "Charged once",
+};
+
+const writtenResults: Partial<Record<ScenarioSlug, Record<ProjectionMode, string>>> = { payflow: payflowResult, trustgate: trustgateResult };
+
 /** How the case's story ends in the comparison (baseline) or in the repo's system (designed). */
 export function storyResult({ defaults, outcomeNodeId, slug }: Scenario, mode: ProjectionMode) {
-  if (slug === "trustgate") return trustgateResult[mode];
+  if (slug !== "iyup") return writtenResults[slug]![mode];
   return readableOutcome(slug, projectScenario(slug, defaults, mode).find((item) => item.id === outcomeNodeId)?.value ?? "Unknown");
 }
 

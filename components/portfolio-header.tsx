@@ -7,7 +7,7 @@ import { SystemShell } from "@/components/system-shell";
 import { useWindowFrame } from "@/components/use-window-frame";
 import { ApplicationFrame, WindowTitle } from "./application-frame";
 import { displayHandle, portfolioIdentity, portfolioTitle } from "../lib/portfolio-identity";
-import { workspaceHistory } from "../lib/workspace-navigation";
+import { openingEntry, workspaceHistory } from "../lib/workspace-navigation";
 import { portfolioApp } from "./app-registry";
 import { WindowChrome } from "@/components/window-chrome";
 import { useWorkspaceManager } from "@/components/workspace-manager";
@@ -114,7 +114,7 @@ function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }
           <header className="contact-card-head">
             <OwnerMark className="contact-card-mark" />
             <div>
-              <WindowTitle as="h2">{portfolioIdentity.name}</WindowTitle>
+              <WindowTitle>{portfolioIdentity.name}</WindowTitle>
               <p>{portfolioIdentity.availability}</p>
             </div>
           </header>
@@ -167,14 +167,25 @@ export function PortfolioHeader() {
   const workspace = useWorkspaceManager();
   const contactOpen = workspace.isOpen("contact");
 
-  useEffect(() => workspace.registerAppLauncher("contact", () => workspace.openWindow("contact")), [workspace]);
+  // Opening Contact adds one history entry, as opening any app does; bringing it forward adds none.
+  const opening = useRef(false);
+  useEffect(() => workspace.registerAppLauncher("contact", () => {
+    opening.current = workspace.mode !== "phone" && !workspace.isOpen("contact");
+    workspace.openWindow("contact");
+  }), [workspace]);
 
   // The other apps route as they come forward; Contact has no host doing that, so it names itself.
   // The phone's history stack writes its own entries.
   const contactInFront = workspace.activeWindow === "contact" && workspace.surface === "application" && workspace.mode !== "phone";
   useEffect(() => {
-    if (!contactInFront || (window.location.pathname === "/" && window.location.hash === "#contact")) return;
-    workspaceHistory.replaceState(null, portfolioTitle.for(portfolioApp("contact").documentTitle), "/#contact");
+    const opened = opening.current;
+    opening.current = false;
+    if (!contactInFront) return;
+    const title = portfolioTitle.for(portfolioApp("contact").documentTitle);
+    // A direct /#contact load already has its address, and the Home host sets its title.
+    if (window.location.pathname === "/" && window.location.hash === "#contact") return;
+    if (opened) workspaceHistory.pushState(openingEntry("contact"), title, "/#contact");
+    else workspaceHistory.replaceState(null, title, "/#contact");
   }, [contactInFront]);
 
   return (

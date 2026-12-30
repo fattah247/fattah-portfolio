@@ -2,7 +2,7 @@ import type { ScenarioSlug } from "../lib/scenarios";
 
 /**
  * Cover schematics for the three case files. Each one draws the shape of its own problem
- * (a repeated event stopped at the inbox, check times crossing the page's limit, a total changed after signing)
+ * (a second tap answered with the first payment, check times crossing the page's limit, a total changed after signing)
  * rather than a generic illustration. They are schematic, not measurements.
  */
 export function CaseCover({ slug, className = "" }: { slug: ScenarioSlug; className?: string }) {
@@ -17,25 +17,25 @@ export function CaseCover({ slug, className = "" }: { slug: ScenarioSlug; classN
 function PaymentCover() {
   return (
     <g>
-      <text className="case-cover-label" x="16" y="24">provider</text>
-      <text className="case-cover-label" x="118" y="24">inbox</text>
-      <text className="case-cover-label" x="174" y="24">state</text>
+      <text className="case-cover-label" x="16" y="24">card</text>
+      <text className="case-cover-label" x="118" y="24">Payflow</text>
+      <text className="case-cover-label" x="174" y="24">payment</text>
       <path className="case-cover-rule" d="M16 34h208" />
-      {/* First delivery passes the boundary and changes state once. */}
+      {/* The first tap for order 12 passes Payflow and makes the payment. */}
       <path className="case-cover-flow" d="M24 62h96" />
       <path className="case-cover-arrow" d="m114 57 6 5-6 5" />
       <rect className="case-cover-event" height="16" width="22" x="18" y="54" />
-      <text className="case-cover-event-text" x="23" y="66">01</text>
-      {/* Repeated delivery is recorded at the boundary and stops. */}
+      <text className="case-cover-event-text" x="23" y="66">12</text>
+      {/* The second tap for the same order is answered with the first payment and stops. */}
       <path className="case-cover-flow case-cover-flow-repeat" d="M24 98h82" />
       <rect className="case-cover-event case-cover-event-repeat" height="16" width="22" x="18" y="90" />
-      <text className="case-cover-event-text" x="23" y="102">02</text>
+      <text className="case-cover-event-text" x="23" y="102">12</text>
       <path className="case-cover-stop" d="M110 88v20" />
       <rect className="case-cover-boundary" height="70" width="30" x="124" y="46" />
       <path className="case-cover-flow case-cover-flow-designed" d="M154 62h20" />
       <rect className="case-cover-state" height="26" width="50" x="174" y="49" />
-      <text className="case-cover-state-text" textAnchor="middle" x="199" y="66">SUCCESS</text>
-      <text className="case-cover-note" x="16" y="138">2 deliveries · 1 state change</text>
+      <text className="case-cover-state-text" textAnchor="middle" x="199" y="66">PAID</text>
+      <text className="case-cover-note" x="16" y="138">2 taps · 1 payment</text>
     </g>
   );
 }
@@ -52,7 +52,7 @@ function ServiceCover() {
       <text className="case-cover-label" x="16" y="128">verdict</text>
       <path className="case-cover-health" d="M58 125h166" />
       <text className="case-cover-health-text" x="192" y="121">SLOW</text>
-      <text className="case-cover-note" x="16" y="144">up, but slow · 2 regions agree</text>
+      <text className="case-cover-note" x="16" y="144">up, but slow · 2 places agree</text>
     </g>
   );
 }

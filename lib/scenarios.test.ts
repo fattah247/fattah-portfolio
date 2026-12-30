@@ -65,8 +65,8 @@ describe("selected work scenario contracts", () => {
     expect(scenarios.map((scenario) => [storyResult(scenario, "baseline"), storyResult(scenario, "designed")])).toMatchInlineSnapshot(`
       [
         [
-          "Recorded twice",
-          "Captured once, reconciled at the bank",
+          "Charged twice",
+          "Charged once",
         ],
         [
           "Says up while visitors wait",

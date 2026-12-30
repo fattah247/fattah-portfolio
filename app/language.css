@@ -142,3 +142,6 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .role li a::aft
   .who-mark { block-size: 96px; inline-size: 96px; margin-block-end: 12px; }
   .sheet { border: 1px solid var(--line-ink); box-shadow: var(--object-shadow); padding: 40px 48px var(--chapter); }
 }
+.credentials-list > li, .scope-row > p { font-size: var(--size-text); }
+/* Preview, item 9: the current job's introduction reads like the other three. Delete this rule to make it stand out again. */
+.role[data-now] .t-lead { color: var(--ink-secondary); font-size: var(--size-text); line-height: 1.55; }

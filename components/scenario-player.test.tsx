@@ -166,8 +166,15 @@ describe("scenarios.css", () => {
     expect(moving).toBeGreaterThan(0);
     expect(css.slice(0, moving)).not.toMatch(/\btransition\b|\banimation\b/);
     expect(css).not.toMatch(/@keyframes|transform/);
-    // Only the whole frame glides aside for the details; the list and the controls stay where they are in it.
-    for (const rule of css.split("}")) if (rule.includes("translate")) expect(rule).toMatch(/\.scenario-frame \{/);
+    // Only the frame and its name row glide aside for the details; the list and the controls stay where they are in it.
+    const gliding = css.split("}").filter((rule) => rule.includes("translate"));
+    expect(gliding.length).toBeGreaterThan(0);
+    for (const rule of gliding) {
+      const head = rule.slice(0, rule.lastIndexOf("{"));
+      for (const selector of head.slice(head.lastIndexOf("{") + 1).split(",")) {
+        expect(selector.trim().split(/\s+/).at(-1)?.replace(/:.*$/, "")).toMatch(/^\.(scenario-frame|scenario-now|instrument-technical)$/);
+      }
+    }
   });
 
   it("belongs to no case", () => {

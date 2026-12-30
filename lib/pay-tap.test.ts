@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { everyLine, payRunFor, payScenarios, RESTING, restingScene, type PayMove, type PayRun, type PayShot } from "./pay-tap";
+import { everyLine, payFlowFor, payRunFor, payScenarios, RESTING, restingScene, type PayMove, type PayRun, type PayShot } from "./pay-tap";
 import { answerDetails } from "./pay-tap-detail";
 import { cues } from "./sound/engine";
+import { payflowResult } from "./scenarios";
 
 const quick = (move: PayMove) => payRunFor(move, { detailed: false });
 const moves: PayMove[] = ["once", "twice", "amount", "fake", "lost"];
@@ -52,6 +53,16 @@ describe("the card machine's runs", () => {
     expect(changes(run, ({ scene }) => scene.taps)).toEqual([null, "first", "asking", "refused"]);
     expect(changes(run, ({ scene }) => scene.screen)).toEqual(["ask", "checking", "silent", "ask", "checking"]);
     expect(heard(run)).toEqual([[10540, "pay.stopped"]]);
+  });
+
+  it(`holds the case's Result true: "${payflowResult.designed}" in Payflow, "${payflowResult.baseline}" without payment keys`, () => {
+    const repo = payFlowFor("twice");
+    expect(repo.entries.at(-1)?.outcome).toBe("IDEMPOTENCY_REPLAYED");
+    expect(repo.payments).toHaveLength(1);
+    const keyless = payFlowFor("twice", { keyless: true });
+    expect(keyless.entries.filter((entry) => entry.outcome === "PAYMENT_INTENT_CREATED")).toHaveLength(2);
+    expect(keyless.payments).toHaveLength(2);
+    expect(payflowResult).toEqual({ baseline: "Charged twice", designed: "Charged once" });
   });
 
   it("holds a changed amount at the third check", () => {

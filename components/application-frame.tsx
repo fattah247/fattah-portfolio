@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { appForWindow, useOptionalWorkspaceManager, type WorkspaceWindowId, type WorkspaceWindowState } from "./workspace-manager";
 import { windowResizeEdges, type useWindowFrame } from "./use-window-frame";
 
@@ -21,18 +21,27 @@ const FrontWindowContext = createContext<boolean | null>(null);
 export const FrontWindowProvider = FrontWindowContext.Provider;
 
 /**
- * The aria-level a window's title needs so a view has one h1: the front window's title, or
- * the page's own when no window holds it. The tag stays, so the title looks the same either way.
+ * A window's main heading. A view has one h1: the front window's title, or the page's own when
+ * no window holds it, so a window behind another one names itself with an h2.
  */
-export function useTitleLevel(tagLevel: 1 | 2) {
-  const front = useContext(FrontWindowContext);
-  const level = front === false ? 2 : 1;
-  return level === tagLevel ? undefined : level;
-}
-
-/** A window's main heading, levelled by useTitleLevel. */
-export function WindowTitle({ as: Tag = "h1", tabIndex = -1, ...props }: ComponentPropsWithRef<"h1"> & { as?: "h1" | "h2" }) {
-  return <Tag {...props} aria-level={useTitleLevel(Tag === "h1" ? 1 : 2)} data-window-title="" tabIndex={tabIndex} />;
+export function WindowTitle({ ref, tabIndex = -1, ...props }: ComponentPropsWithRef<"h1">) {
+  const Tag = useContext(FrontWindowContext) === false ? "h2" : "h1";
+  // A new tag is a new element. A title that takes the focus as its window comes forward keeps it;
+  // one going behind lets it go to the window in front.
+  const hadFocus = useRef(false);
+  const attach = useCallback((node: HTMLHeadingElement | null) => {
+    if (node?.tagName === "H1" && hadFocus.current) node.focus({ preventScroll: true });
+    hadFocus.current = false;
+    const cleanup = typeof ref === "function" ? ref(node) : undefined;
+    if (ref && typeof ref !== "function") ref.current = node;
+    return () => {
+      hadFocus.current = node !== null && document.activeElement === node;
+      if (typeof cleanup === "function") cleanup();
+      else if (typeof ref === "function") ref(null);
+      else if (ref) ref.current = null;
+    };
+  }, [ref]);
+  return <Tag {...props} data-window-title="" ref={attach} tabIndex={tabIndex} />;
 }
 
 const scrollOwnerSelector = ".portfolio-window-content, .embedded-case-workspace, .github-project-preview, .experience-brief-content, .product-links-app-content, .evidence-route-content";

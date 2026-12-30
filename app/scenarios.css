@@ -3,12 +3,14 @@
 /* The games' font is Japanese and sets the three dots of "…" at half height, so they come from Plex. */
 @font-face { font-family: "Game dots"; font-weight: 500 800; src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); unicode-range: U+2026; }
 
-.scenario-now { display: grid; flex: 1; font: 800 1.75rem/1.15 var(--font-game), system-ui, sans-serif; min-inline-size: min-content; }
-.scenario-now > span { color: var(--ink-secondary); font-size: .875rem; font-weight: 500; }
+.scenario-now { display: grid; flex: 1; font: 700 1.375rem/1.15 var(--font-game), system-ui, sans-serif; min-inline-size: min-content; }
+.scenario-now > span { color: var(--ink-secondary); font-size: var(--size-note); font-weight: 500; }
+/* The name is a <b>, which would otherwise be bolder than its line. */
+.scenario-now > b { font-weight: inherit; }
 /* On the right also without the line, and as wide when it is pressed. */
 .lab-head > .instrument-technical { font-weight: 600; margin-inline-start: auto; }
 
-.scenario-frame { align-self: center; border: 1px solid var(--line-ink); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; max-inline-size: 560px; min-inline-size: min(100%, 16rem); }
+.scenario-frame { align-self: center; border: 1px solid var(--line-ink); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; max-inline-size: var(--column, 560px); min-inline-size: min(100%, 16rem); }
 /* The game and the list share one cell. The closed list still takes its room, so the frame keeps one size. */
 .scenario-screen { container: scenario-screen / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); }
 .scenario-screen > * { grid-area: 1 / 1; }
@@ -44,7 +46,7 @@
   .scenario-controls { font-size: .875rem; }
 }
 @container instrument (max-width: 40rem) {
-  .scenario-now { font-size: 1.25rem; }
+  .scenario-now { font-size: 1.1875rem; }
 }
 /* The longest name stays on one line beside the details key, or the frame would move down. */
 @container instrument (max-width: 24rem) {
@@ -100,13 +102,23 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .scenario-list 
     .lab-head > .instrument-technical { justify-self: start; margin-inline-start: 0; }
   }
 }
-/* Beside the details the frame keeps its size and its height, and only glides aside. */
+/* The count, the name and the details key stand in the frame's own column, sharing its edges. --column is
+ * the frame's width, so the name row can follow it. */
+@media (min-height: 480px) {
+  .lab > .lab-head { align-self: center; box-sizing: border-box; inline-size: 100%; max-inline-size: var(--column, 560px); }
+}
+/* Beside the details the frame keeps its size and its height. Closed, frame and name stand in the middle;
+ * open, they glide to the left together. The details key stays where it was pressed, so a second press finds it. */
 @media (min-height: 480px) {
   @container instrument (min-width: 59rem) {
-    .lab { --frame: 460px; display: grid; grid-template-columns: var(--frame) minmax(0, 1fr); }
+    .lab { --column: var(--frame); --to-middle: round(calc((100cqi - 2 * var(--instrument-pad) - var(--column)) / 2), 1px); --frame: 460px; display: grid; grid-template-columns: var(--frame) minmax(0, 1fr); }
     .lab > * { grid-column: 1 / -1; }
-    .lab > .scenario-frame { align-self: start; grid-row: 2; justify-self: start; max-inline-size: var(--frame); translate: round(calc((100cqi - 2 * var(--instrument-pad) - 100%) / 2), 1px); }
-    .lab:has(> .lab-technical:not([data-leaving])) > .scenario-frame { translate: 0px; }
+    .lab > .lab-head { max-inline-size: none; }
+    .lab > .scenario-frame { align-self: start; grid-row: 2; justify-self: start; max-inline-size: var(--column); translate: var(--to-middle); }
+    .lab-head > .scenario-now { translate: var(--to-middle); }
+    .lab-head > .instrument-technical { translate: calc(-1 * var(--to-middle)); }
+    .lab:has(> .lab-technical:not([data-leaving])) > .scenario-frame,
+    .lab:has(> .lab-technical:not([data-leaving])) > .lab-head > .scenario-now { translate: 0px; }
   }
   /* A smaller frame leaves the code the width that keeps it on as few lines. */
   @container instrument (59rem <= width < 62rem) {
@@ -119,7 +131,7 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .scenario-list 
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scenario-frame { transition: translate var(--spring-window-duration) var(--spring-window); }
+  .lab > .scenario-frame, .lab-head > .scenario-now { transition: translate var(--spring-window-duration) var(--spring-window); }
   .lab .scenario-list { transition: opacity 160ms ease-out, visibility 0s 160ms; }
   .lab .scenario-list[data-open] { transition: opacity 200ms ease-out; }
 }
