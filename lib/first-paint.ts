@@ -1,9 +1,13 @@
 /**
- * Sets the device mode, surface and app on <html> before the first paint, by the same rules as
+ * Sets the theme, device mode, surface and app on <html> before the first paint, by the same rules as
  * `capabilitiesForViewport` and `decodeWorkspaceRoute`. It ships as text, so it can use nothing outside itself.
  */
 function setFirstPaint() {
   try {
+    let choice: string | null = null;
+    try { choice = window.localStorage.getItem("fattah.theme.v1"); } catch { /* Blocked storage: follow the device. */ }
+    const dark = choice === "dark" || (choice !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
     const width = window.innerWidth;
     const height = window.innerHeight;
     if (!width) return;

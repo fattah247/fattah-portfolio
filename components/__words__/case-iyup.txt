@@ -1,0 +1,981 @@
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Service observability
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+The service was up, but getting slower
+iYup warns about the slow page before anyone calls it an outage.
+Two places vote on every check. Slow has to last five minutes before it warns, and down one minute.
+aria-label: Result
+A health-only monitor in one place (comparison)
+Says up while visitors wait
+iYup
+Slow warning after 5 minutes
+Limits
+The demo's two places run on one machine, and useful production thresholds still require real traffic history and service objectives.
+Try it
+Break the shop
+Simulated
+6 scenarios
+Choose one
+Technical details
+aria-label: Your shop’s website, opened from place A and place B, and your phone. iYup says “Yup.”
+Place A
+yourshop.example
+This page can’t open
+Error 503
+No news from here
+Place B
+yourshop.example
+This page can’t open
+Error 503
+No news from here
+10:40
+iYup
+Yup.
+Two places open your shop every 30 seconds.
+aria-label: Scenarios
+1
+Normal day
+The page opens fast
+2
+Short hiccup
+One try fails, the next works
+3
+Slow page
+It opens, but too slowly
+4
+Down in one place
+Only place B can’t open it
+5
+Silent checker
+Place B stops reporting
+6
+Down everywhere
+Nobody can open it
+aria-label: Controls
+Play all six
+aria-label: How iYup decided
+aria-label: limit 1.0 s, took not known yet
+1.0 s
+?
+?
+limit
+took
+iYup opens the page every 30 seconds and times it.
+iYup opens the page every 30 seconds and times it.
+Each place compares the time with the page’s own limit.
+A place may try up to three times before it reports anything.
+The second try opens the page, so the loop ends.
+Longer than the page’s own limit counts as slow.
+The rule waits until it has been slow for five minutes.
+Down needs more than half of the places.
+The rule for one failing place waits five minutes.
+A place without fresh news is left out of the vote.
+The rule for a silent checker waits two minutes.
+Each place tries three times first.
+More than half of the places failed.
+The rule waits one minute, in case it comes back.
+Under the limit in both places, so nothing is sent.
+The page opened in the end, so the check counts as up.
+Slow in both places for five minutes, so TargetSlow warns.
+One place out of two is worth a warning, not an alarm.
+The warning names the checker. The shop still counts as up.
+Down in both places for a minute, so TargetDown rings.
+res.
+Degraded = res.
+Up && c.
+t.
+DegradedAfter > 0 && res.
+Latency > c.
+t.
+DegradedAfter
+res.
+Degraded = res.
+Up && c.
+t.
+DegradedAfter > 0 && res.
+Latency > c.
+t.
+DegradedAfter
+attempts :
+= 1 + c.
+t.
+Retries
+for attempt :
+= 1; attempt <= attempts; attempt++ {
+if res.
+Up || !retryable[res.
+Reason] {
+fresh = [r for r in regions if r["state"] != STATE_UNKNOWN]
+elif len(
+down) * 2 > len(
+fresh):
+state, reason = STATE_UP, rep["reason"]
+- alert: TargetSlow
+expr: iyup:
+target_degraded:
+quorum == 1
+for: 5m
+severity: warning
+- alert: TargetRegionalFailure
+for: 5m
+severity: warning
+- alert: PingAgentDown
+for: 2m
+severity: warning
+- alert: TargetDown
+expr: iyup:
+target_up:
+quorum == 0
+for: 1m
+severity: critical
+probe.go
+alert.rules.yml, line 197
+, opens in a new tab
+Answer and test
+Answer and test
+Answer and test
+Source and evidence
+Go · Prometheus · Alertmanager · Grafana · Python · Helm
+Open repository 
+in a new tab
+Exhibit 02.1
+What is down or slow, and why
+The dashboard opens on right now: 8 up, 3 down, 1 slow, nothing stale. Each target shows its state, the reason for its last result, and how many places see it failing.
+Open evidence 
+Exhibit 02.2
+Slow is not down; one place is not an outage
+A slow page stays up but is marked slow: 1.57 s against its 1.00 s threshold. A failure seen from one of two places, which iYup calls regions, is a warning, not an outage.
+Open evidence 
+Exhibit 02.3
+Each target's verdict, place by place
+The status API reports one verdict (degraded: 7 up, 3 down, 1 slow, 1 in maintenance) and, for each target, its state, its reason, and what each place saw.
+Open evidence 
+Exhibit 02.4
+Collection state at the scrape boundary
+Prometheus scrapes both places' agents and the API, so missing data reads as unknown, never as down or as zero.
+Open evidence 
+Next: Android device trust 
+
+=== Next
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Service observability
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+The service was up, but getting slower
+iYup warns about the slow page before anyone calls it an outage.
+Two places vote on every check. Slow has to last five minutes before it warns, and down one minute.
+aria-label: Result
+A health-only monitor in one place (comparison)
+Says up while visitors wait
+iYup
+Slow warning after 5 minutes
+Limits
+The demo's two places run on one machine, and useful production thresholds still require real traffic history and service objectives.
+Try it
+Break the shop
+Simulated
+6 scenarios
+Choose one
+Technical details
+aria-label: Your shop’s website, opened from place A and place B, and your phone. iYup says “Yup.”
+Place A
+yourshop.example
+This page can’t open
+Error 503
+No news from here
+Place B
+yourshop.example
+This page can’t open
+Error 503
+No news from here
+10:40
+iYup
+Yup.
+Two places open your shop every 30 seconds.
+aria-label: Scenarios
+1
+Normal day
+The page opens fast
+2
+Short hiccup
+One try fails, the next works
+3
+Slow page
+It opens, but too slowly
+4
+Down in one place
+Only place B can’t open it
+5
+Silent checker
+Place B stops reporting
+6
+Down everywhere
+Nobody can open it
+aria-label: Controls
+Play all six
+aria-label: How iYup decided
+aria-label: limit 1.0 s, took not known yet
+1.0 s
+?
+?
+limit
+took
+iYup opens the page every 30 seconds and times it.
+iYup opens the page every 30 seconds and times it.
+Each place compares the time with the page’s own limit.
+A place may try up to three times before it reports anything.
+The second try opens the page, so the loop ends.
+Longer than the page’s own limit counts as slow.
+The rule waits until it has been slow for five minutes.
+Down needs more than half of the places.
+The rule for one failing place waits five minutes.
+A place without fresh news is left out of the vote.
+The rule for a silent checker waits two minutes.
+Each place tries three times first.
+More than half of the places failed.
+The rule waits one minute, in case it comes back.
+Under the limit in both places, so nothing is sent.
+The page opened in the end, so the check counts as up.
+Slow in both places for five minutes, so TargetSlow warns.
+One place out of two is worth a warning, not an alarm.
+The warning names the checker. The shop still counts as up.
+Down in both places for a minute, so TargetDown rings.
+res.
+Degraded = res.
+Up && c.
+t.
+DegradedAfter > 0 && res.
+Latency > c.
+t.
+DegradedAfter
+res.
+Degraded = res.
+Up && c.
+t.
+DegradedAfter > 0 && res.
+Latency > c.
+t.
+DegradedAfter
+attempts :
+= 1 + c.
+t.
+Retries
+for attempt :
+= 1; attempt <= attempts; attempt++ {
+if res.
+Up || !retryable[res.
+Reason] {
+fresh = [r for r in regions if r["state"] != STATE_UNKNOWN]
+elif len(
+down) * 2 > len(
+fresh):
+state, reason = STATE_UP, rep["reason"]
+- alert: TargetSlow
+expr: iyup:
+target_degraded:
+quorum == 1
+for: 5m
+severity: warning
+- alert: TargetRegionalFailure
+for: 5m
+severity: warning
+- alert: PingAgentDown
+for: 2m
+severity: warning
+- alert: TargetDown
+expr: iyup:
+target_up:
+quorum == 0
+for: 1m
+severity: critical
+probe.go
+alert.rules.yml, line 197
+, opens in a new tab
+Answer and test
+Answer and test
+Answer and test
+Try one, and iYup’s answer and its test show here.
+Source and evidence
+Go · Prometheus · Alertmanager · Grafana · Python · Helm
+Open repository 
+in a new tab
+Exhibit 02.1
+What is down or slow, and why
+The dashboard opens on right now: 8 up, 3 down, 1 slow, nothing stale. Each target shows its state, the reason for its last result, and how many places see it failing.
+Open evidence 
+Exhibit 02.2
+Slow is not down; one place is not an outage
+A slow page stays up but is marked slow: 1.57 s against its 1.00 s threshold. A failure seen from one of two places, which iYup calls regions, is a warning, not an outage.
+Open evidence 
+Exhibit 02.3
+Each target's verdict, place by place
+The status API reports one verdict (degraded: 7 up, 3 down, 1 slow, 1 in maintenance) and, for each target, its state, its reason, and what each place saw.
+Open evidence 
+Exhibit 02.4
+Collection state at the scrape boundary
+Prometheus scrapes both places' agents and the API, so missing data reads as unknown, never as down or as zero.
+Open evidence 
+Next: Android device trust 
+
+=== Next
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Service observability
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+The service was up, but getting slower
+iYup warns about the slow page before anyone calls it an outage.
+Two places vote on every check. Slow has to last five minutes before it warns, and down one minute.
+aria-label: Result
+A health-only monitor in one place (comparison)
+Says up while visitors wait
+iYup
+Slow warning after 5 minutes
+Limits
+The demo's two places run on one machine, and useful production thresholds still require real traffic history and service objectives.
+Try it
+Break the shop
+Simulated
+6 scenarios
+Choose one
+Technical details
+aria-label: Your shop’s website, opened from place A and place B, and your phone. iYup says “Yup.”
+Place A
+yourshop.example
+This page can’t open
+Error 503
+No news from here
+Place B
+yourshop.example
+This page can’t open
+Error 503
+No news from here
+10:40
+iYup
+Yup.
+Two places open your shop every 30 seconds.
+aria-label: Scenarios
+1
+Normal day
+The page opens fast
+2
+Short hiccup
+One try fails, the next works
+3
+Slow page
+It opens, but too slowly
+4
+Down in one place
+Only place B can’t open it
+5
+Silent checker
+Place B stops reporting
+6
+Down everywhere
+Nobody can open it
+aria-label: Controls
+Play all six
+aria-label: How iYup decided
+aria-label: limit 1.0 s, took not known yet
+1.0 s
+?
+?
+limit
+took
+iYup opens the page every 30 seconds and times it.
+iYup opens the page every 30 seconds and times it.
+Each place compares the time with the page’s own limit.
+A place may try up to three times before it reports anything.
+The second try opens the page, so the loop ends.
+Longer than the page’s own limit counts as slow.
+The rule waits until it has been slow for five minutes.
+Down needs more than half of the places.
+The rule for one failing place waits five minutes.
+A place without fresh news is left out of the vote.
+The rule for a silent checker waits two minutes.
+Each place tries three times first.
+More than half of the places failed.
+The rule waits one minute, in case it comes back.
+Under the limit in both places, so nothing is sent.
+The page opened in the end, so the check counts as up.
+Slow in both places for five minutes, so TargetSlow warns.
+One place out of two is worth a warning, not an alarm.
+The warning names the checker. The shop still counts as up.
+Down in both places for a minute, so TargetDown rings.
+res.
+Degraded = res.
+Up && c.
+t.
+DegradedAfter > 0 && res.
+Latency > c.
+t.
+DegradedAfter
+res.
+Degraded = res.
+Up && c.
+t.
+DegradedAfter > 0 && res.
+Latency > c.
+t.
+DegradedAfter
+attempts :
+= 1 + c.
+t.
+Retries
+for attempt :
+= 1; attempt <= attempts; attempt++ {
+if res.
+Up || !retryable[res.
+Reason] {
+fresh = [r for r in regions if r["state"] != STATE_UNKNOWN]
+elif len(
+down) * 2 > len(
+fresh):
+state, reason = STATE_UP, rep["reason"]
+- alert: TargetSlow
+expr: iyup:
+target_degraded:
+quorum == 1
+for: 5m
+severity: warning
+- alert: TargetRegionalFailure
+for: 5m
+severity: warning
+- alert: PingAgentDown
+for: 2m
+severity: warning
+- alert: TargetDown
+expr: iyup:
+target_up:
+quorum == 0
+for: 1m
+severity: critical
+probe.go
+alert.rules.yml, line 197
+, opens in a new tab
+Answer and test
+Answer and test
+Answer and test
+Try one, and iYup’s answer and its test show here.
+Source and evidence
+Go · Prometheus · Alertmanager · Grafana · Python · Helm
+Open repository 
+in a new tab
+Exhibit 02.1
+What is down or slow, and why
+The dashboard opens on right now: 8 up, 3 down, 1 slow, nothing stale. Each target shows its state, the reason for its last result, and how many places see it failing.
+Open evidence 
+Exhibit 02.2
+Slow is not down; one place is not an outage
+A slow page stays up but is marked slow: 1.57 s against its 1.00 s threshold. A failure seen from one of two places, which iYup calls regions, is a warning, not an outage.
+Open evidence 
+Exhibit 02.3
+Each target's verdict, place by place
+The status API reports one verdict (degraded: 7 up, 3 down, 1 slow, 1 in maintenance) and, for each target, its state, its reason, and what each place saw.
+Open evidence 
+Exhibit 02.4
+Collection state at the scrape boundary
+Prometheus scrapes both places' agents and the API, so missing data reads as unknown, never as down or as zero.
+Open evidence 
+Next: Android device trust 
+aria-label: Attached evidence window menu
+aria-label: Attached evidence window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+Attached evidence
+Exhibit 02.1
+aria-label: Minimize Attached evidence
+aria-label: Maximize Attached evidence
+aria-label: Close attached evidence
+What to verify
+What is down or slow, and why
+The dashboard opens on right now: 8 up, 3 down, 1 slow, nothing stale. Each target shows its state, the reason for its last result, and how many places see it failing.
+Source
+Public project screenshot
+Open original image 
+in a new tab
+Actual size
+alt: iYup Grafana dashboard, Right now: 8 targets up, 3 down, 1 slow, none stale, 6 alerts firing, and a table of targets with their state, last result, failing regions, latency and error budget left

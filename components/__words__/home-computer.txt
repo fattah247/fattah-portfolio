@@ -1,0 +1,260 @@
+tab: 
+Fattah
+Desktop
+aria-label: Pause wallpaper
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Open Projects
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+No apps open
+aria-label: Pause wallpaper
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+Nothing is running. Open an app from Home and it will wait here.
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Open Projects. Not running
+data-label: Projects
+Projects
+Projects
+Not running
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+
+=== Recents
+tab: 
+Fattah
+Recents
+aria-label: Pause wallpaper
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Open Projects
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+No apps open
+aria-label: Pause wallpaper
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+Nothing is running. Open an app from Home and it will wait here.
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Open Projects. Not running
+data-label: Projects
+Projects
+Projects
+Not running
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust

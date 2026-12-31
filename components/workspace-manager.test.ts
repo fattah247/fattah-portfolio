@@ -346,6 +346,18 @@ describe("appForWindow", () => {
 });
 
 describe("WorkspaceManagerProvider", () => {
+  it("sets the theme where the first-paint script did not run, and leaves it alone where it did", () => {
+    const { dataset } = document.documentElement;
+    delete dataset.theme;
+    const first = render(createElement(WorkspaceManagerProvider, null, "Page"));
+    expect(dataset.theme).toBe("light");
+    first.unmount();
+    dataset.theme = "dark";
+    render(createElement(WorkspaceManagerProvider, null, "Page"));
+    expect(dataset.theme).toBe("dark");
+    delete dataset.theme;
+  });
+
   it("never replaces the mode set before the first paint with the server's guess", () => {
     const root = document.documentElement;
     const mode = modeForViewport(window.innerWidth, window.innerHeight);

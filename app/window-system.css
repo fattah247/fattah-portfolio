@@ -216,8 +216,8 @@ body {
 .evidence-close-action:hover,
 .evidence-close-action:focus-visible {
   background: var(--adverse) !important;
-  border-color: var(--adverse) !important;
-  color: white !important;
+  border-color: var(--adverse-mark) !important;
+  color: var(--on-accent) !important;
 }
 
 /* Close is a control like any other: its hover answers at once, and a press moves it 1px. */
@@ -225,7 +225,7 @@ body {
 .case-close-action:active,
 .evidence-close-action:active {
   background: var(--adverse) !important;
-  border-color: var(--adverse) !important;
+  border-color: var(--adverse-mark) !important;
   transform: translate(1px, 1px);
 }
 
@@ -516,7 +516,7 @@ body {
 .evidence-original:hover,
 .evidence-original:focus-visible {
   background: var(--adverse) !important;
-  color: white !important;
+  color: var(--on-accent) !important;
 }
 
 /* Narrow desktop windows recompose like compact applications instead of clipping desktop columns. */
@@ -1830,7 +1830,7 @@ html[data-system-mode="computer"] .desktop-board {
 .system-recents > header button {
   background: var(--ink);
   border: 0;
-  color: white;
+  color: var(--on-accent);
   cursor: pointer;
   min-height: 44px;
   padding: 0 18px;
@@ -1937,7 +1937,7 @@ html[data-system-mode="computer"] .desktop-board {
 .system-recent-close {
   background: var(--ink);
   border: 0;
-  color: white;
+  color: var(--on-accent);
   cursor: pointer;
   font-size: 1.2rem;
   height: 38px;
@@ -2310,7 +2310,7 @@ html[data-system-mode="computer"][data-system-surface="recents"] .contact-window
   }
 
   .phone-system-navigation button[data-active="true"] svg {
-    color: var(--adverse);
+    color: var(--adverse-mark);
     transform: translateY(-1px);
   }
 
@@ -4465,7 +4465,7 @@ html[data-system-mode="computer"] .desktop-identity button {
 html[data-system-mode="computer"] .desktop-identity button:hover,
 html[data-system-mode="computer"] .desktop-identity button:focus-visible {
   background: var(--adverse);
-  border-color: var(--adverse);
+  border-color: var(--adverse-mark);
 }
 
 html[data-system-mode="computer"] .desktop-identity button:active {

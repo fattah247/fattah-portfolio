@@ -1,4 +1,5 @@
 import { onWallpaperMotion, setWallpaperDrawable, wallpaperMotion } from "./motion";
+import { onTheme, shownTheme } from "../theme";
 import { createWaves, waveStart, type Waves } from "./waves";
 
 /*
@@ -32,6 +33,8 @@ let tick = 0;
 let gaps: number[] = [];
 /** The screen's own gap between frames (30, 60 or 120 a second), read once before the waves move. */
 let refresh = 0;
+
+const night = () => shownTheme() === "dark";
 
 /**
  * Whether desktop windows leave nothing of the wallpaper in sight, judged at a grid of points. The
@@ -81,7 +84,7 @@ function fit() {
 /** Fewer dots stand in other places, so the last picture fades out over the new one instead of switching. */
 function stepDown() {
   if (!canvas || !waves) return;
-  waves.draw(time);
+  waves.draw(time, night());
   const last = document.createElement("canvas");
   last.className = canvas.className;
   last.dataset.ready = "true";
@@ -91,7 +94,7 @@ function stepDown() {
   canvas.after(last);
   level += 1;
   fit();
-  waves.draw(time);
+  waves.draw(time, night());
   last.animate({ opacity: [1, 0] }, { duration: stepFade, easing: "ease-out" }).onfinish = () => last.remove();
 }
 
@@ -118,7 +121,7 @@ function frame(now: number) {
     checked = now;
     if (covered()) { sync(); return; }
   }
-  waves?.draw(time);
+  waves?.draw(time, night());
 }
 
 function sync() {
@@ -134,7 +137,7 @@ function sync() {
   if (canvas.parentElement !== host) host.append(canvas);
   // fit() measures the page while a new canvas is still see-through; without that it wouldn't fade in.
   if (!fit()) return;
-  waves.draw(time);
+  waves.draw(time, night());
   canvas.dataset.ready = "true";
   if (wallpaperMotion() === "playing") request = window.requestAnimationFrame(frame);
 }
@@ -171,6 +174,12 @@ function makeCanvas() {
   return made;
 }
 
+/** Day and night swap at once, even while nothing moves or windows cover all but the edges. */
+function nightfall() {
+  if (waves && fitted) waves.draw(time, night());
+  sync();
+}
+
 let settling = 0;
 /** A resize redraws once it settles; until then the last frame is cropped to the new size. */
 function settle() {
@@ -184,6 +193,7 @@ function listen() {
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("resize", settle);
   onWallpaperMotion(sync);
+  onTheme(nightfall);
 }
 
 /** Puts the waves on this wallpaper until the returned function is called. */

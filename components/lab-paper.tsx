@@ -276,7 +276,7 @@ const Drawing = memo(function Drawing({ fallen, hacked, landed, old, patch, patc
 
 const smallPaper = (x: number, old = false) => (
   <g key={x} transform={`translate(${x} 6)`}>
-    <path d="M0 0H34V46L29.75 42.5L25.5 46L21.25 42.5L17 46L12.75 42.5L8.5 46L4.25 42.5L0 46Z" fill={old ? "var(--paper-old)" : "#ffffff"} stroke="var(--line-ink)" strokeWidth="1.4" />
+    <path d="M0 0H34V46L29.75 42.5L25.5 46L21.25 42.5L17 46L12.75 42.5L8.5 46L4.25 42.5L0 46Z" fill={old ? "var(--paper-old)" : "var(--sheet)"} stroke="var(--line-ink)" strokeWidth="1.4" />
     <path d="M6 9H28M6 15H20" stroke="var(--border)" strokeWidth="2.6" />
     <path d="M7 34C10 27 13 27 12 32C16 26 19 27 18 32C22 27 24 29 27 31" fill="none" stroke="var(--accent)" strokeLinecap="round" strokeWidth="1.8" />
   </g>
@@ -285,8 +285,8 @@ const smallPaper = (x: number, old = false) => (
 export const labDrawings: Record<PaperRun["move"], ReactNode> = {
   own: <>{smallPaper(22)}<path d="M50 30H76V56H50Z" fill="#a9d8bb" stroke="var(--line-ink)" /><path d="M56 43L61 48L71 37" fill="none" stroke="var(--line-ink)" strokeWidth="3" /></>,
   replay: <>{smallPaper(14)}{smallPaper(48)}</>,
-  changed: <>{smallPaper(14)}<g transform="rotate(-4 58 24)"><path d="M28 12H92V36H28Z" fill="#ffffff" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--adverse-ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="60" y="30">{printed(TOTAL * 10)}</text></g></>,
-  late: <>{smallPaper(14, true)}<circle cx="66" cy="30" fill="#ffffff" r="18" stroke="var(--line-ink)" strokeWidth="1.8" /><path d="M66 30V18M66 30L75 35" fill="none" stroke="var(--line-ink)" strokeLinecap="round" strokeWidth="2.6" /></>,
+  changed: <>{smallPaper(14)}<g transform="rotate(-4 58 24)"><path d="M28 12H92V36H28Z" fill="var(--sheet)" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--adverse-ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="60" y="30">{printed(TOTAL * 10)}</text></g></>,
+  late: <>{smallPaper(14, true)}<circle cx="66" cy="30" fill="var(--sheet)" r="18" stroke="var(--line-ink)" strokeWidth="1.8" /><path d="M66 30V18M66 30L75 35" fill="none" stroke="var(--line-ink)" strokeLinecap="round" strokeWidth="2.6" /></>,
   rapid: <>{Array.from({ length: RAPID_PAYMENT_TRIES }, (_, n) => smallPaper(50 - 9 * n))}</>,
   lie: <><path d="M30 2H60V58H30Z" fill="var(--line-ink)" /><path d="M33.5 8H56.5V50H33.5Z" fill="#46566a" /><g transform="rotate(-6 50 30)"><path d="M22 19H78V41H22Z" fill="var(--paper-sticker)" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="50" y="36">safe</text></g></>,
 };

@@ -11,6 +11,42 @@ type GlyphName = keyof typeof glyphMaps;
 type IconProps = { className?: string };
 
 export const glyphMaps = {
+  "sun": [
+    "................",
+    ".......##.......",
+    ".......##.......",
+    "..##........##..",
+    "..##..####..##..",
+    ".....######.....",
+    "....########....",
+    ".##.########.##.",
+    ".##.########.##.",
+    "....########....",
+    ".....######.....",
+    "..##..####..##..",
+    "..##........##..",
+    ".......##.......",
+    ".......##.......",
+    "................",
+  ],
+  "moon": [
+    "................",
+    "......####......",
+    "....#####.......",
+    "...#####........",
+    "...####.........",
+    "..#####.........",
+    "..#####.........",
+    "..#####.........",
+    "..######........",
+    "..#######.......",
+    "...########..##.",
+    "...############.",
+    "....##########..",
+    "......######....",
+    "................",
+    "................",
+  ],
   "chevron-right": [
     "................",
     "................",
@@ -357,6 +393,11 @@ export function ArrowIcon({ className = "inline-icon" }: IconProps) {
 /** Run: a solid play triangle; while running it becomes two pause bars. */
 export function PlayIcon({ paused = false, className = "inline-icon" }: IconProps & { paused?: boolean }) {
   return glyph(paused ? "pause" : "play", className);
+}
+
+/** What shows now: the sun by day, the moon at night. */
+export function ThemeIcon({ dark }: { dark: boolean }) {
+  return glyph(dark ? "moon" : "sun", "wallpaper-motion-glyph");
 }
 
 /** The wallpaper's waves over what a press does: pause bars while they move, a play triangle while still. */
