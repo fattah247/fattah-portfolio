@@ -1,0 +1,221 @@
+tab: 
+Fattah
+Experience
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Experience
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+Experience
+Open Experience 
+Nov 2023–Present
+Software Engineer
+Bank Central Asia
+2021–Present
+Founder & Product Engineer
+Canoe
+Apr 2023–Sep 2023
+Software Engineer
+Telkom Indonesia
+Feb 2022–Dec 2022
+iOS Development Program
+Apple Developer Academy
+aria-label: Applications
+aria-label: Open Projects
+Projects
+Projects
+aria-label: Switch to Experience, application is running
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Experience. Active
+Experience
+Active
+Muhammad A. Fattah
+Nov 2023–Present
+Software Engineer
+Bank Central Asia
+2021–Present
+Founder & Product Engineer
+Canoe
+Apr 2023–Sep 2023
+Software Engineer
+Telkom Indonesia
+Feb 2022–Dec 2022
+iOS Development Program
+Apple Developer Academy
+aria-label: Close Experience
+aria-label: Tablet application shelf
+aria-label: Back
+Back
+aria-label: Home
+Home
+aria-label: Open Projects. Not running
+Projects
+aria-label: Switch to Experience. Active
+Experience
+aria-label: Open Contact. Not running
+Contact
+aria-label: Open Products. Not running
+Products
+aria-label: Recents
+Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Experience window
+Experience
+aria-label: Minimize Experience
+aria-label: Maximize Experience
+aria-label: Close Experience window
+aria-label: Experience actions
+Download CV 
+GitHub
+, opens in a new tab
+Contact
+Muhammad A. Fattah
+Software Engineer. Payment systems across Java backend, Android and iOS.
+Tangerang, Indonesia
+Role history
+Nov 2023–Present
+Bank Central Asia
+Software Engineer
+Indonesia's largest private bank. I build the card-payment platform behind its merchants' terminals: Java and Spring Boot services, the Kotlin Android terminal app, and Merchant BCA iOS features in Swift.
+Own the daily settlement job and the retry, reversal and recovery paths for timeouts, duplicate requests and unclear outcomes.
+Designed the ECR API that merchant cash registers use to start payments: server-initiated WebSocket notifications, on the existing REST services, so every payment runs one path.
+Led the SDK that replaced document-driven integration, so merchants connect in a fraction of the time.
+4 more
+Built the target service for the PCF-to-OpenShift migration and ran it alongside the live system, moving every platform service and its transaction records with no interruption to payments.
+Build the Kotlin-first Android terminal app, kept stable through week-long stress runs, and integrated manufacturer services over AIDL/Binder.
+Build Merchant BCA iOS features in Swift since January 2026 and review code for its Android app.
+On call for critical production issues, and cut the recurring ones sharply.
+2021–Present
+Canoe
+Founder & Product Engineer
+My independent company. I take client and in-house web products from requirements through deployment and maintenance in TypeScript, React and Next.js.
+Built the company website for 
+Cita Indonesia
+, opens in a new tab
+, a livestock and aquaculture company: product catalog, feedmill and farm pages, news, careers, and the entry to its Cita Care portal. It runs on Wix.
+Make wedding invitations, company profiles and campaign microsites, and built canoe.quest, the studio's site, in Astro; it launched in 2025.
+Built this portfolio in TypeScript, React, Next.js and Tailwind CSS on Vercel.
+aria-label: Work on canoe.quest
+alt: A wedding invitation for Reza and Putri: a green letter with a wax seal and a sleeping cat
+Wedding invitation · concept
+, opens in a new tab
+alt: A wedding invitation for Farhan and Cinta: a red and gold songket box on deep purple
+Wedding invitation · concept
+, opens in a new tab
+alt: Business software for Sangrai Lima, a coffee roaster: a roast log, green bean stock and today's orders
+Business software · concept
+, opens in a new tab
+alt: A campaign microsite for the Arkana night run: “Every light is green.”
+Campaign microsite · concept
+, opens in a new tab
+Visit canoe.quest 
+, opens in a new tab
+Apr 2023–Sep 2023
+Telkom Indonesia
+Software Engineer
+Created reusable SwiftUI components and SDK-style modules shared across about 10 government apps.
+Feb 2022–Dec 2022
+Apple Developer Academy
+iOS Development Program
+Prototyped 4 iOS apps in Swift, for health, reading support, reflection and relationships, and led 2 multidisciplinary teams.
+Education, certification and languages
+B.Eng. Biomedical Engineering, Universitas Indonesia, 2023, Cum Laude
+AWS Certified Cloud Practitioner
+English: professional working proficiency, IELTS Academic 7.5. Bahasa Indonesia: native.
+System scope
+Production (BCA)
+Java 17 · Spring Boot · Kafka · Kotlin · Jetpack Compose · AIDL/Binder · Swift · SwiftUI · MySQL · PostgreSQL · Oracle SQL · Redis · Elasticsearch · Jenkins · SonarQube · OpenShift (Kubernetes-based) · Dynatrace
+Canoe
+TypeScript · React · Next.js · Tailwind CSS · Astro · Vercel · Wix
+Projects
+Go · Python · FastAPI · Prometheus · Grafana · Docker · GitHub Actions · Helm
+AI tools
+Claude, Codex and ChatGPT every day, and I review every change myself.

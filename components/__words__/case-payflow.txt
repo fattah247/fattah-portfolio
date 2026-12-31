@@ -1,0 +1,1260 @@
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Payment reliability
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+The card was tapped twice for the same order
+Payflow finds the first payment and gives it back, so the customer pays once.
+A wrong amount waits for a person. A payout counts only when the bank statement shows it.
+aria-label: Result
+A checkout without payment keys (comparison)
+Charged twice
+Payflow
+Charged once
+Limits
+This public case is built from common payment engineering practice; it does not represent the systems, code, or business rules of any employer, past or present. The provider, the bank and the customers are simulated, with one currency per payout, and payouts stop at the settlement account.
+Try it
+Break the payment
+Simulated
+5 scenarios
+Choose one
+Technical details
+aria-label: A card machine asks for 750,000. A card is next to it.
+PAID
+Order 12
+750,000
+Tap card
+Order 12
+750,000
+Checking
+Order 12
+750,000
+No answer
+Order 12
+750,000
+Paid
+Payments for order 12
+1st tap
+750,000
+paid
+2nd tap
+750,000
+not charged
+Card company says
+Order 12
+Paid
+750,000
+Signature on file
+Card company
+Messages so far
+Order 11
+Paid
+Order 12
+To pay
+750,000
+Order 12 so far
+Not paid
+Paid
+on hold
+Order 12
+Paid 750,000
+Card company
+says “sent”
+Shop’s bank
+Money in
+nothing yet
+750,000
+Day
+1
+Payflow
+750,000 is missing. Ask the shop’s bank.
+At the shop
+A customer pays 750,000 for order 12.
+aria-label: Scenarios
+1
+Normal payment
+Everything goes right
+2
+Paying twice
+The card is tapped again
+3
+7
+4
+0
+Wrong amount
+740,000 instead of 750,000
+4
+Fake message
+Someone says it is paid
+5
+Lost money
+It never reaches the bank
+aria-label: Controls
+Play all five
+aria-label: How Payflow decided
+aria-label: order 750,000, message not known yet
+750,000
+=
+?
+order
+message
+Payflow waits for the card company’s message about this order.
+Payflow waits for the card company’s message about this order.
+Payflow works out the signature again with a shared secret key and compares.
+Every message has an id. This one is not in the records yet.
+The id is new, so Payflow compares the amounts.
+An unpaid order may become paid, so Payflow lets the message change it.
+The first tap comes with a key Payflow has not seen, so it makes a payment.
+The second tap comes with a key too. Payflow looks for it in its records.
+Payflow waits for the bank’s own statements, two days past the due date.
+Payflow marks the order paid and writes the money in its books.
+It is the same key, so Payflow gives back the first payment and makes no second one.
+The amounts differ, so Payflow holds the payment for a person.
+The signature was not made with the shared secret key, so Payflow refuses the message and saves nothing.
+The statements are in and the money isn’t, so Payflow reports it missing.
+if (
+previousDelivery.
+isPresent(
+)) {
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+String expected = WebhookSignatures.
+expectedSignature(
+secret, parsed.
+timestamp(
+), body);
+if (
+Hashing.
+constantTimeEquals(
+expected, candidate)) {
+return;
+String expected = WebhookSignatures.
+expectedSignature(
+secret, parsed.
+timestamp(
+), body);
+if (
+Hashing.
+constantTimeEquals(
+expected, candidate)) {
+reject(
+"signature_mismatch", "Invalid provider signature.
+");
+return paymentIntentRepository.
+findForUpdateByMerchantIdAndIdempotencyKey(
+merchantId, idempotencyKey)
+.
+map(
+existing 
+->
+ new PaymentIntentCreation(
+replay(
+existing, request, idempotencyKey, caller), true))
+if (
+previousDelivery.
+isPresent(
+)) {
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+if (
+webhook.
+status(
+) == ProviderStatus.
+SUCCESS) {
+ledgerService.
+capture(
+intent.
+getId(
+), intent.
+getMerchantId(
+), intent.
+getCurrency(
+), intent.
+getAmount(
+));
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+return holdAndReview(
+event, intent, ReviewReason.
+AMOUNT_MISMATCH,
+if (
+coveredThrough.
+isEmpty(
+) || coveredThrough.
+get(
+).
+isBefore(
+windowEnd)) {
+batch.
+markBroken(
+BrokenReason.
+MISSING_CREDIT, clock.
+instant(
+));
+ProviderWebhookService.java
+ThreeWayReconciliationService.java, line 114
+, opens in a new tab
+Answer and test
+Answer and test
+Answer and test
+Source and evidence
+Java 21 · Spring Boot · PostgreSQL · Flyway · Prometheus · Docker
+Open repository 
+in a new tab
+Exhibit 01.1
+One payment, however many tries
+The same request sent again gets the first payment back. Eight sent at once still make one payment, and a reused key with a different request is refused.
+Open evidence 
+Exhibit 01.2
+Applied once; repeats acknowledged
+Ten parallel deliveries apply once: one provider transaction, one ledger journal, no review cases. A restated status under a new ID and a late authorization are absorbed too.
+Open evidence 
+Exhibit 01.3
+Landed only on a matching bank credit
+The provider's report alone reconciles nothing. The payout lands only when a bank credit matches its reference, amount and value date, gross minus the fee equals what arrived (750,000 − 2,250 = 747,750 IDR), and only then are the payments reconciled.
+Open evidence 
+Exhibit 01.4
+Twelve money rules hold under chaos
+A seeded run of 150 steps throws lost and doubled webhooks, provider timeouts, racing payouts, bank faults, slowness and risky devices at the running app. Afterwards all twelve money rules hold, including balanced books and payouts sent once.
+Open evidence 
+Next: Service observability 
+
+=== Next
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Payment reliability
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+The card was tapped twice for the same order
+Payflow finds the first payment and gives it back, so the customer pays once.
+A wrong amount waits for a person. A payout counts only when the bank statement shows it.
+aria-label: Result
+A checkout without payment keys (comparison)
+Charged twice
+Payflow
+Charged once
+Limits
+This public case is built from common payment engineering practice; it does not represent the systems, code, or business rules of any employer, past or present. The provider, the bank and the customers are simulated, with one currency per payout, and payouts stop at the settlement account.
+Try it
+Break the payment
+Simulated
+5 scenarios
+Choose one
+Technical details
+aria-label: A card machine asks for 750,000. A card is next to it.
+PAID
+Order 12
+750,000
+Tap card
+Order 12
+750,000
+Checking
+Order 12
+750,000
+No answer
+Order 12
+750,000
+Paid
+Payments for order 12
+1st tap
+750,000
+paid
+2nd tap
+750,000
+not charged
+Card company says
+Order 12
+Paid
+750,000
+Signature on file
+Card company
+Messages so far
+Order 11
+Paid
+Order 12
+To pay
+750,000
+Order 12 so far
+Not paid
+Paid
+on hold
+Order 12
+Paid 750,000
+Card company
+says “sent”
+Shop’s bank
+Money in
+nothing yet
+750,000
+Day
+1
+Payflow
+750,000 is missing. Ask the shop’s bank.
+At the shop
+A customer pays 750,000 for order 12.
+aria-label: Scenarios
+1
+Normal payment
+Everything goes right
+2
+Paying twice
+The card is tapped again
+3
+7
+4
+0
+Wrong amount
+740,000 instead of 750,000
+4
+Fake message
+Someone says it is paid
+5
+Lost money
+It never reaches the bank
+aria-label: Controls
+Play all five
+aria-label: How Payflow decided
+aria-label: order 750,000, message not known yet
+750,000
+=
+?
+order
+message
+Payflow waits for the card company’s message about this order.
+Payflow waits for the card company’s message about this order.
+Payflow works out the signature again with a shared secret key and compares.
+Every message has an id. This one is not in the records yet.
+The id is new, so Payflow compares the amounts.
+An unpaid order may become paid, so Payflow lets the message change it.
+The first tap comes with a key Payflow has not seen, so it makes a payment.
+The second tap comes with a key too. Payflow looks for it in its records.
+Payflow waits for the bank’s own statements, two days past the due date.
+Payflow marks the order paid and writes the money in its books.
+It is the same key, so Payflow gives back the first payment and makes no second one.
+The amounts differ, so Payflow holds the payment for a person.
+The signature was not made with the shared secret key, so Payflow refuses the message and saves nothing.
+The statements are in and the money isn’t, so Payflow reports it missing.
+if (
+previousDelivery.
+isPresent(
+)) {
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+String expected = WebhookSignatures.
+expectedSignature(
+secret, parsed.
+timestamp(
+), body);
+if (
+Hashing.
+constantTimeEquals(
+expected, candidate)) {
+return;
+String expected = WebhookSignatures.
+expectedSignature(
+secret, parsed.
+timestamp(
+), body);
+if (
+Hashing.
+constantTimeEquals(
+expected, candidate)) {
+reject(
+"signature_mismatch", "Invalid provider signature.
+");
+return paymentIntentRepository.
+findForUpdateByMerchantIdAndIdempotencyKey(
+merchantId, idempotencyKey)
+.
+map(
+existing 
+->
+ new PaymentIntentCreation(
+replay(
+existing, request, idempotencyKey, caller), true))
+if (
+previousDelivery.
+isPresent(
+)) {
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+if (
+webhook.
+status(
+) == ProviderStatus.
+SUCCESS) {
+ledgerService.
+capture(
+intent.
+getId(
+), intent.
+getMerchantId(
+), intent.
+getCurrency(
+), intent.
+getAmount(
+));
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+return holdAndReview(
+event, intent, ReviewReason.
+AMOUNT_MISMATCH,
+if (
+coveredThrough.
+isEmpty(
+) || coveredThrough.
+get(
+).
+isBefore(
+windowEnd)) {
+batch.
+markBroken(
+BrokenReason.
+MISSING_CREDIT, clock.
+instant(
+));
+ProviderWebhookService.java
+ThreeWayReconciliationService.java, line 114
+, opens in a new tab
+Answer and test
+Answer and test
+Answer and test
+Try one, and Payflow’s answer and its test show here.
+Source and evidence
+Java 21 · Spring Boot · PostgreSQL · Flyway · Prometheus · Docker
+Open repository 
+in a new tab
+Exhibit 01.1
+One payment, however many tries
+The same request sent again gets the first payment back. Eight sent at once still make one payment, and a reused key with a different request is refused.
+Open evidence 
+Exhibit 01.2
+Applied once; repeats acknowledged
+Ten parallel deliveries apply once: one provider transaction, one ledger journal, no review cases. A restated status under a new ID and a late authorization are absorbed too.
+Open evidence 
+Exhibit 01.3
+Landed only on a matching bank credit
+The provider's report alone reconciles nothing. The payout lands only when a bank credit matches its reference, amount and value date, gross minus the fee equals what arrived (750,000 − 2,250 = 747,750 IDR), and only then are the payments reconciled.
+Open evidence 
+Exhibit 01.4
+Twelve money rules hold under chaos
+A seeded run of 150 steps throws lost and doubled webhooks, provider timeouts, racing payouts, bank faults, slowness and risky devices at the running app. Afterwards all twelve money rules hold, including balanced books and payouts sent once.
+Open evidence 
+Next: Service observability 
+
+=== Next
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Payment reliability
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+The card was tapped twice for the same order
+Payflow finds the first payment and gives it back, so the customer pays once.
+A wrong amount waits for a person. A payout counts only when the bank statement shows it.
+aria-label: Result
+A checkout without payment keys (comparison)
+Charged twice
+Payflow
+Charged once
+Limits
+This public case is built from common payment engineering practice; it does not represent the systems, code, or business rules of any employer, past or present. The provider, the bank and the customers are simulated, with one currency per payout, and payouts stop at the settlement account.
+Try it
+Break the payment
+Simulated
+5 scenarios
+Choose one
+Technical details
+aria-label: A card machine asks for 750,000. A card is next to it.
+PAID
+Order 12
+750,000
+Tap card
+Order 12
+750,000
+Checking
+Order 12
+750,000
+No answer
+Order 12
+750,000
+Paid
+Payments for order 12
+1st tap
+750,000
+paid
+2nd tap
+750,000
+not charged
+Card company says
+Order 12
+Paid
+750,000
+Signature on file
+Card company
+Messages so far
+Order 11
+Paid
+Order 12
+To pay
+750,000
+Order 12 so far
+Not paid
+Paid
+on hold
+Order 12
+Paid 750,000
+Card company
+says “sent”
+Shop’s bank
+Money in
+nothing yet
+750,000
+Day
+1
+Payflow
+750,000 is missing. Ask the shop’s bank.
+At the shop
+A customer pays 750,000 for order 12.
+aria-label: Scenarios
+1
+Normal payment
+Everything goes right
+2
+Paying twice
+The card is tapped again
+3
+7
+4
+0
+Wrong amount
+740,000 instead of 750,000
+4
+Fake message
+Someone says it is paid
+5
+Lost money
+It never reaches the bank
+aria-label: Controls
+Play all five
+aria-label: How Payflow decided
+aria-label: order 750,000, message not known yet
+750,000
+=
+?
+order
+message
+Payflow waits for the card company’s message about this order.
+Payflow waits for the card company’s message about this order.
+Payflow works out the signature again with a shared secret key and compares.
+Every message has an id. This one is not in the records yet.
+The id is new, so Payflow compares the amounts.
+An unpaid order may become paid, so Payflow lets the message change it.
+The first tap comes with a key Payflow has not seen, so it makes a payment.
+The second tap comes with a key too. Payflow looks for it in its records.
+Payflow waits for the bank’s own statements, two days past the due date.
+Payflow marks the order paid and writes the money in its books.
+It is the same key, so Payflow gives back the first payment and makes no second one.
+The amounts differ, so Payflow holds the payment for a person.
+The signature was not made with the shared secret key, so Payflow refuses the message and saves nothing.
+The statements are in and the money isn’t, so Payflow reports it missing.
+if (
+previousDelivery.
+isPresent(
+)) {
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+String expected = WebhookSignatures.
+expectedSignature(
+secret, parsed.
+timestamp(
+), body);
+if (
+Hashing.
+constantTimeEquals(
+expected, candidate)) {
+return;
+String expected = WebhookSignatures.
+expectedSignature(
+secret, parsed.
+timestamp(
+), body);
+if (
+Hashing.
+constantTimeEquals(
+expected, candidate)) {
+reject(
+"signature_mismatch", "Invalid provider signature.
+");
+return paymentIntentRepository.
+findForUpdateByMerchantIdAndIdempotencyKey(
+merchantId, idempotencyKey)
+.
+map(
+existing 
+->
+ new PaymentIntentCreation(
+replay(
+existing, request, idempotencyKey, caller), true))
+if (
+previousDelivery.
+isPresent(
+)) {
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+previousState = applyProviderStatus(
+intent, webhook.
+status(
+));
+if (
+webhook.
+status(
+) == ProviderStatus.
+SUCCESS) {
+ledgerService.
+capture(
+intent.
+getId(
+), intent.
+getMerchantId(
+), intent.
+getCurrency(
+), intent.
+getAmount(
+));
+if (
+intent.
+getAmount(
+).
+compareTo(
+webhook.
+amount(
+)) != 0) {
+return holdAndReview(
+event, intent, ReviewReason.
+AMOUNT_MISMATCH,
+if (
+coveredThrough.
+isEmpty(
+) || coveredThrough.
+get(
+).
+isBefore(
+windowEnd)) {
+batch.
+markBroken(
+BrokenReason.
+MISSING_CREDIT, clock.
+instant(
+));
+ProviderWebhookService.java
+ThreeWayReconciliationService.java, line 114
+, opens in a new tab
+Answer and test
+Answer and test
+Answer and test
+Try one, and Payflow’s answer and its test show here.
+Source and evidence
+Java 21 · Spring Boot · PostgreSQL · Flyway · Prometheus · Docker
+Open repository 
+in a new tab
+Exhibit 01.1
+One payment, however many tries
+The same request sent again gets the first payment back. Eight sent at once still make one payment, and a reused key with a different request is refused.
+Open evidence 
+Exhibit 01.2
+Applied once; repeats acknowledged
+Ten parallel deliveries apply once: one provider transaction, one ledger journal, no review cases. A restated status under a new ID and a late authorization are absorbed too.
+Open evidence 
+Exhibit 01.3
+Landed only on a matching bank credit
+The provider's report alone reconciles nothing. The payout lands only when a bank credit matches its reference, amount and value date, gross minus the fee equals what arrived (750,000 − 2,250 = 747,750 IDR), and only then are the payments reconciled.
+Open evidence 
+Exhibit 01.4
+Twelve money rules hold under chaos
+A seeded run of 150 steps throws lost and doubled webhooks, provider timeouts, racing payouts, bank faults, slowness and risky devices at the running app. Afterwards all twelve money rules hold, including balanced books and payouts sent once.
+Open evidence 
+Next: Service observability 
+aria-label: Attached evidence window menu
+aria-label: Attached evidence window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+Attached evidence
+Exhibit 01.1
+aria-label: Minimize Attached evidence
+aria-label: Maximize Attached evidence
+aria-label: Close attached evidence
+What to verify
+One payment, however many tries
+The same request sent again gets the first payment back. Eight sent at once still make one payment, and a reused key with a different request is refused.
+Source
+Public project screenshot
+Open original image 
+in a new tab
+Actual size
+alt: Payflow idempotency scenario output: a first request creates a payment, the same key and payload returns the same payment ID marked as replayed, the same key with a different payload is rejected, and eight identical requests in parallel end in one payment ID

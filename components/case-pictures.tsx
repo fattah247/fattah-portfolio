@@ -36,7 +36,7 @@ function SlowShopPicture() {
 
       <g transform="translate(384 114)">
         <path d={`M4 0H108V18H98V36C98 62 66 70 66 84C66 98 98 106 98 132V150H108V168H4V150H14V132C14 106 46 98 46 84C46 70 14 62 14 36V18H4Z`} fill="var(--tap-shade)" transform={SHADOW} />
-        <path d={HOURGLASS} fill="#ffffff" stroke="var(--line-ink)" strokeWidth="3" />
+        <path d={HOURGLASS} fill="var(--sheet)" stroke="var(--line-ink)" strokeWidth="3" />
         <path d="M25 46H87C81 60 60 66 57.5 80V124C74 128 88 136 88 149H24C24 136 38 128 54.5 124V80C52 66 31 60 25 46Z" fill={sand} />
         {plate(0)}
         {plate(150)}
@@ -61,12 +61,12 @@ function ChangedTotalPicture() {
 
       <g transform="translate(314 60) rotate(5 95 105) scale(.95)">
         <path d={TEAR} fill="var(--tap-shade)" transform={SHADOW} />
-        <path d={TEAR} fill="#ffffff" stroke="var(--line-ink)" strokeWidth="1.8" />
+        <path d={TEAR} fill="var(--sheet)" stroke="var(--line-ink)" strokeWidth="1.8" />
         <path d="M22 28H112M22 45H84" stroke="var(--border)" strokeWidth="7" />
         <path d={SIGNATURE} data-ink="true" transform="translate(12 52) scale(.9)" />
         <g transform="rotate(-8 100 88)">
           <path d="M27 63H175V111H27Z" fill="var(--tap-shade)" transform="translate(4 4)" />
-          <path d="M27 63H175V111H27Z" fill="#ffffff" stroke="var(--line-ink)" strokeWidth="1.8" />
+          <path d="M27 63H175V111H27Z" fill="var(--sheet)" stroke="var(--line-ink)" strokeWidth="1.8" />
           <text data-tone="adverse" textAnchor="middle" x="101" y="98">{printed(TOTAL * 10)}</text>
         </g>
       </g>

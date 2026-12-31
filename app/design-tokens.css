@@ -21,6 +21,37 @@
   --baseline: #3b4859;
   --baseline-wash: #e3ecef;
 
+  /* Edges and things that lie on a surface. White has three jobs, so it has three names. */
+  --edge-light: #ffffff;
+  --edge-dark: #9db5c1;
+  --key-light: #5877c2;
+  --key-dark: #2a4587;
+  --on-accent: #ffffff;
+  --sheet: #ffffff;
+  --screen: #2a2433;
+  --on-screen: #f8fbfb;
+  --shade: 42 36 51;
+  --wash: 42 36 51;
+  --accent-wash: 52 85 159;
+  --desktop-wash: 255 255 255;
+  --title-wash: 255 255 255;
+  --accent-ink: #34559f;
+  --accent-deep-ink: #2a4587;
+  --adverse-mark: #c4372f;
+  --diagram-line: #5d7189;
+  --diagram-rule: #d6e6f3;
+
+  /* The ground a picture or a game stands on, what is written on it, and the machine's own grey */
+  --scene: #d8e6eb;
+  --scene-desk: #eff5f7;
+  --scene-inside: #f8fbfb;
+  --scene-ink: #3b4859;
+  --scene-shade: #a9c0cb;
+  --scene-shadow: #c2d4dc;
+  --machine: #c2d4dc;
+  --machine-shade: #8ba6b3;
+  --machine-light: #ffffff;
+
   /* Causal and semantic state */
   --designed: #34559f;
   --designed-bright: #5877c2;
@@ -66,10 +97,10 @@
   --radius-window: 0;
 
   /* Depth */
-  --window-shadow: 3px 3px 0 rgb(42 36 51 / 18%);
-  --window-shadow-active: 4px 4px 0 rgb(42 36 51 / 28%);
-  --control-shadow-raised: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9db5c1;
-  --control-shadow-pressed: inset 1px 1px 0 #9db5c1, inset -1px -1px 0 #ffffff;
+  --window-shadow: 3px 3px 0 rgb(var(--shade) / 18%);
+  --window-shadow-active: 4px 4px 0 rgb(var(--shade) / 28%);
+  --control-shadow-raised: inset 1px 1px 0 var(--edge-light), inset -1px -1px 0 var(--edge-dark);
+  --control-shadow-pressed: inset 1px 1px 0 var(--edge-dark), inset -1px -1px 0 var(--edge-light);
   --icon-shadow: none;
 
   /* Motion: everything eases out (most of the travel at the start), so it reads as quick. */

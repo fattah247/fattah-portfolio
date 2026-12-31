@@ -15,6 +15,7 @@ import { CaseCover } from "./case-cover";
 import { Wallpaper } from "./wallpaper";
 import { WallpaperMotionControl } from "./wallpaper-motion";
 import { SoundControl } from "./sound-control";
+import { ThemeControl } from "./theme-control";
 import { useSound } from "./sound-provider";
 import { hop, leaveSpring, springDuration, springTo, windowSpring } from "../lib/motion";
 import { useWorkspaceSounds } from "./use-workspace-sounds";
@@ -453,6 +454,7 @@ export function SystemShell() {
         {/* The tray: the wallpaper's pause button and the sound level beside the clock, in the bar's last slot. */}
         <div className="system-tray">
           <WallpaperMotionControl />
+          <ThemeControl />
           <SoundControl />
           <div className="system-status" role="group" aria-label={`Local time ${clock.time}, ${clock.utc}`}>
             <time>
@@ -558,6 +560,7 @@ export function SystemShell() {
           </div>
           {/* A landscape phone hides the status bar, so its tray controls live here instead. */}
           <WallpaperMotionControl className="wallpaper-motion-recents" />
+          <ThemeControl className="sound-control-recents" />
           <SoundControl className="sound-control-recents" />
           <button className="system-recents-home" onClick={showHome} type="button">Return home</button>
         </header>

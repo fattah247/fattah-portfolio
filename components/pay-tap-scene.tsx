@@ -43,7 +43,7 @@ function Receipt() {
       <clipPath id={slot}><path d="M300 -10H512V75H300Z" /></clipPath>
       <g clipPath={`url(#${slot})`}>
         <g className="tap-receipt">
-          <path d="M340 6H472V90H340Z" fill="#ffffff" />
+          <path d="M340 6H472V90H340Z" fill="var(--sheet)" />
           <path d="M340 6H341V90H340Z" fill="var(--border)" />
           <path d="M471 6H472V90H471Z" fill="var(--border)" />
           <path d={`M340 6${teeth}V5H340Z`} fill="var(--recessed)" />
@@ -65,7 +65,7 @@ export function Card() {
         <rect fill="#d8b660" height="28" rx="4" width="36" x="18" y="44" />
         <path d="M18 53H30V63H18M54 53H42V63H54M30 44V53M42 44V53M30 63V72M42 63V72" fill="none" stroke="#86692a" strokeWidth="1.2" />
         <Waves size={.95} x={64} y={58} />
-        {four.map((group) => four.map((digit) => <circle cx={21 + group * 47 + digit * 9.4} cy="93" fill="#ffffff" key={`${group}${digit}`} r="2.7" />))}
+        {four.map((group) => four.map((digit) => <circle cx={21 + group * 47 + digit * 9.4} cy="93" fill="var(--sheet)" key={`${group}${digit}`} r="2.7" />))}
       </g>
     </g>
   );
@@ -78,7 +78,7 @@ const SmallCard = () => (
     <rect fill="var(--accent)" height="131" rx="8" width="211" x="2" y="2" />
     <rect fill="#d8b660" height="34" rx="4" width="42" x="20" y="40" />
     <path d="M20 51H34V63H20M62 51H48V63H62M34 40V51M48 40V51M34 63V74M48 63V74" fill="none" stroke="#86692a" strokeWidth="2" />
-    {four.map((group) => four.map((digit) => <circle cx={24 + group * 46 + digit * 9.6} cy="100" fill="#ffffff" key={`${group}${digit}`} r="3.4" />))}
+    {four.map((group) => four.map((digit) => <circle cx={24 + group * 46 + digit * 9.6} cy="100" fill="var(--sheet)" key={`${group}${digit}`} r="3.4" />))}
   </>
 );
 

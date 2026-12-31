@@ -1,0 +1,1289 @@
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Android device trust
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+Someone changed the total after the payment was signed
+TrustGate's server checks the signature and refuses the payment.
+The phone signs every payment with a key that never leaves it. If anything changes after that, the signature no longer fits.
+aria-label: Result
+A server that doesn't check the signature (comparison)
+Charges 12,500
+TrustGate
+Refused, nothing charged
+Limits
+Client-side checks raise the cost of abuse but cannot prove device integrity. The development server accepts made-up Play Integrity answers so it can run on an emulator; the strict one requires Google's.
+Try it
+Fool the server
+Simulated
+6 scenarios
+Choose one
+Technical details
+aria-label: A signed payment on paper, and the machine that takes it or gives it back.
+Phone
+safe
+Total
+1,250
+aria-label: Scenarios
+1
+Normal payment
+Nothing is wrong with it
+2
+Copied payment
+The same one is sent twice
+3
+12,500
+Changed total
+1,250 becomes 12,500
+4
+Late payment
+It arrives six minutes later
+5
+Too many at once
+Six payments in one go
+6
+safe
+Hacked phone
+It says that it is safe
+aria-label: Controls
+Play all six
+aria-label: How TrustGate decided
+aria-label: signed 1,250, arrived not known yet
+1,250
+=
+?
+signed
+arrived
+The server compares what was signed with what arrives.
+The server compares what was signed with what arrives.
+The phone signed this payment for 1,250.
+The total is new. The signature is still the old one.
+The same payment arrives a second time.
+The phone signed this payment, with a code that works once.
+The first one went through, so its code is used up.
+The time counts from the moment the phone signed.
+The server counts the payments of the last minute.
+The phone writes its own report.
+The report says safe, and the test server takes its word.
+The strict server also asks Google.
+The server checks it line by line.
+The signature fits what arrived, so the payment goes through.
+It was paid the first time, so nothing is charged again.
+The code in each payment works once. This one is used up.
+The phone signed 1,250, so its signature doesn’t fit 12,500.
+A signed payment is only good for 5 minutes.
+The test server takes 3 payments a minute, then stops.
+The strict server wants Google’s proof, not the phone’s word.
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+val challenge = challengeFor(
+nonce, ChallengePurpose.
+PAYMENT, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+challengeFor(
+nonce, ChallengePurpose.
+VERIFICATION, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+val challenge = challengeFor(
+nonce, ChallengePurpose.
+PAYMENT, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+store.
+ledgerEntry(
+key.
+deviceKeyId, idempotencyKey)?.
+let { entry 
+->
+return if (
+verifySignature(
+key, input, presented)) {
+SignatureCheck.
+Passed(
+key)
+} else {
+SignatureCheck.
+Failed(
+RejectionReason.
+SIGNATURE_MISMATCH)
+store.
+ledgerEntry(
+key.
+deviceKeyId, idempotencyKey)?.
+let { entry 
+->
+return if (
+entry.
+fingerprint == fingerprint) {
+PaymentResponse.
+Processed(
+entry.
+payment, replayed = true)
+private fun missingChallengeReason(
+nonce: String): RejectionReason =
+if (
+store.
+isSpent(
+nonce)) RejectionReason.
+CHALLENGE_REUSED else RejectionReason.
+UNKNOWN_CHALLENGE
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return SignatureCheck.
+Failed(
+RejectionReason.
+OUTSIDE_TIME_WINDOW)
+}
+if (
+store.
+paymentsOfAccount(
+account, at.
+minus(
+limits.
+window)).
+size >= limits.
+maxPayments) {
+return RejectionReason.
+TOO_MANY_PAYMENTS
+}
+val verdict = integrity?.
+verify(
+integrityToken)
+if (
+verdict == null) findings.
+note(
+"Play Integrity check invalid", DeviceRiskLevel.
+HIGH)
+ReferenceBackend.kt
+ReferenceBackend.kt, line 797
+, opens in a new tab
+All checks, request and tests
+All checks, request and tests
+Hide checks, request and tests
+Source and evidence
+Kotlin · Android Keystore · BiometricPrompt · Jetpack Compose
+Open repository 
+in a new tab
+Exhibit 03.1
+What the phone signs
+What the phone signed, field by field. Change any of it and the server refuses the payment.
+Open evidence 
+Exhibit 03.2
+Keys that never leave the device
+Every request is signed by a P-256 key in Android Keystore. The step-up key signs only after biometrics or the screen lock, and the backend reads each key's attestation: where it lives and the device's boot state.
+Open evidence 
+Exhibit 03.3
+Four attacks, all stopped
+The app attacks its own reference backend with the same four moves as the case above, and shows the reason each one was refused.
+Open evidence 
+Exhibit 03.4
+Why each request was accepted or rejected
+Device checks, gate decisions, and the verifier's reasons for accepting or rejecting each request leave a readable local trail.
+Open evidence 
+Open Experience 
+
+=== Next
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Android device trust
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+Someone changed the total after the payment was signed
+TrustGate's server checks the signature and refuses the payment.
+The phone signs every payment with a key that never leaves it. If anything changes after that, the signature no longer fits.
+aria-label: Result
+A server that doesn't check the signature (comparison)
+Charges 12,500
+TrustGate
+Refused, nothing charged
+Limits
+Client-side checks raise the cost of abuse but cannot prove device integrity. The development server accepts made-up Play Integrity answers so it can run on an emulator; the strict one requires Google's.
+Try it
+Fool the server
+Simulated
+6 scenarios
+Choose one
+Technical details
+aria-label: A signed payment on paper, and the machine that takes it or gives it back.
+Phone
+safe
+Total
+1,250
+aria-label: Scenarios
+1
+Normal payment
+Nothing is wrong with it
+2
+Copied payment
+The same one is sent twice
+3
+12,500
+Changed total
+1,250 becomes 12,500
+4
+Late payment
+It arrives six minutes later
+5
+Too many at once
+Six payments in one go
+6
+safe
+Hacked phone
+It says that it is safe
+aria-label: Controls
+Play all six
+aria-label: How TrustGate decided
+aria-label: signed 1,250, arrived not known yet
+1,250
+=
+?
+signed
+arrived
+The server compares what was signed with what arrives.
+The server compares what was signed with what arrives.
+The phone signed this payment for 1,250.
+The total is new. The signature is still the old one.
+The same payment arrives a second time.
+The phone signed this payment, with a code that works once.
+The first one went through, so its code is used up.
+The time counts from the moment the phone signed.
+The server counts the payments of the last minute.
+The phone writes its own report.
+The report says safe, and the test server takes its word.
+The strict server also asks Google.
+The server checks it line by line.
+The signature fits what arrived, so the payment goes through.
+It was paid the first time, so nothing is charged again.
+The code in each payment works once. This one is used up.
+The phone signed 1,250, so its signature doesn’t fit 12,500.
+A signed payment is only good for 5 minutes.
+The test server takes 3 payments a minute, then stops.
+The strict server wants Google’s proof, not the phone’s word.
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+val challenge = challengeFor(
+nonce, ChallengePurpose.
+PAYMENT, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+challengeFor(
+nonce, ChallengePurpose.
+VERIFICATION, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+val challenge = challengeFor(
+nonce, ChallengePurpose.
+PAYMENT, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+store.
+ledgerEntry(
+key.
+deviceKeyId, idempotencyKey)?.
+let { entry 
+->
+return if (
+verifySignature(
+key, input, presented)) {
+SignatureCheck.
+Passed(
+key)
+} else {
+SignatureCheck.
+Failed(
+RejectionReason.
+SIGNATURE_MISMATCH)
+store.
+ledgerEntry(
+key.
+deviceKeyId, idempotencyKey)?.
+let { entry 
+->
+return if (
+entry.
+fingerprint == fingerprint) {
+PaymentResponse.
+Processed(
+entry.
+payment, replayed = true)
+private fun missingChallengeReason(
+nonce: String): RejectionReason =
+if (
+store.
+isSpent(
+nonce)) RejectionReason.
+CHALLENGE_REUSED else RejectionReason.
+UNKNOWN_CHALLENGE
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return SignatureCheck.
+Failed(
+RejectionReason.
+OUTSIDE_TIME_WINDOW)
+}
+if (
+store.
+paymentsOfAccount(
+account, at.
+minus(
+limits.
+window)).
+size >= limits.
+maxPayments) {
+return RejectionReason.
+TOO_MANY_PAYMENTS
+}
+val verdict = integrity?.
+verify(
+integrityToken)
+if (
+verdict == null) findings.
+note(
+"Play Integrity check invalid", DeviceRiskLevel.
+HIGH)
+ReferenceBackend.kt
+ReferenceBackend.kt, line 797
+, opens in a new tab
+Hide checks, request and tests
+All checks, request and tests
+Hide checks, request and tests
+The test server's checks, in its order
+Sent within 5 minutes of signing
+Waiting
+OUTSIDE_TIME_WINDOW
+, opens in a new tab
+Signed by a registered phone
+Waiting
+UNKNOWN_KEY
+, opens in a new tab
+Nothing changed since signing
+Waiting
+SIGNATURE_MISMATCH
+, opens in a new tab
+Not charged already
+Waiting
+replayed = true
+, opens in a new tab
+One-time code not used yet
+Waiting
+CHALLENGE_REUSED
+, opens in a new tab
+Within the payment limit
+Waiting
+TOO_MANY_PAYMENTS
+, opens in a new tab
+The request, and what its signature covers
+Method and path
+POST /payments/reference
+Time 
+X-Request-Timestamp
+2026-12-23T00:00:00.000Z
+One-time code 
+X-Request-Nonce
+00000000000000000000000000000000
+Key 
+X-Key-Id
+k_0000000000000000
+Charge-once key 
+Idempotency-Key
+pay_00000000000000000000000000000000
+Body
+{"amountMinor":
+1250000,
+"currency":
+"IDR",
+"merchantReference":
+"TG-2026-12-23",
+"payee":
+"trustgate-store"}
+SHA-256 of that body
+0000000000000000000000000000000000000000000000000000000000000000
+Signature 
+X-Request-Signature
+0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+Send a payment, and the answer, its tests and its code show here.
+This page runs a copy of these rules with real P-256 signatures. It leaves out Android Keystore, key attestation, revoked keys, confirmations, the daily amount limit and the account's habit checks.
+Source and evidence
+Kotlin · Android Keystore · BiometricPrompt · Jetpack Compose
+Open repository 
+in a new tab
+Exhibit 03.1
+What the phone signs
+What the phone signed, field by field. Change any of it and the server refuses the payment.
+Open evidence 
+Exhibit 03.2
+Keys that never leave the device
+Every request is signed by a P-256 key in Android Keystore. The step-up key signs only after biometrics or the screen lock, and the backend reads each key's attestation: where it lives and the device's boot state.
+Open evidence 
+Exhibit 03.3
+Four attacks, all stopped
+The app attacks its own reference backend with the same four moves as the case above, and shows the reason each one was refused.
+Open evidence 
+Exhibit 03.4
+Why each request was accepted or rejected
+Device checks, gate decisions, and the verifier's reasons for accepting or rejecting each request leave a readable local trail.
+Open evidence 
+Open Experience 
+
+=== Next
+tab: 
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Close Projects
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Switch to Projects. Active
+data-label: Projects
+Projects
+Projects
+Active
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Open Product Links. Not running
+data-label: Product Links
+Product Links
+Product Links
+Not running
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+aria-label: Projects window menu
+aria-label: Projects window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+aria-label: Back to Projects
+Projects
+Projects
+Android device trust
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+aria-label: Case chapters
+Story
+Result
+Try it
+Evidence
+Someone changed the total after the payment was signed
+TrustGate's server checks the signature and refuses the payment.
+The phone signs every payment with a key that never leaves it. If anything changes after that, the signature no longer fits.
+aria-label: Result
+A server that doesn't check the signature (comparison)
+Charges 12,500
+TrustGate
+Refused, nothing charged
+Limits
+Client-side checks raise the cost of abuse but cannot prove device integrity. The development server accepts made-up Play Integrity answers so it can run on an emulator; the strict one requires Google's.
+Try it
+Fool the server
+Simulated
+6 scenarios
+Choose one
+Technical details
+aria-label: A signed payment on paper, and the machine that takes it or gives it back.
+Phone
+safe
+Total
+1,250
+aria-label: Scenarios
+1
+Normal payment
+Nothing is wrong with it
+2
+Copied payment
+The same one is sent twice
+3
+12,500
+Changed total
+1,250 becomes 12,500
+4
+Late payment
+It arrives six minutes later
+5
+Too many at once
+Six payments in one go
+6
+safe
+Hacked phone
+It says that it is safe
+aria-label: Controls
+Play all six
+aria-label: How TrustGate decided
+aria-label: signed 1,250, arrived not known yet
+1,250
+=
+?
+signed
+arrived
+The server compares what was signed with what arrives.
+The server compares what was signed with what arrives.
+The phone signed this payment for 1,250.
+The total is new. The signature is still the old one.
+The same payment arrives a second time.
+The phone signed this payment, with a code that works once.
+The first one went through, so its code is used up.
+The time counts from the moment the phone signed.
+The server counts the payments of the last minute.
+The phone writes its own report.
+The report says safe, and the test server takes its word.
+The strict server also asks Google.
+The server checks it line by line.
+The signature fits what arrived, so the payment goes through.
+It was paid the first time, so nothing is charged again.
+The code in each payment works once. This one is used up.
+The phone signed 1,250, so its signature doesn’t fit 12,500.
+A signed payment is only good for 5 minutes.
+The test server takes 3 payments a minute, then stops.
+The strict server wants Google’s proof, not the phone’s word.
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+val challenge = challengeFor(
+nonce, ChallengePurpose.
+PAYMENT, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+challengeFor(
+nonce, ChallengePurpose.
+VERIFICATION, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+val challenge = challengeFor(
+nonce, ChallengePurpose.
+PAYMENT, key.
+deviceKeyId, receivedAt)
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return if (
+verifySignature(
+key, input, presented)) {
+store.
+ledgerEntry(
+key.
+deviceKeyId, idempotencyKey)?.
+let { entry 
+->
+return if (
+verifySignature(
+key, input, presented)) {
+SignatureCheck.
+Passed(
+key)
+} else {
+SignatureCheck.
+Failed(
+RejectionReason.
+SIGNATURE_MISMATCH)
+store.
+ledgerEntry(
+key.
+deviceKeyId, idempotencyKey)?.
+let { entry 
+->
+return if (
+entry.
+fingerprint == fingerprint) {
+PaymentResponse.
+Processed(
+entry.
+payment, replayed = true)
+private fun missingChallengeReason(
+nonce: String): RejectionReason =
+if (
+store.
+isSpent(
+nonce)) RejectionReason.
+CHALLENGE_REUSED else RejectionReason.
+UNKNOWN_CHALLENGE
+if (
+Duration.
+between(
+signedAt, receivedAt).
+abs(
+) > ReferenceSigningScheme.
+TIME_WINDOW) {
+return SignatureCheck.
+Failed(
+RejectionReason.
+OUTSIDE_TIME_WINDOW)
+}
+if (
+store.
+paymentsOfAccount(
+account, at.
+minus(
+limits.
+window)).
+size >= limits.
+maxPayments) {
+return RejectionReason.
+TOO_MANY_PAYMENTS
+}
+val verdict = integrity?.
+verify(
+integrityToken)
+if (
+verdict == null) findings.
+note(
+"Play Integrity check invalid", DeviceRiskLevel.
+HIGH)
+ReferenceBackend.kt
+ReferenceBackend.kt, line 797
+, opens in a new tab
+Hide checks, request and tests
+All checks, request and tests
+Hide checks, request and tests
+The test server's checks, in its order
+Sent within 5 minutes of signing
+Waiting
+OUTSIDE_TIME_WINDOW
+, opens in a new tab
+Signed by a registered phone
+Waiting
+UNKNOWN_KEY
+, opens in a new tab
+Nothing changed since signing
+Waiting
+SIGNATURE_MISMATCH
+, opens in a new tab
+Not charged already
+Waiting
+replayed = true
+, opens in a new tab
+One-time code not used yet
+Waiting
+CHALLENGE_REUSED
+, opens in a new tab
+Within the payment limit
+Waiting
+TOO_MANY_PAYMENTS
+, opens in a new tab
+The request, and what its signature covers
+Method and path
+POST /payments/reference
+Time 
+X-Request-Timestamp
+2026-12-23T00:00:00.000Z
+One-time code 
+X-Request-Nonce
+00000000000000000000000000000000
+Key 
+X-Key-Id
+k_0000000000000000
+Charge-once key 
+Idempotency-Key
+pay_00000000000000000000000000000000
+Body
+{"amountMinor":
+1250000,
+"currency":
+"IDR",
+"merchantReference":
+"TG-2026-12-23",
+"payee":
+"trustgate-store"}
+SHA-256 of that body
+0000000000000000000000000000000000000000000000000000000000000000
+Signature 
+X-Request-Signature
+0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+Send a payment, and the answer, its tests and its code show here.
+This page runs a copy of these rules with real P-256 signatures. It leaves out Android Keystore, key attestation, revoked keys, confirmations, the daily amount limit and the account's habit checks.
+Source and evidence
+Kotlin · Android Keystore · BiometricPrompt · Jetpack Compose
+Open repository 
+in a new tab
+Exhibit 03.1
+What the phone signs
+What the phone signed, field by field. Change any of it and the server refuses the payment.
+Open evidence 
+Exhibit 03.2
+Keys that never leave the device
+Every request is signed by a P-256 key in Android Keystore. The step-up key signs only after biometrics or the screen lock, and the backend reads each key's attestation: where it lives and the device's boot state.
+Open evidence 
+Exhibit 03.3
+Four attacks, all stopped
+The app attacks its own reference backend with the same four moves as the case above, and shows the reason each one was refused.
+Open evidence 
+Exhibit 03.4
+Why each request was accepted or rejected
+Device checks, gate decisions, and the verifier's reasons for accepting or rejecting each request leave a readable local trail.
+Open evidence 
+Open Experience 
+aria-label: Attached evidence window menu
+aria-label: Attached evidence window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+Attached evidence
+Exhibit 03.1
+aria-label: Minimize Attached evidence
+aria-label: Maximize Attached evidence
+aria-label: Close attached evidence
+What to verify
+What the phone signs
+What the phone signed, field by field. Change any of it and the server refuses the payment.
+Source
+Public project screenshot
+Open original image 
+in a new tab
+Actual size
+alt: TrustGate Android, What was sent: who signed the request and when, its one-time code and charge-once key, and the payment's body with the amount

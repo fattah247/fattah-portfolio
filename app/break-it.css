@@ -30,17 +30,17 @@
   --pile-x: 7px; --pile-y: 2px;
   --fan-x: 7px; --fan-y: -7px;
   --late-x: 0px; --late-y: 6px;
-  background: var(--surface);
+  background: var(--scene-desk);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding-block-start: 12px;
 }
-.paper-machine { background: var(--machine); border: 2px solid var(--line-ink); box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 var(--machine-shade); --machine: #c2d4dc; --machine-shade: #8ba6b3; display: grid; gap: 13px; inline-size: calc(100% - 24px); justify-self: center; max-inline-size: 430px; padding: 14px 14px 13px; }
-.paper-screen { align-items: center; background: var(--line-ink); box-shadow: 0 1px 0 #ffffff; color: var(--raised); font: 500 1.0625rem/1.4 var(--font-game), sans-serif; min-block-size: 78px; padding: 10px 14px; text-align: center; text-wrap: balance; }
+.paper-machine { background: var(--machine); border: 2px solid var(--line-ink); box-shadow: inset 2px 2px 0 var(--machine-light), inset -2px -2px 0 var(--machine-shade); display: grid; gap: 13px; inline-size: calc(100% - 24px); justify-self: center; max-inline-size: 430px; padding: 14px 14px 13px; }
+.paper-screen { align-items: center; background: var(--screen); box-shadow: 0 1px 0 var(--machine-light); color: var(--on-screen); font: 500 1.0625rem/1.4 var(--font-game), sans-serif; min-block-size: 78px; padding: 10px 14px; text-align: center; text-wrap: balance; }
 .paper-screen > p { align-content: center; align-self: stretch; display: grid; }
 /* A question covers the sentence for a moment. The sentence stays where it is for a screen reader. */
 .paper-screen > [data-covered] { opacity: 0; }
-.paper-slot { background: var(--line-ink); block-size: 9px; box-shadow: 0 2px 0 #ffffff; inline-size: calc(var(--paper) + 30px); justify-self: center; }
+.paper-slot { background: var(--screen); block-size: 9px; box-shadow: 0 2px 0 var(--machine-light); inline-size: calc(var(--paper) + 30px); justify-self: center; }
 .paper-floor { block-size: calc(var(--paper) * 1.11 + var(--rest) + var(--spare)); clip-path: inset(0); isolation: isolate; position: relative; user-select: none; -webkit-user-select: none; }
 .paper { block-size: calc(var(--paper) * 1.11); inline-size: var(--paper); inset-block-start: var(--rest); inset-inline-start: calc(50% - var(--paper) / 2); position: absolute; }
 .paper[data-movable] { cursor: grab; }
@@ -52,11 +52,11 @@
 .paper text[font-size="15"] { font-size: max(15px, var(--words)); }
 .paper text[data-bad] { fill: var(--adverse-ink); }
 .paper-shade { fill: var(--border); }
-.paper-sheet { fill: #ffffff; stroke: var(--line-ink); stroke-linejoin: round; stroke-width: 2; transition: fill 600ms ease-out; }
+.paper-sheet { fill: var(--sheet); stroke: var(--line-ink); stroke-linejoin: round; stroke-width: 2; transition: fill 600ms ease-out; }
 .paper svg[data-old] .paper-sheet { fill: var(--paper-old); }
 .paper-perforation { stroke: var(--line-ink); stroke-dasharray: 4 4; }
 .paper-signature { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3.2; }
-.paper-patch { fill: #ffffff; stroke: var(--line-ink); stroke-width: 1.5; }
+.paper-patch { fill: var(--sheet); stroke: var(--line-ink); stroke-width: 1.5; }
 .paper-sticker { fill: var(--paper-sticker); stroke: var(--line-ink); stroke-width: 1.5; }
 .paper-stamp rect { fill: none; stroke: var(--confirmed); stroke-width: 4; }
 .paper .paper-stamp text { fill: var(--confirmed); }
@@ -124,7 +124,7 @@ html[data-system-mode="tablet"] .lab-paper { --rest: 14px; }
     }
     html[data-system-mode] .paper-machine { align-self: center; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; inline-size: auto; justify-self: stretch; margin-inline-start: 8px; }
     html[data-system-mode] .paper-screen { min-block-size: 0; }
-    html[data-system-mode] .paper-slot { block-size: auto; box-shadow: 2px 0 0 #ffffff; inline-size: 8px; }
+    html[data-system-mode] .paper-slot { block-size: auto; box-shadow: 2px 0 0 var(--machine-light); inline-size: 8px; }
     html[data-system-mode] .paper { inset-inline-start: 18px; }
   }
   /* Six rows would be too low for a finger here, so the list has two columns. */
@@ -191,6 +191,8 @@ html[data-system-mode] .scenario-frame:not(:has(> .scenario-controls)) .paper-ma
 
 /* The numbers grow from their bottom left corner, and the second caption keeps under its number at both sizes. */
 .lab-compare { --column: max(calc(var(--left) * (1ch - .02em)), calc((var(--caption) + 1.5) * .5625rem / .7 - 1ch - .84em)); font: 600 var(--number)/1.05 var(--font-mono), ui-monospace, monospace; letter-spacing: -.02em; white-space: nowrap; }
+/* A narrow panel lets them grow less, so the second value stays inside. */
+@container lab-technical (max-width: 20.5rem) { .lab-technical[data-phase="answered"] .lab-compare { --grow: .82; } }
 .lab-values { display: grid; justify-items: start; scale: var(--grow); transform-origin: 0 100%; }
 .lab-values > span { display: grid; grid-area: 1 / 1; }
 .lab-values > span + span { translate: calc(var(--column) + .42em); }
@@ -222,7 +224,7 @@ html[data-system-mode] .scenario-frame:not(:has(> .scenario-controls)) .paper-ma
 .lab-whole { white-space: nowrap; }
 
 .lab-foot { align-items: center; display: flex; flex-wrap: wrap; font-size: .9375rem; gap: 4px 20px; justify-content: space-between; margin-block-start: 10px; }
-.lab-foot > :is(a, button) { align-items: center; background: none; border: 0; border-radius: 0; color: var(--accent-deep); cursor: pointer; display: inline-flex; font: inherit; min-block-size: 44px; padding: 0; text-align: start; }
+.lab-foot > :is(a, button) { align-items: center; background: none; border: 0; border-radius: 0; color: var(--accent-deep-ink); cursor: pointer; display: inline-flex; font: inherit; min-block-size: 44px; padding: 0; text-align: start; }
 .lab-foot > :is(a, button) :is(.lab-new, .lab-steady > span:not([class])) { text-decoration: underline; text-underline-offset: 3px; }
 .lab-foot > :is(a, button):hover :is(.lab-new, .lab-steady > span:not([class])) { text-decoration-thickness: 2px; }
 .lab-foot > :is(a, button):active { color: var(--ink); }
@@ -271,7 +273,7 @@ html[data-system-mode] .scenario-frame:not(:has(> .scenario-controls)) .paper-ma
 .lab-rows > li[data-status="passed"] .lab-row-state { color: var(--confirmed); font-weight: 600; }
 .lab-rows > li:is([data-status="idle"], [data-status="unreached"], [data-status="skipped"]) .lab-row-name { color: var(--ink-secondary); }
 /* Stopping a bad request is the server doing its job, so it is cobalt, not red. */
-.lab-rows > li[data-decided] .lab-row-state { color: var(--accent-deep); font-weight: 650; }
+.lab-rows > li[data-decided] .lab-row-state { color: var(--accent-deep-ink); font-weight: 650; }
 @container lab-rows (max-width: 25em) {
   .lab-row-name code { display: block; }
 }
@@ -290,7 +292,7 @@ html[data-system-mode] .scenario-frame:not(:has(> .scenario-controls)) .paper-ma
 /* The last answer steps back while the next one plays. The checks above it are the new run's. */
 .lab-everything[data-last] :is(p, figure, ul, .lab-request .lab-row-name, .lab-request .lab-row-state) { color: var(--ink-secondary); }
 .lab-excerpt .lab-code-line[data-marked] { background: var(--accent-soft); font-weight: 600; }
-.lab-code-link { color: var(--accent-deep); display: inline-block; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.lab-code-link { color: var(--accent-deep-ink); display: inline-block; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
 .lab-code-link svg { block-size: 14px; inline-size: 14px; margin-inline-start: 4px; vertical-align: -2px; }
 
 @media (max-height: 929px) {

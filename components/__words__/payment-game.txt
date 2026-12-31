@@ -1,0 +1,104 @@
+=== Normal payment: Everything goes right
+At the shop | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop | The card company answers. Payflow checks it. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | The card company answers. Payflow checks it. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | The card company answers. Payflow checks it. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | Did the card company sign it? | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | Did the card company sign it? | signed | = | theirs | message | expected | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | Did the card company sign it? | signed | = | theirs | message | expected | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | Is this message new? | signed | = | theirs | message | expected | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | Is this message new? | evt2 | ≠ | evt1 | message | records | Every message has an id. This one is not in the records yet.
+Inside Payflow | Is this message new? | evt2 | ≠ | evt1 | message | records | Every message has an id. This one is not in the records yet.
+Inside Payflow | Is the amount right? | evt2 | ≠ | evt1 | message | records | Every message has an id. This one is not in the records yet.
+Inside Payflow | Is the amount right? | 750,000 | = | 750,000 | order | message | The id is new, so Payflow compares the amounts.
+Inside Payflow | Is the amount right? | 750,000 | = | 750,000 | order | message | The id is new, so Payflow compares the amounts.
+Inside Payflow | Is order 12 still unpaid? | 750,000 | = | 750,000 | order | message | The id is new, so Payflow compares the amounts.
+Inside Payflow | Is order 12 still unpaid? | unpaid | → | paid | order | message | An unpaid order may become paid, so Payflow lets the message change it.
+Inside Payflow | Is order 12 still unpaid? | unpaid | → | paid | order | message | An unpaid order may become paid, so Payflow lets the message change it.
+Inside Payflow | Every check passed. Order 12 is paid. | unpaid | → | paid | order | message | An unpaid order may become paid, so Payflow lets the message change it.
+At the shop | Every check passed. Order 12 is paid. | unpaid | → | paid | before | now | Payflow marks the order paid and writes the money in its books.
+Every check passed. Order 12 is paid.
+The order went from not paid to paid. The card machine says paid and prints a receipt.
+APPLIED
+shouldApplySuccessAndRecordTheProviderTransactionEventAndCaptureJournal
+The card machine only shows how a payment starts. Payflow’s own code begins when the shop’s request comes in. Between these checks Payflow also makes sure that it knows the payment, that it is not on hold, that the currency is right and that the transaction is not used elsewhere. The picture leaves those out. An old message that arrives after the order is paid changes nothing (ProviderWebhookService.java, line 139).
+The same message a second time stops at the second check and changes nothing (ProviderWebhookService.java, line 96).
+=== Paying twice: The card is tapped again
+At the shop | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 1st tap | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 1st tap | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 1st tap | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 1st tap | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 1st tap | The machine gets no answer. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 2nd tap | So the card is tapped again, for the same order. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 2nd tap | So the card is tapped again, for the same order. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop, 2nd tap | So the card is tapped again, for the same order. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | But the first tap had worked. Order 12 is paid. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | But the first tap had worked. Order 12 is paid. | key-12 | → | new | 1st tap | payment | The first tap comes with a key Payflow has not seen, so it makes a payment.
+Inside Payflow | The second tap asks for the same 750,000. | key-12 | → | new | 1st tap | payment | The first tap comes with a key Payflow has not seen, so it makes a payment.
+Inside Payflow | The second tap asks for the same 750,000. | key-12 | ? | key-12 | 2nd tap | records | The second tap comes with a key too. Payflow looks for it in its records.
+Inside Payflow | Order 12 is already paid, so the card is not charged again. | key-12 | = | key-12 | 2nd tap | records | It is the same key, so Payflow gives back the first payment and makes no second one.
+Order 12 is already paid, so the card is not charged again.
+Payments for order 12. First tap, 750,000, paid. Second tap, 750,000, not charged.
+200 OK, Idempotent-Replayed: true
+shouldReturnSamePaymentIntentForSameIdempotencyKey
+This works because the shop sends the same key for the same order. With a new key, Payflow would see a new payment. The card machine is drawn only to show how a payment starts.
+=== Wrong amount: 740,000 instead of 750,000
+At the shop | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop | A customer pays 750,000 for order 12. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop | The card company answers. Payflow checks it. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | The card company answers. Payflow checks it. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | The card company answers. Payflow checks it. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | Did the card company sign it? | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | Did the card company sign it? | signed | = | theirs | message | expected | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | Did the card company sign it? | signed | = | theirs | message | expected | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | Is this message new? | signed | = | theirs | message | expected | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | Is this message new? | evt2 | ≠ | evt1 | message | records | Every message has an id. This one is not in the records yet.
+Inside Payflow | Is this message new? | evt2 | ≠ | evt1 | message | records | Every message has an id. This one is not in the records yet.
+Inside Payflow | Is the amount right? | evt2 | ≠ | evt1 | message | records | Every message has an id. This one is not in the records yet.
+Inside Payflow | Is the amount right? | 750,000 | ? | 740,000 | order | message | The id is new, so Payflow compares the amounts.
+Inside Payflow | The amount is wrong, so a person checks it first. | 750,000 | ≠ | 740,000 | order | message | The amounts differ, so Payflow holds the payment for a person.
+The amount is wrong, so a person checks it first.
+The card company says paid 740,000. The order is 750,000. It is on hold.
+SENT_TO_REVIEW, reason AMOUNT_MISMATCH
+shouldHoldAnInFlightPaymentForAmountMismatch
+Between these checks Payflow also makes sure that it knows the payment, that it is not on hold, that the currency is right and that the transaction is not used elsewhere. The picture leaves those out.
+=== Fake message: Someone says it is paid
+At the shop | Nobody has paid for order 12 yet. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+At the shop | But a message comes in that says it is paid. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | But a message comes in that says it is paid. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | But a message comes in that says it is paid. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | Did the card company sign it? | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Inside Payflow | Did the card company sign it? | expected | ? | signed | signature | message | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | Did the card company sign it? | expected | ? | signed | signature | message | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | The signatures do not match. | expected | ? | signed | signature | message | Payflow works out the signature again with a shared secret key and compares.
+Inside Payflow | It is a fake, so order 12 stays unpaid. | expected | ≠ | forged | signature | message | The signature was not made with the shared secret key, so Payflow refuses the message and saves nothing.
+It is a fake, so order 12 stays unpaid.
+A message says order 12 is paid, 750,000. Its signature is not the card company’s signature on file. It is refused.
+401, INVALID_SIGNATURE
+shouldRejectMissingForgedAndTamperedSignaturesWithoutWritingAnything
+A real signature here is a code worked out from the message and a secret key. The picture draws it as handwriting.
+=== Lost money: It never reaches the bank
+Days later | The card company sends the shop its money. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Days later | The card company sends the shop its money. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Days later | Day 1. It has not reached the shop’s bank. | 750,000 | = | ? | order | message | Payflow waits for the card company’s message about this order.
+Days later | Day 1. It has not reached the shop’s bank. | 747,750 | ? | 0 | sent, after the fee | bank | Payflow waits for the bank’s own statements, two days past the due date.
+Days later | Day 2. Still waiting. | 747,750 | ? | 0 | sent, after the fee | bank | Payflow waits for the bank’s own statements, two days past the due date.
+Days later | Day 3. It should be there by now. | 747,750 | ? | 0 | sent, after the fee | bank | Payflow waits for the bank’s own statements, two days past the due date.
+Days later | The card company says “sent”. The bank got nothing. | 747,750 | ? | 0 | sent, after the fee | bank | Payflow waits for the bank’s own statements, two days past the due date.
+Days later | So the money is lost somewhere in between. | 747,750 | ≠ | 0 | sent, after the fee | bank | The statements are in and the money isn’t, so Payflow reports it missing.
+So the money is lost somewhere in between.
+The card company says it sent 750,000. It never reaches the shop’s bank, which has nothing on day 3. Payflow says 750,000 is missing, ask the shop’s bank.
+BROKEN, reason MISSING_CREDIT
+shouldDeclareACreditMissingOnlyWhenEveryStatementThroughTheWindowHasArrived
+The picture leaves out the card company’s fee. Payflow reports this only after every bank statement up to two days past the due date is in, and gives it to the people who talk to the bank.
+=== Results
+Charged twice
+Charged once
+Says up while visitors wait
+Slow warning after 5 minutes
+Charges 12,500
+Refused, nothing charged

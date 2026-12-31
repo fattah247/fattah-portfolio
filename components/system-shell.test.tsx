@@ -45,7 +45,7 @@ describe("SystemShell", () => {
 
     expect(screen.queryByRole("navigation", { name: "Desktop application menu" })).toBeNull();
     // Status, not launchers: the bar's only controls are the wallpaper's pause and the sound level, beside the clock.
-    expect(within(statusBar).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Pause wallpaper", "Sound: Quiet"]);
+    expect(within(statusBar).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Pause wallpaper", "Appearance: Same as device", "Sound: Quiet"]);
     expect(within(statusBar).getByText("Desktop")).toBeTruthy();
 
     fireEvent.click(taskbar.getByRole("button", { name: /Open Experience\. Not running/i }));
@@ -70,7 +70,7 @@ describe("SystemShell", () => {
 
     const statusBar = screen.getByRole("banner");
     expect(within(statusBar).getByText("Product Links")).toBeTruthy();
-    expect(within(statusBar).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Pause wallpaper", "Sound: Quiet"]);
+    expect(within(statusBar).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Pause wallpaper", "Appearance: Same as device", "Sound: Quiet"]);
   });
 
   it("opens, minimizes, and restores Product Links through one taskbar item", () => {

@@ -1,0 +1,332 @@
+tab: Projects · Muhammad A. Fattah
+Fattah
+Projects
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+Engineering cases
+01 
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02 
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03 
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Close Projects
+aria-label: Phone system navigation
+aria-label: Back
+Back
+aria-label: Home
+Home
+aria-label: Recents
+Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+Projects
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+Engineering cases
+750,000
++750,000
+?
+Payment reliability
+Tap the card twice. Do you pay twice?
+Break the payment
+yourshop.example
+Service observability
+The shop opens slowly. Does anyone notice?
+Break the shop
+1,250
+12,500
+Android device trust
+Change the total after signing. Does it still pass?
+Fool the server
+Side projects
+2 public repos
+ on GitHub
+, opens in a new tab
+aria-label: Side projects
+aria-label: Open Alpha project preview
+Alpha
+About Alpha.
+Go
+Updated Oct 2026
+aria-label: Open Beta project preview
+Beta
+About Beta.
+GitHub repository
+Updated Oct 2026
+aria-label: Open Site project preview
+Site
+About Site.
+Live site
+Since 2021
+
+=== Recents
+tab: Projects · Muhammad A. Fattah
+Fattah
+Recents
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Projects
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Switch to Projects, application is running
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Projects. Active
+Projects
+Active
+Engineering cases
+01 
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02 
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03 
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Close Projects
+aria-label: Phone system navigation
+aria-label: Back
+Back
+aria-label: Home
+Home
+aria-label: Recents
+Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Projects window
+Projects
+aria-label: Minimize Projects
+aria-label: Maximize Projects
+aria-label: Close Projects window
+Engineering cases
+750,000
++750,000
+?
+Payment reliability
+Tap the card twice. Do you pay twice?
+Break the payment
+yourshop.example
+Service observability
+The shop opens slowly. Does anyone notice?
+Break the shop
+1,250
+12,500
+Android device trust
+Change the total after signing. Does it still pass?
+Fool the server
+Side projects
+2 public repos
+ on GitHub
+, opens in a new tab
+aria-label: Side projects
+aria-label: Open Alpha project preview
+Alpha
+About Alpha.
+Go
+Updated Oct 2026
+aria-label: Open Beta project preview
+Beta
+About Beta.
+GitHub repository
+Updated Oct 2026
+aria-label: Open Site project preview
+Site
+About Site.
+Live site
+Since 2021

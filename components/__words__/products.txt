@@ -1,0 +1,190 @@
+tab: 
+Fattah
+Product Links
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Continue
+Product Links
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+aria-label: Applications
+aria-label: Open Projects
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Switch to Products, application is running
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+1 app open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+aria-label: Switch to Product Links. Active
+Product Links
+Active
+Products I use
+7 products
+DAC USB-C FIIO JA11
+Earphone KINERA WYVERN
+iPhone 17 Pro
+MacBook Pro M1
+Mouse Rexus Flow QZ30
+UGREEN charger
+aria-label: Close Product Links
+aria-label: System taskbar
+aria-label: Show desktop
+data-label: Desktop
+aria-label: Open Projects. Not running
+data-label: Projects
+Projects
+Projects
+Not running
+aria-label: Open Experience. Not running
+data-label: Experience
+Experience
+Experience
+Not running
+aria-label: Open Contact. Not running
+data-label: Contact
+Contact
+Contact
+Not running
+aria-label: Switch to Product Links. Active
+data-label: Product Links
+Product Links
+Product Links
+Active
+aria-label: Recents
+data-label: Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+aria-label: Product Links window
+aria-label: Product Links window menu
+aria-label: Product Links window
+Move with arrow keys
+Resize with arrow keys
+Snap left
+Snap right
+Reset position
+Minimize
+Maximize
+Close
+Product Links
+aria-label: Minimize Product Links
+aria-label: Maximize Product Links
+aria-label: Close Product Links window
+Products I use
+Marketplace links are affiliate links.
+aria-label: Product links
+Find a product
+placeholder: Search products
+7 products
+aria-label: Product links
+DAC USB-C FIIO JA11
+aria-label: Buy DAC USB-C FIIO JA11
+aria-label: Open DAC USB-C FIIO JA11 on Shopee, opens in a new tab
+Shopee
+Earphone KINERA WYVERN
+aria-label: Buy Earphone KINERA WYVERN
+aria-label: Open Earphone KINERA WYVERN on Shopee, opens in a new tab
+Shopee
+iPhone 17 Pro
+aria-label: Buy iPhone 17 Pro
+aria-label: Open iPhone 17 Pro on Shopee, opens in a new tab
+Shopee
+MacBook Pro M1
+aria-label: Buy MacBook Pro M1
+aria-label: Open MacBook Pro M1 on Shopee, opens in a new tab
+Shopee
+Mouse Rexus Flow QZ30
+aria-label: Buy Mouse Rexus Flow QZ30
+aria-label: Open Mouse Rexus Flow QZ30 on Shopee, opens in a new tab
+Shopee
+UGREEN charger
+aria-label: Buy UGREEN charger
+aria-label: Open UGREEN charger on Shopee, opens in a new tab
+Shopee
+UGREEN dual-port charger
+aria-label: Buy UGREEN dual-port charger
+aria-label: Open UGREEN dual-port charger on Shopee, opens in a new tab
+Shopee
