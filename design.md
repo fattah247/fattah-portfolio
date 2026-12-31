@@ -145,9 +145,9 @@ The Home screen sits exactly between the status bar and the system bar (`inset` 
 
 - ≤ 43.75rem tall: case covers and the focus line drop; case rows become title rows.
 - ≤ 33.75rem: the clock and case categories drop.
-- ≤ 27rem, or ≤ 19rem wide and ≤ 37.5rem tall: the case list drops (Projects stays in the launcher).
+- ≤ 27rem, or ≤ 19rem wide and ≤ 37.5rem tall: the case list drops (Projects stays in the launcher). A phone drops it sooner where it would push the four apps behind the bar: ≤ 29rem with Continue showing; at ≤ 23rem wide, ≤ 29.25rem, or ≤ 30.75rem with Continue.
 - ≤ 19rem wide: the launcher becomes 2×2 and the identity mark drops.
-- Landscape ≤ 32.5rem tall: identity on the left, launcher on the right. On a phone at least 36rem wide and 19rem tall, the three cases join the left column as title rows and Continue sits under the launcher.
+- Landscape ≤ 32.5rem tall: identity on the left, launcher on the right. A phone window ≤ 34rem wide (split screen, an open keyboard) keeps them under each other instead; when it is too low, Continue gives way first, then the role line. On a phone at least 36rem wide and 19rem tall, the three cases join the left column as title rows and Continue sits under the launcher.
 - Phone ≥ 44rem tall: case rows carry their consequence line. Phone ≤ 32rem tall with Continue showing: the panels close up (targets stay 44px).
 - Phone ≤ 16rem tall (no real phone is: this is a laptop zoomed to 300–400%, or a tiny window): Home shows less instead of scrolling or cutting anything off: the name card with the name alone, and the four apps across the whole width, labels clear of each other. CV and Contact stay a tap away in Experience and Contact, a running app in Recents. Narrower than 19rem as well, the name steps aside so the apps' two rows fit.
 

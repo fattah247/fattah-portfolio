@@ -3315,12 +3315,46 @@ html[data-system-mode="phone"] .system-recents > header { box-sizing: border-box
   html[data-system-mode="phone"] .system-resume-app { align-self: start; }
 }
 
+/* A phone window wider than it is tall but narrow (split screen, an open keyboard) keeps its panels under
+ * each other: half of it is too narrow for four apps. When it is too low for all of them, Continue steps
+ * aside, then the role line. The name and the four apps stay. */
+@container home (orientation: landscape) and (max-height: 32.5rem) and (max-width: 34rem) {
+  html[data-system-mode="phone"] .system-home-screen > .home-layout[data-resume] {
+    align-content: start;
+    grid-template-areas: "identity" "resume" "." "launcher";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    row-gap: 10px;
+  }
+  html[data-system-mode="phone"] .system-home-screen > .home-layout:not([data-resume]) {
+    align-content: start;
+    grid-template-areas: "identity" "work" "." "launcher";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    row-gap: 10px;
+  }
+  html[data-system-mode="phone"] .home-layout[data-resume] .home-work { display: none; }
+}
+@container home (orientation: landscape) and (max-height: 20rem) and (max-width: 34rem) {
+  html[data-system-mode="phone"] .system-home-screen .system-resume-app { display: none !important; }
+}
+@container home (orientation: landscape) and (max-height: 17rem) and (max-width: 34rem) {
+  html[data-system-mode="phone"] .home-identity-copy > p { display: none; }
+}
+@container home (orientation: landscape) and (max-height: 20rem) and (max-width: 19rem) {
+  html[data-system-mode="phone"] .home-identity-actions { display: none; }
+}
+@container home (max-height: 21rem) and (max-width: 19rem) {
+  html[data-system-mode="phone"] .system-home-screen .system-resume-app { display: none !important; }
+}
+
 /* A very short Home (a laptop zoomed to 300-400%, a tiny landscape window) shows less rather than
  * scrolling or cutting things off: the name, the four apps across the whole width with their labels
  * clear of each other, and the bar below. CV and Contact stay a tap away in Experience and Contact,
  * a running app in Recents. Every real phone stays above this height. */
 @container home (max-height: 16rem) {
   html[data-system-mode="phone"] .system-home-screen > .home-layout,
+  html[data-system-mode="phone"] .system-home-screen > .home-layout[data-resume],
   html[data-system-mode="phone"] .system-home-screen > .home-layout:not([data-resume]) {
     align-content: center;
     grid-template-areas: "identity" "launcher";
@@ -3338,6 +3372,19 @@ html[data-system-mode="phone"] .system-recents > header { box-sizing: border-box
 @container home (max-height: 16rem) and (max-width: 19rem) {
   html[data-system-mode="phone"] .system-home-screen .home-identity { display: none !important; }
   html[data-system-mode="phone"] .system-home-screen > .home-layout { grid-template-areas: "launcher" !important; grid-template-rows: auto !important; }
+}
+
+/* A small phone in a browser (an iPhone's window is about 550px tall): where the case list would push the
+ * four apps behind the bar, the list gives way. Continue takes room, so it goes sooner with it. Projects
+ * is one of the apps. */
+@container home (orientation: portrait) and (max-height: 29rem) {
+  html[data-system-mode="phone"] .home-layout[data-resume] .home-work { display: none; }
+}
+@container home (orientation: portrait) and (max-width: 23rem) and (max-height: 30.75rem) {
+  html[data-system-mode="phone"] .home-layout[data-resume] .home-work { display: none; }
+}
+@container home (orientation: portrait) and (max-width: 23rem) and (max-height: 29.25rem) {
+  html[data-system-mode="phone"] .home-layout .home-work { display: none; }
 }
 
 /* The screenshot fills the evidence stage's width; no reserved rows above or below it. */
@@ -3696,6 +3743,10 @@ html .claim-row > div:first-child > span, html .claim-evidence a { font-size: va
   html .github-project-switcher > span { block-size: 1px; clip-path: inset(50%); inline-size: 1px; overflow: hidden; white-space: nowrap; }
   html .github-project-switcher { column-gap: 2px; grid-template-columns: auto 1px auto; justify-content: space-between; }
   html[data-system-mode="phone"] .github-project-preview .github-project-switcher button { gap: 4px !important; padding-inline: clamp(2px, 5vw - 7px, 12px) !important; }
+}
+/* A side project's link key takes two lines where its words don't fit on one. */
+@media (max-width: 279px) {
+  html[data-system-mode="phone"] .github-project-preview .github-project-actions > a { column-gap: 6px; padding-inline: clamp(6px, 10vw - 12px, 14px) !important; white-space: normal; }
 }
 /* The status bar gives way from the right of the name: first the zone, then the name; the keys and the clock stay. */
 @media (max-width: 269px) {
