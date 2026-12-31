@@ -7,6 +7,7 @@ import {
   overlayNode,
   setWorkspaceStackManaged,
   syncWorkspaceStack,
+  watchTraversals,
   workspaceHistory,
   workspaceHistoryStateKey,
   workspaceStackOf,
@@ -122,6 +123,24 @@ describe("phone history stack", () => {
     const event = await back;
     expect(isWorkspaceTraversal(event)).toBe(false);
     expect(here()).toBe("/");
+  });
+
+  it("keeps the levels ahead when Next drops the stack from the entry that Back reached", async () => {
+    const stop = watchTraversals();
+    syncWorkspaceStack([index, payflow]);
+    const entries = window.history.length;
+    let arrival = settled();
+    window.history.back();
+    await arrival;
+    window.history.replaceState({ __NA: true }, "", window.location.href);
+    syncWorkspaceStack([index]);
+    expect(stack()).toEqual(["work:work"]);
+    arrival = settled();
+    window.history.forward();
+    await arrival;
+    expect(here()).toBe("/case/payflow");
+    expect(window.history.length).toBe(entries);
+    stop();
   });
 
   it("writes only refinements of the visible document from components", () => {
