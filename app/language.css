@@ -21,7 +21,7 @@
 .t-text { color: var(--ink-secondary); font-size: var(--size-text); line-height: 1.55; text-wrap: pretty; }
 .t-note { color: var(--ink-secondary); font-size: var(--size-note); line-height: 1.4; }
 
-.blue-key { align-items: center; background: var(--accent-action); border: 1px solid var(--line-ink); box-shadow: var(--bevel-primary); box-sizing: border-box; color: #ffffff; cursor: pointer; display: inline-flex; font: 600 var(--size-text)/1.2 var(--font-body), system-ui, sans-serif; gap: 8px; justify-content: center; min-block-size: 44px; padding: 0 20px; text-align: center; text-decoration: none; }
+.blue-key { align-items: center; background: var(--accent-action); border: 1px solid var(--line-ink); box-shadow: var(--bevel-primary); box-sizing: border-box; color: var(--on-accent); cursor: pointer; display: inline-flex; font: 600 var(--size-text)/1.2 var(--font-body), system-ui, sans-serif; gap: 8px; justify-content: center; min-block-size: 44px; padding: 0 20px; text-align: center; text-decoration: none; }
 .blue-key:hover { background: var(--accent-deep); }
 .blue-key:active { background: var(--accent-deep); box-shadow: var(--bevel-primary-inset); transform: translate(1px, 1px); }
 .quiet-link, .more > summary { align-items: center; background: none; border: 0; color: var(--ink); cursor: pointer; display: inline-flex; font: 400 var(--size-text)/1.2 var(--font-body), system-ui, sans-serif; min-block-size: 44px; padding: 0; text-decoration: underline; text-decoration-color: var(--ink-tertiary); text-underline-offset: 4px; }
@@ -29,7 +29,7 @@
 :is(.blue-key, .quiet-link, .more > summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* A case's picture. Its colours are its own, so high contrast leaves it alone. */
-.picture { --tap-shade: #a9c0cb; background: var(--recessed); border: 1px solid var(--line-ink); box-sizing: border-box; cursor: pointer; display: block; forced-color-adjust: none; overflow: hidden; }
+.picture { --tap-shade: var(--scene-shade); background: var(--scene); border: 1px solid var(--line-ink); box-sizing: border-box; cursor: pointer; display: block; forced-color-adjust: none; overflow: hidden; }
 .picture > svg { aspect-ratio: 560 / 250; block-size: auto; display: block; inline-size: 100%; }
 .picture text { fill: var(--ink); font: 700 30px var(--font-mono), monospace; letter-spacing: -.04em; }
 .picture text[data-tone="uncertain"] { fill: var(--uncertain); }
@@ -109,7 +109,7 @@
 .role[data-now] .t-lead { margin-block: 12px; }
 .role ul { display: grid; gap: var(--near); list-style: square; margin-block: 12px 0; max-inline-size: 40rem; padding-inline-start: 18px; }
 .role li::marker { color: var(--border); }
-.role li a { color: var(--accent-deep); position: relative; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.role li a { color: var(--accent-deep-ink); position: relative; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .role li a:hover { text-decoration-thickness: 2px; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .role li a::after { block-size: 44px; content: ""; inset-block-start: calc(50% - 22px); inset-inline: 0; position: absolute; }
 .role .more > ul { margin-block-start: 0; }

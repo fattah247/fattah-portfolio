@@ -1,0 +1,169 @@
+/* Night: the same windows after dark. Only colours change here; sizes, edges and shadows stay where they
+ * are. Windows are lighter than the desktop, what you read is lighter than what you use, and red, amber,
+ * green and cobalt keep their meanings. Loaded last. The names are defined in design-tokens.css and
+ * environment.css. lib/theme.ts sets data-theme. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Desktop */
+  --shell-ground: #14283a;
+  --shell-ground-deep: #0e1c2a;
+  --shell-ink: #e9eff5;
+  --shell-ink-muted: #b9c6d3;
+
+  /* Surfaces: read (doc, raised) over use (surface) over pressed in (recessed) */
+  --doc: #2a3444;
+  --doc-sunken: #242d3b;
+  --doc-edge: #4a5a6f;
+  --raised: #2f3a4b;
+  --surface: #232c3a;
+  --surface-2: #293342;
+  --recessed: #1b2330;
+  --paper: #232c3a;
+  --paper-raised: #2f3a4b;
+  --paper-recessed: #1b2330;
+  --paper-cool: #293342;
+  --paper-warm: #293342;
+  --glass: #293342;
+  --glass-strong: #293342;
+  --glass-light: #2f3a4b;
+  --glass-light-strong: #2f3a4b;
+  --glass-edge: #55667c;
+
+  /* Ink and lines */
+  --ink: #e9eff5;
+  --ink-secondary: #bac6d3;
+  --ink-tertiary: #a3b1c1;
+  --baseline: #bac6d3;
+  --baseline-wash: #232c3a;
+  --border: #55667c;
+  --rule: #435166;
+  --rule-strong: #6a7c93;
+  --line-ink: #0c1119;
+
+  /* Edges: the light still falls from the top left */
+  --edge-light: #788aa2;
+  --edge-dark: #18202c;
+  --key-light: #8ba4e4;
+  --key-dark: #2a4587;
+  --shade: 4 8 14;
+  --wash: 214 226 240;
+  --accent-wash: 122 152 222;
+  --desktop-wash: 190 212 235;
+  --window-shadow: 3px 3px 0 rgb(var(--shade) / 42%);
+  --window-shadow-active: 4px 4px 0 rgb(var(--shade) / 58%);
+  --object-shadow: 2px 2px 0 rgb(var(--shade) / 48%);
+  --object-shadow-lifted: 4px 4px 0 rgb(var(--shade) / 58%);
+
+  /* Title bars */
+  --title-active: #3c5fae;
+  --title-inactive: #38455a;
+  --title-inactive-ink: #c3ced9;
+
+  /* Cobalt as a fill keeps white words; as words or a line it is lighter */
+  --accent: #4468ba;
+  --accent-action: #4468ba;
+  --accent-deep: #3857a0;
+  --accent-bright: #8ba4e4;
+  --accent-soft: #33466c;
+  --accent-ink: #a9c0f6;
+  --accent-deep-ink: #b4c8f8;
+  --focus: #a9c0f6;
+  --selection: #3a4f7c;
+  --designed: #a9c0f6;
+  --designed-bright: #8ba4e4;
+  --designed-wash: #33466c;
+
+  /* States */
+  --confirmed: #7fd3a0;
+  --confirmed-wash: #1f4a37;
+  --uncertain: #f0bd62;
+  --uncertain-wash: #51401c;
+  --adverse: #dd5a50;
+  --adverse-mark: #ff968b;
+  --adverse-ink: #ffa79d;
+  --adverse-wash: #5b2b2d;
+  --mint: #6fcfc2;
+  --mint-soft: #1d4a48;
+
+  /* Paper in a picture is still paper, with less light on it */
+  --sheet: #e3e9ed;
+  --diagram-line: #5d7189;
+  --screen: #10151e;
+  --on-screen: #e9eff5;
+  --scene: #35475b;
+  --scene-desk: #35475b;
+  --scene-inside: #35475b;
+  --scene-ink: #dbe5ee;
+  --scene-shade: #223040;
+  --scene-shadow: #223040;
+  --machine: #8397a6;
+  --machine-shade: #566a7a;
+  --machine-light: #b6c5cf;
+}
+
+/* Inside a picture or a game everything lies on paper or a lit screen, so there the daytime ink returns. */
+html[data-theme="dark"] :is(.tap-stage, .watch-stage, .paper, .picture, .scenario-drawing, .case-cover, .case-file-sheet) {
+  --ink: #2a2433;
+  --ink-secondary: #3b4859;
+  --line-ink: #171420;
+  --border: #8fa5b1;
+  --raised: #e3e9ed;
+  --surface: #dae2e7;
+  --surface-2: #d5dee4;
+  --recessed: #c9d5dc;
+  --accent: #34559f;
+  --accent-soft: #c3d1ec;
+  --designed: #34559f;
+  --confirmed: #17703c;
+  --uncertain: #7d4b00;
+  --adverse-ink: #a8221a;
+  --adverse-mark: #b52e27;
+  --designed-wash: #c3d1ec;
+  --confirmed-wash: #bfe0c9;
+  --adverse-wash: #f0c9c3;
+  --doc: #e3e9ed;
+}
+
+/* What lies straight on the evening ground needs light of its own. */
+html[data-theme="dark"] .road-dots i { background: #a9c0f6; }
+html[data-theme="dark"] .tap-stage[data-transfer="lost"] .road-dots i { background: #ff968b; }
+html[data-theme="dark"] .road-notice { box-shadow: 3px 3px 0 var(--scene-shadow); }
+html[data-theme="dark"] .tap-stage[data-taps="refused"] .tap-row[data-second] i { background: #b4c3cd; }
+
+/* The waves lie under these words, foam and sparkles too, so each letter has a hard dark edge. */
+html[data-theme="dark"] :is(.desktop-object-copy, .system-launcher-app, .system-recents > header) :is(strong, h1, h2, p) {
+  text-shadow: 1px 0 0 var(--shell-ground-deep), -1px 0 0 var(--shell-ground-deep), 0 1px 0 var(--shell-ground-deep), 0 -1px 0 var(--shell-ground-deep);
+}
+html[data-theme="dark"][data-system-mode="computer"] .desktop-object:is([data-selected="true"], :focus-visible) .desktop-object-copy strong { text-shadow: none; }
+
+/* The night beach has its own still picture, of the same moment and with the same crop. */
+html[data-theme="dark"] .environment-wallpaper { background: var(--shell-ground) url("/wallpaper/waves-wide-night.webp") 45% 50% / cover no-repeat; }
+html[data-theme="dark"] .wallpaper-still { visibility: hidden; }
+@media (orientation: portrait) {
+  html[data-theme="dark"] .environment-wallpaper { background-image: url("/wallpaper/waves-tall-night.webp"); }
+}
+
+/* ------------------------------------------------------------------ The key in the tray
+ * The sound key's twin, and like it a 44px touch area that covers no other. */
+html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-tray .theme-control { margin-inline-end: 12px; }
+/* The date and then the clock make room for a third key: the device shows both already. */
+@media (max-width: 429px) { html[data-system-mode="phone"][data-system-surface="home"] .system-status-date { display: none; } }
+@media (max-width: 743px) { html[data-system-mode="tablet"] .system-status-date { display: none; } }
+@media (max-width: 249px) {
+  html[data-system-mode="phone"] .system-status-bar :is(.system-status, .system-brand) { display: none; }
+  html[data-system-mode="phone"] .system-tray { grid-column: 1 / -1; justify-self: end; }
+}
+/* "Same as device" is long: where the row doesn't fit, the choices stack. */
+@media (max-width: 359px) {
+  html[data-system-mode="phone"] .theme-control .sound-control-keys { grid-template-columns: minmax(0, 1fr); }
+  html[data-system-mode="phone"] .theme-control .sound-control-keys button + button { margin: -1px 0 0; }
+  html[data-system-mode="phone"] .theme-control .sound-control-panel { max-inline-size: calc(100vw - 24px); }
+}
+@media (max-width: 299px) { html[data-system-mode="phone"] .system-status-bar time small { display: none; } }
+@media (min-width: 360px) { .theme-control .sound-control-panel { inline-size: max-content; } }
+/* In Recents these keys are 44px themselves, so they need no wider touch area. */
+html[data-system-mode="phone"] .system-recents > header :is(.sound-control-toggle, .wallpaper-motion)::before { inset: 0; }
+html[data-system-mode="phone"] .system-recents .sound-control-recents + .sound-control-recents { margin-inline-start: 0; }
+/* An open panel lies over the cards, not behind them. */
+html[data-system-mode="phone"] .system-recents > header:has(.sound-control[data-open]) { position: relative; z-index: 30; }

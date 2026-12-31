@@ -121,13 +121,13 @@ const YES = "#a9d8bb", SLOW = "#f2c94c", QUIET = "#6d8594";
 function SmallSite({ broken, x, y }: { broken?: true; x: number; y: number }) {
   return (
     <svg height="34" viewBox="0 0 120 78" width="52" x={x} y={y}>
-      <path d="M0 0H120V78H0Z" fill="#ffffff" />
+      <path d="M0 0H120V78H0Z" fill="var(--sheet)" />
       <path d="M0 0H120V17H0Z" fill="var(--recessed)" />
-      <path d="M22 4H112V13H22Z" fill="#ffffff" stroke="var(--border)" />
+      <path d="M22 4H112V13H22Z" fill="var(--sheet)" stroke="var(--border)" />
       <circle cx="11" cy="8.5" fill="none" r="4" stroke="var(--ink-secondary)" strokeWidth="2" />
       {broken ? <path d="M46 28H66L76 38V70H46ZM55 45V49M67 45V49M54 62Q61 54 68 62" fill="none" stroke="var(--adverse-ink)" strokeLinecap="round" strokeWidth="4" /> : (
         <>
-          {STRIPES.slice(0, 8).map((stripe) => <path d={`M${stripe * 15} 17h15v11a7.5 6 0 0 1 -15 0Z`} fill={stripe % 2 ? "#ffffff" : "var(--accent)"} key={stripe} stroke="var(--accent)" strokeWidth=".8" />)}
+          {STRIPES.slice(0, 8).map((stripe) => <path d={`M${stripe * 15} 17h15v11a7.5 6 0 0 1 -15 0Z`} fill={stripe % 2 ? "var(--sheet)" : "var(--accent)"} key={stripe} stroke="var(--accent)" strokeWidth=".8" />)}
           <image height="38" href="/shop/tee.webp" width="42" x="12" y="34" />
           <image height="38" href="/shop/mug.webp" width="40" x="66" y="34" />
         </>
@@ -144,5 +144,5 @@ export const watchDrawings: Record<WatchMove, ReactNode> = {
   slow: <><SmallSite x={10} y={10} /><circle cx="68" cy="38" fill={SLOW} r="15" stroke="var(--line-ink)" strokeWidth="1.6" /><path d="M68 28V38L75 42" fill="none" stroke="var(--line-ink)" strokeLinecap="round" strokeWidth="2.6" /></>,
   one: <><SmallSite x={0} y={13} /><SmallSite broken x={44} y={13} /></>,
   silent: <><SmallSite x={0} y={13} /><path d="M46 15H94V46H46Z" fill="var(--surface)" stroke={QUIET} strokeDasharray="4 3" strokeWidth="1.4" />{[60, 70, 80].map((x) => <circle cx={x} cy="30.5" fill={QUIET} key={x} r="2.6" />)}</>,
-  down: <><path d="M34 2H62V58H34Z" fill="var(--line-ink)" /><path d="M37 8H59V52H37Z" fill="var(--adverse-ink)" /><path d={noticeSigns.ring} fill="#ffffff" transform="translate(38.4 20.4) scale(.8)" /><path d="M70 20Q77 30 70 40M78 13Q90 30 78 47M26 20Q19 30 26 40M18 13Q6 30 18 47" fill="none" stroke="var(--adverse-ink)" strokeLinecap="round" strokeWidth="3" /></>,
+  down: <><path d="M34 2H62V58H34Z" fill="var(--line-ink)" /><path d="M37 8H59V52H37Z" fill="var(--adverse-ink)" /><path d={noticeSigns.ring} fill="var(--sheet)" transform="translate(38.4 20.4) scale(.8)" /><path d="M70 20Q77 30 70 40M78 13Q90 30 78 47M26 20Q19 30 26 40M18 13Q6 30 18 47" fill="none" stroke="var(--adverse-ink)" strokeLinecap="round" strokeWidth="3" /></>,
 };

@@ -12,6 +12,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { shownTheme } from "../lib/theme";
 import { capabilitiesForWindow, capabilitiesForViewport, initialDeviceCapabilities, type DeviceCapabilities } from "../lib/device-capabilities";
 import type { FrameRect } from "./use-window-frame";
 import { openedApp, setWorkspaceStackManaged } from "../lib/workspace-navigation";
@@ -334,6 +335,9 @@ export function WorkspaceManagerProvider({ children }: { children: ReactNode }) 
       hover?.removeEventListener("change", sync);
     };
   }, []);
+
+  // A page drawn only in the browser, as an unknown case's address is, never runs the first-paint script.
+  useLayoutEffect(() => { document.documentElement.dataset.theme ??= shownTheme(); }, []);
 
   // Layout timing publishes the mode before child passive effects measure mode-dependent CSS.
   // Values are overwritten in place: removing them between commits would let child layout

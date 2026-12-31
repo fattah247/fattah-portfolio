@@ -28,7 +28,7 @@
 
   /* Title bars */
   --title-active: #34559f;
-  --title-active-ink: #ffffff;
+  --title-active-ink: var(--on-accent);
   --title-inactive: #d8e6eb;
   --title-inactive-ink: #3b4859;
 
@@ -53,23 +53,23 @@
   --glass-light: #f8fbfb;
   --glass-light-strong: #f8fbfb;
   --glass-edge: #9db5c1;
-  --glass-edge-light: #ffffff;
+  --glass-edge-light: var(--edge-light);
 
   /* Bevels and hard shadows */
-  --bevel-raised: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9db5c1;
-  --bevel-inset: inset 1px 1px 0 #9db5c1, inset -1px -1px 0 #ffffff;
-  --bevel-primary: inset 1px 1px 0 #5877c2, inset -1px -1px 0 #2a4587;
-  --bevel-primary-inset: inset 1px 1px 0 #2a4587, inset -1px -1px 0 #5877c2;
+  --bevel-raised: inset 1px 1px 0 var(--edge-light), inset -1px -1px 0 var(--edge-dark);
+  --bevel-inset: inset 1px 1px 0 var(--edge-dark), inset -1px -1px 0 var(--edge-light);
+  --bevel-primary: inset 1px 1px 0 var(--key-light), inset -1px -1px 0 var(--key-dark);
+  --bevel-primary-inset: inset 1px 1px 0 var(--key-dark), inset -1px -1px 0 var(--key-light);
 
   --radius-window: 0;
   --radius-tile: 2px;
   --radius-sheet: 2px;
   --radius-control: 2px;
 
-  --window-shadow: 3px 3px 0 rgb(42 36 51 / 18%);
-  --window-shadow-active: 4px 4px 0 rgb(42 36 51 / 28%);
-  --object-shadow: 2px 2px 0 rgb(42 36 51 / 22%);
-  --object-shadow-lifted: 4px 4px 0 rgb(42 36 51 / 28%);
+  --window-shadow: 3px 3px 0 rgb(var(--shade) / 18%);
+  --window-shadow-active: 4px 4px 0 rgb(var(--shade) / 28%);
+  --object-shadow: 2px 2px 0 rgb(var(--shade) / 22%);
+  --object-shadow-lifted: 4px 4px 0 rgb(var(--shade) / 28%);
 
   --focus: #34559f;
   --env-settle: cubic-bezier(.2, .8, .2, 1);
@@ -101,7 +101,7 @@ html[data-system-mode="phone"] {
 }
 
 ::selection {
-  background: rgb(52 85 159 / 26%);
+  background: rgb(var(--accent-wash) / 26%);
 }
 
 html,
@@ -261,7 +261,7 @@ html[data-system-mode="computer"] .desktop-identity-email {
   text-underline-offset: 3px;
 }
 
-html[data-system-mode="computer"] .desktop-identity-email:hover { color: var(--accent-deep); text-decoration-color: currentColor; }
+html[data-system-mode="computer"] .desktop-identity-email:hover { color: var(--accent-deep-ink); text-decoration-color: currentColor; }
 
 html[data-system-mode="computer"] .desktop-board {
   display: block !important;
@@ -319,11 +319,11 @@ html[data-system-mode="computer"] .desktop-object[data-selected="true"] .desktop
 html[data-system-mode="computer"] .desktop-object:focus-visible .desktop-object-copy strong {
   background: var(--accent-deep) !important;
   border-color: var(--line-ink);
-  color: #ffffff !important;
+  color: var(--on-accent) !important;
 }
 
 html[data-system-mode="computer"] .desktop-object[data-selected="true"] :is(.desktop-app-glyph, .case-file-sheet) { filter: brightness(.8); }
-html[data-system-mode="computer"] .desktop-object:focus-visible .desktop-object-copy strong { outline: 1px dotted #ffffff; outline-offset: -3px; }
+html[data-system-mode="computer"] .desktop-object:focus-visible .desktop-object-copy strong { outline: 1px dotted var(--on-accent); outline-offset: -3px; }
 
 html[data-system-mode="computer"] .desktop-app-glyph {
   background: transparent !important;
@@ -412,34 +412,34 @@ svg.case-cover { aspect-ratio: 240 / 150; block-size: auto; container: case-cove
 @container case-cover (width < 270px) {
   .case-cover text { display: none; }
 }
-.case-cover-ground { fill: #ffffff; }
+.case-cover-ground { fill: var(--sheet); }
 .case-cover-label { fill: var(--language); font: 500 9px var(--font-mono), monospace; letter-spacing: .04em; }
 .case-cover-note { fill: var(--ink); font: 600 10px var(--font-mono), monospace; }
-.case-cover-rule { stroke: #d6e6f3; stroke-width: 1; }
-.case-cover-flow { fill: none; stroke: #5d7189; stroke-width: 1.6; }
+.case-cover-rule { stroke: var(--diagram-rule); stroke-width: 1; }
+.case-cover-flow { fill: none; stroke: var(--diagram-line); stroke-width: 1.6; }
 .case-cover-flow-repeat { stroke: var(--uncertain); stroke-dasharray: 4 3; }
 .case-cover-flow-designed { stroke: var(--designed); stroke-width: 2; }
-.case-cover-arrow { fill: none; stroke: #5d7189; stroke-width: 1.6; }
-.case-cover-event { fill: #fff; stroke: #5d7189; stroke-width: 1.2; }
+.case-cover-arrow { fill: none; stroke: var(--diagram-line); stroke-width: 1.6; }
+.case-cover-event { fill: var(--sheet); stroke: var(--diagram-line); stroke-width: 1.2; }
 .case-cover-event-repeat { stroke: var(--uncertain); }
 .case-cover-event-text { fill: var(--ink); font: 600 9px var(--font-mono), monospace; }
-.case-cover-stop { stroke: var(--adverse); stroke-width: 2.4; }
+.case-cover-stop { stroke: var(--adverse-mark); stroke-width: 2.4; }
 .case-cover-boundary { fill: var(--designed-wash); stroke: var(--designed); stroke-width: 1.4; }
 .case-cover-state { fill: var(--confirmed-wash); stroke: var(--confirmed); stroke-width: 1.4; }
 .case-cover-state-text { fill: var(--confirmed); font: 700 10px var(--font-mono), monospace; }
 .case-cover-threshold { stroke: var(--uncertain); stroke-dasharray: 5 4; stroke-width: 1.2; }
 .case-cover-threshold-label { fill: var(--uncertain); }
-.case-cover-trace { fill: none; stroke: var(--adverse); stroke-linejoin: round; stroke-width: 2.4; }
-.case-cover-breach { fill: #fff; stroke: var(--adverse); stroke-width: 2; }
+.case-cover-trace { fill: none; stroke: var(--adverse-mark); stroke-linejoin: round; stroke-width: 2.4; }
+.case-cover-breach { fill: var(--sheet); stroke: var(--adverse-mark); stroke-width: 2; }
 .case-cover-health { stroke: var(--confirmed); stroke-width: 2.4; }
 .case-cover-health-text { fill: var(--confirmed); font: 700 9px var(--font-mono), monospace; }
-.case-cover-phone { fill: #fff; stroke: #5d7189; stroke-width: 3; }
-.case-cover-paper { fill: #fff; stroke: #5d7189; stroke-linejoin: round; stroke-width: 1.6; }
+.case-cover-phone { fill: var(--sheet); stroke: var(--diagram-line); stroke-width: 3; }
+.case-cover-paper { fill: var(--sheet); stroke: var(--diagram-line); stroke-linejoin: round; stroke-width: 1.6; }
 .case-cover-amount { fill: var(--ink); font: 600 9.5px var(--font-mono), monospace; }
 .case-cover-amount-changed { fill: var(--adverse-ink); }
-.case-cover-changed { fill: var(--adverse-wash); stroke: var(--adverse); stroke-width: 2; }
+.case-cover-changed { fill: var(--adverse-wash); stroke: var(--adverse-mark); stroke-width: 2; }
 .case-cover-signature { fill: none; stroke: var(--designed); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; }
-.case-cover-cross { fill: none; stroke: var(--adverse); stroke-width: 5.5; }
+.case-cover-cross { fill: none; stroke: var(--adverse-mark); stroke-width: 5.5; }
 
 @container case-cover (270px <= width < 320px) {
   .case-cover text { font-size: 10.7px; letter-spacing: -.02em; }
@@ -457,7 +457,7 @@ html[data-system-mode="computer"] .desktop-taskbar {
   border-radius: 0 !important;
   border-top: 1px solid var(--line-ink) !important;
   bottom: 0 !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
+  box-shadow: inset 0 1px 0 var(--edge-light) !important;
   display: flex !important;
   gap: 6px !important;
   height: var(--os-taskbar) !important;
@@ -473,7 +473,7 @@ html[data-system-mode="computer"] .desktop-taskbar {
 
 html[data-system-mode="computer"] .desktop-taskbar .taskbar-apps {
   border-inline: 1px solid var(--border);
-  box-shadow: inset 1px 0 0 #ffffff;
+  box-shadow: inset 1px 0 0 var(--edge-light);
   display: flex !important;
   flex: 1 1 auto;
   gap: 4px !important;
@@ -667,7 +667,7 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  color: var(--line-ink) !important;
+  color: var(--ink) !important;
 }
 
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control) > span,
@@ -678,7 +678,7 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-mana
   border: 1px solid var(--line-ink) !important;
   border-radius: 0 !important;
   box-shadow: var(--bevel-raised) !important;
-  color: var(--line-ink) !important;
+  color: var(--ink) !important;
   display: inline-flex !important;
   inline-size: 20px !important;
   justify-content: center;
@@ -687,7 +687,7 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-mana
 
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action):is(:hover, :focus-visible) > span {
   background: var(--adverse) !important;
-  color: #ffffff !important;
+  color: var(--on-accent) !important;
 }
 
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):active > span,
@@ -714,10 +714,10 @@ html[data-system-mode="computer"] .window-management-options {
 }
 
 html[data-system-mode="computer"] .window-management-options button { border-radius: 0 !important; color: var(--ink) !important; font: var(--type-label) !important; }
-html[data-system-mode="computer"] .window-management-options button:hover { background: var(--accent-deep) !important; color: #ffffff !important; }
+html[data-system-mode="computer"] .window-management-options button:hover { background: var(--accent-deep) !important; color: var(--on-accent) !important; }
 
 html[data-system-mode="computer"] .window-snap-preview {
-  background: rgb(52 85 159 / 14%) !important;
+  background: rgb(var(--accent-wash) / 14%) !important;
   border: 2px dashed var(--accent-deep) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -825,7 +825,7 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
   transition: background var(--duration-micro) ease;
 }
 
-.github-projects-index .github-project-list .github-project-row:hover { background: rgb(42 36 51 / 4%) !important; }
+.github-projects-index .github-project-list .github-project-row:hover { background: rgb(var(--wash) / 4%) !important; }
 .github-projects-index .github-project-list .github-project-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .github-projects-index .github-project-list .github-project-row > strong {
@@ -977,7 +977,7 @@ html[data-system-mode="tablet"] .portfolio-window,
 html[data-system-mode="tablet"] .contact-window,
 html[data-system-mode="tablet"] .evidence-sheet {
   background: var(--doc) !important;
-  border: 1px solid rgb(42 36 51 / 40%) !important;
+  border: 1px solid rgb(var(--wash) / 40%) !important;
   border-radius: 2px!important;
   box-shadow: var(--window-shadow) !important;
   overflow: hidden;
@@ -986,14 +986,14 @@ html[data-system-mode="tablet"] .evidence-sheet {
 html[data-system-mode="tablet"] .portfolio-window[data-window-state="active"],
 html[data-system-mode="tablet"] .contact-window[data-window-state="active"],
 html[data-system-mode="tablet"] .evidence-sheet[data-window-state="active"] {
-  border-color: rgb(42 36 51 / 55%) !important;
+  border-color: rgb(var(--wash) / 55%) !important;
   box-shadow: var(--window-shadow-active) !important;
 }
 
 html[data-system-mode="tablet"] .portfolio-window > .window-chrome,
 html[data-system-mode="tablet"] .contact-window > .window-chrome {
   background: var(--title-active) !important;
-  border-bottom: 1px solid rgb(42 36 51 / 12%) !important;
+  border-bottom: 1px solid rgb(var(--wash) / 12%) !important;
 }
 
 html[data-system-mode="tablet"] .portfolio-window[data-window-state="clear"] > .window-chrome {
@@ -1010,7 +1010,7 @@ html[data-system-mode="tablet"] .case-close-action > span {
   border: 1px solid var(--line-ink) !important;
   border-radius: 0 !important;
   box-shadow: var(--bevel-raised) !important;
-  color: var(--line-ink) !important;
+  color: var(--ink) !important;
   display: inline-flex !important;
   inline-size: 28px !important;
   justify-content: center;
@@ -1037,7 +1037,7 @@ html[data-system-mode="tablet"] .case-close-action {
 
 .workspace-experience-window .experience-glimpse-link {
   align-items: center;
-  color: var(--accent-deep);
+  color: var(--accent-deep-ink);
   display: inline-flex;
   font: 600 var(--size-text)/1.3 var(--font-body), sans-serif;
   gap: 6px;
@@ -1251,7 +1251,7 @@ html[data-system-mode="phone"] .contact-window > .window-chrome:not(:has(.window
 .contact-directory-action.is-primary {
   background: var(--accent-action) !important;
   border-color: var(--line-ink) !important;
-  color: #ffffff !important;
+  color: var(--on-accent) !important;
 }
 
 @container (max-width: 520px) {
@@ -1439,7 +1439,7 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
   width: auto !important;
 }
 
-.product-marketplace-link:hover { background: rgb(42 36 51 / 5%) !important; border-color: var(--doc-edge) !important; }
+.product-marketplace-link:hover { background: rgb(var(--wash) / 5%) !important; border-color: var(--doc-edge) !important; }
 .product-marketplace-link .marketplace-mark { block-size: 18px; fill: none; inline-size: 18px; stroke: currentColor; stroke-width: 1.6; }
 .product-marketplace-link b { display: inline-flex; }
 
@@ -1474,7 +1474,7 @@ html[data-system-mode="computer"] .desktop-object:active .desktop-app-glyph {
   transform: none !important;
 }
 
-html[data-system-mode="computer"] .desktop-object:active { background: rgb(42 36 51 / 5%); }
+html[data-system-mode="computer"] .desktop-object:active { background: rgb(var(--wash) / 5%); }
 html[data-system-mode="computer"] .desktop-object[data-dragging="true"] { background: transparent !important; z-index: 5; }
 
 /* ------------------------------------------------- Windows on springs */
@@ -1500,7 +1500,7 @@ html[data-system-mode] [data-closing-copy][data-closing-copy] { animation: none 
 /* The item chosen in a window menu blinks once, then the menu closes and the action runs: the menu
  * confirms the choice on its way out instead of animating on its way in. */
 .window-management-options button[data-chosen] { animation: menu-chosen 120ms steps(2, end); }
-@keyframes menu-chosen { 0%, 100% { background: var(--accent); color: #ffffff; } 50% { background: transparent; color: inherit; } }
+@keyframes menu-chosen { 0%, 100% { background: var(--accent); color: var(--on-accent); } 50% { background: transparent; color: inherit; } }
 
 /* ------------------------------------------------- Minimize into the dock */
 
@@ -1638,7 +1638,7 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
   transition: border-color var(--duration-micro) ease, box-shadow 240ms var(--env-settle);
 }
 
-.selected-work-window .evidence-card:hover { border-color: var(--doc-edge) !important; box-shadow: 3px 3px 0 rgb(42 36 51 / 22%); }
+.selected-work-window .evidence-card:hover { border-color: var(--doc-edge) !important; box-shadow: 3px 3px 0 rgb(var(--shade) / 22%); }
 .selected-work-window .evidence-thumb { background: var(--shell-ground-deep) !important; }
 
 .selected-work-window .evidence-number {
@@ -1654,7 +1654,7 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
   text-transform: none !important;
 }
 
-.selected-work-window .evidence-view { color: var(--accent-deep) !important; font-size: var(--size-note) !important; font-weight: 600; }
+.selected-work-window .evidence-view { color: var(--accent-deep-ink) !important; font-size: var(--size-note) !important; font-weight: 600; }
 
 .selected-work-window .evidence-intro h2 {
   font-size: var(--size-heading) !important;
@@ -1687,8 +1687,8 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 }
 
 .evidence-zoom {
-  background: rgb(42 36 51 / 7%);
-  border: 1px solid rgb(42 36 51 / 13%);
+  background: rgb(var(--wash) / 7%);
+  border: 1px solid rgb(var(--wash) / 13%);
   border-radius: var(--radius-control);
   color: var(--shell-ink);
   cursor: pointer;
@@ -1699,7 +1699,7 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 }
 
 .evidence-zoom::after { content: ""; inset: -2px; position: absolute; }
-.evidence-zoom[aria-pressed="true"] { background: rgb(52 85 159 / 24%); border-color: rgb(52 85 159 / 60%); }
+.evidence-zoom[aria-pressed="true"] { background: rgb(var(--accent-wash) / 24%); border-color: rgb(var(--accent-wash) / 60%); }
 .evidence-zoom:disabled { cursor: not-allowed; opacity: .5; }
 
 .evidence-image-wrap {
@@ -1762,7 +1762,7 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
   color: var(--ink) !important;
 }
 
-.evidence-sheet .evidence-focus-label { color: var(--accent) !important; }
+.evidence-sheet .evidence-focus-label { color: var(--accent-ink) !important; }
 
 /* Type floor for system chrome and metadata. */
 .system-status-bar time small { font-size: .75rem !important; }
@@ -1820,7 +1820,7 @@ html[data-system-mode="computer"] .evidence-sheet[data-snap] {
   background: var(--shell-ground-deep) !important;
   border: 1px solid var(--doc-edge) !important;
   border-radius: var(--radius-tile);
-  box-shadow: 3px 3px 0 rgb(42 36 51 / 22%);
+  box-shadow: 3px 3px 0 rgb(var(--shade) / 22%);
 }
 
 .github-project-image-fallback {
@@ -1889,7 +1889,7 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
 .evidence-route-window .claim-row p { color: var(--ink-secondary); font-size: .9375rem; }
 
 .evidence-route-window .claim-row > div > span {
-  color: var(--accent-deep) !important;
+  color: var(--accent-deep-ink) !important;
   font-family: var(--font-mono), monospace;
   font-size: .8rem !important;
 }
@@ -1902,7 +1902,7 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
   .evidence-route-window .claim-evidence { margin-block-start: 14px; }
 }
 
-.evidence-route-window .claim-evidence a { color: var(--accent-deep) !important; }
+.evidence-route-window .claim-evidence a { color: var(--accent-deep-ink) !important; }
 /* The link keeps its line; its pointer target still reaches 24 px (WCAG 2.5.8). */
 .claim-evidence a { position: relative; }
 .claim-evidence a::before { content: ""; inset-block: min(0px, calc(50% - 12px)); inset-inline: 0; position: absolute; }
@@ -1928,7 +1928,7 @@ svg.app-icon {
 }
 
 /* The painted portrait, in a white mount like a small print. */
-.owner-mark { background: #ffffff; border: 1px solid var(--line-ink); box-sizing: border-box; flex: none; object-fit: cover; padding: 2px; }
+.owner-mark { background: var(--sheet); border: 1px solid var(--line-ink); box-sizing: border-box; flex: none; object-fit: cover; padding: 2px; }
 
 /* ------------------------------------------------------------ Type authority */
 
@@ -1988,19 +1988,19 @@ body { font-feature-settings: "kern" 1; text-rendering: optimizeLegibility; }
 /* Selected shortcut: a soft tile behind the icon and an accent pill behind the label, the
  * familiar desktop selection. Hover only brightens; it never moves the icon. */
 html[data-system-mode="computer"] .desktop-object { cursor: pointer; }
-html[data-system-mode="computer"] .desktop-object:hover { background: rgb(255 255 255 / 34%); }
-html[data-system-mode="computer"] .desktop-object:focus-visible { background: rgb(255 255 255 / 34%); box-shadow: 0 0 0 2px var(--focus) !important; }
+html[data-system-mode="computer"] .desktop-object:hover { background: rgb(var(--desktop-wash) / 34%); }
+html[data-system-mode="computer"] .desktop-object:focus-visible { background: rgb(var(--desktop-wash) / 34%); box-shadow: 0 0 0 2px var(--focus) !important; }
 
-html[data-system-mode="computer"] .desktop-object[data-selected="true"] { background: rgb(52 85 159 / 18%); }
+html[data-system-mode="computer"] .desktop-object[data-selected="true"] { background: rgb(var(--accent-wash) / 18%); }
 
 html[data-system-mode="computer"] .desktop-object[data-selected="true"] .desktop-object-copy strong {
   background: var(--accent-action);
   border-radius: 2px;
-  color: #ffffff !important;
+  color: var(--on-accent) !important;
 }
 
 html[data-system-mode="computer"] .desktop-object .desktop-object-copy strong { padding: 1px 6px; }
-html[data-system-mode="computer"] .desktop-object:focus-visible .desktop-object-copy strong { background: var(--accent-action); color: #fff !important; }
+html[data-system-mode="computer"] .desktop-object:focus-visible .desktop-object-copy strong { background: var(--accent-action); color: var(--on-accent) !important; }
 
 /* Snap previews match the frames they produce: below the status bar, above the dock. */
 html[data-system-mode="computer"] .window-snap-preview[data-edge="left"] { inset: 46px calc(50% + 6px) var(--os-taskbar) 12px !important; }
@@ -2039,7 +2039,7 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
   align-items: baseline;
   background: var(--title-inactive);
   border-bottom: 1px solid var(--line-ink);
-  box-shadow: inset 1px 1px 0 #ffffff;
+  box-shadow: inset 1px 1px 0 var(--edge-light);
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
@@ -2078,7 +2078,7 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
 }
 .instrument-technical i { background: var(--raised); block-size: 8px; border: 1px solid var(--line-ink); flex: none; inline-size: 8px; }
 .instrument-technical:hover { background: var(--surface-2); }
-.instrument-technical[aria-pressed="true"] { background: var(--accent-soft); box-shadow: var(--bevel-inset); color: var(--accent-deep); font-weight: 600; }
+.instrument-technical[aria-pressed="true"] { background: var(--accent-soft); box-shadow: var(--bevel-inset); color: var(--accent-deep-ink); font-weight: 600; }
 .instrument-technical[aria-pressed="true"] i { background: var(--accent); }
 .instrument-technical:active { background: var(--recessed); box-shadow: var(--bevel-inset); }
 .instrument-technical:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -2285,7 +2285,7 @@ html[data-system-mode="computer"] .system-home-screen { display: none !important
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--accent-deep);
+  color: var(--accent-deep-ink);
   cursor: pointer;
   display: inline-flex;
   font: var(--type-system);
@@ -2317,7 +2317,7 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .home-work-head
 }
 
 .home-case:active { background: var(--accent-soft); }
-.home-case .case-cover { background: #ffffff; block-size: auto; border: 1px solid var(--border); display: block; inline-size: 72px; }
+.home-case .case-cover { background: var(--sheet); block-size: auto; border: 1px solid var(--border); display: block; inline-size: 72px; }
 .home-case-copy { display: grid; gap: 2px; min-inline-size: 0; }
 .home-case-copy small { color: var(--ink-secondary); font: var(--type-caption) !important; }
 .home-case-copy strong { font: 600 .92rem/1.25 var(--font-body), sans-serif; }
@@ -2569,7 +2569,7 @@ html[data-system-mode="phone"] .phone-system-navigation {
   align-items: stretch !important;
   background: var(--surface-2) !important;
   border-top: 1px solid var(--line-ink) !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
+  box-shadow: inset 0 1px 0 var(--edge-light) !important;
   box-sizing: border-box !important;
   overflow: clip !important;
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
@@ -2609,7 +2609,7 @@ html[data-system-mode="tablet"] nav.tablet-shelf {
   border-radius: 0 !important;
   border-top: 1px solid var(--line-ink) !important;
   bottom: 0 !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
+  box-shadow: inset 0 1px 0 var(--edge-light) !important;
   box-sizing: border-box;
   display: flex !important;
   gap: 0 !important;
@@ -2624,7 +2624,7 @@ html[data-system-mode="tablet"] nav.tablet-shelf {
 }
 
 .tablet-shelf-group { align-items: stretch; display: flex; gap: 4px; padding-inline: 8px; }
-.tablet-shelf-group + .tablet-shelf-group { border-inline-start: 1px solid var(--border); box-shadow: inset 1px 0 0 #ffffff; }
+.tablet-shelf-group + .tablet-shelf-group { border-inline-start: 1px solid var(--border); box-shadow: inset 1px 0 0 var(--edge-light); }
 
 html[data-system-mode="tablet"] nav.tablet-shelf button {
   align-content: center;
@@ -2754,7 +2754,7 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-recents
 .recent-preview b { font: 600 .95rem/1.3 var(--font-body), sans-serif; }
 .recent-preview span { color: var(--ink-secondary); font: var(--type-label); }
 .recent-preview-index b { border-top: 1px solid var(--rule); font-size: .86rem; padding-top: 6px; }
-.recent-preview-case .case-cover { background: #ffffff; border: 1px solid var(--border); inline-size: 100%; }
+.recent-preview-case .case-cover { background: var(--sheet); border: 1px solid var(--border); inline-size: 100%; }
 .recent-preview ol,
 .recent-preview ul { display: grid; gap: 8px; list-style: none; margin: 4px 0 0; padding: 0; }
 .recent-preview-dossier li { border-top: 1px solid var(--rule); display: grid; gap: 2px; padding-top: 6px; }
@@ -2784,17 +2784,17 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-recents
   border: 1px solid var(--line-ink);
   box-shadow: var(--bevel-raised);
   box-sizing: border-box;
-  color: var(--line-ink);
+  color: var(--ink);
   display: grid;
   inline-size: 20px;
   padding: 1px;
   place-items: center;
 }
 
-.system-recent-close:is(:hover, :focus-visible) > span { background: var(--adverse); color: #ffffff; }
+.system-recent-close:is(:hover, :focus-visible) > span { background: var(--adverse); color: var(--on-accent); }
 .system-recent-close:active > span { background: var(--recessed); box-shadow: var(--bevel-inset); }
 .system-recent-close:focus-visible { outline: 2px solid var(--ink) !important; outline-offset: -8px; }
-.system-recent-card[data-current="true"] .system-recent-close:focus-visible { outline-color: #ffffff !important; }
+.system-recent-card[data-current="true"] .system-recent-close:focus-visible { outline-color: var(--on-accent) !important; }
 .system-recent-close svg { block-size: 16px; inline-size: 16px; }
 
 html[data-system-mode="phone"] .system-recents-list {
@@ -2842,7 +2842,7 @@ html[data-system-mode="phone"] .system-recents-list::-webkit-scrollbar { display
   border: 1px solid var(--line-ink) !important;
   border-radius: var(--radius-control) !important;
   box-shadow: var(--bevel-primary) !important;
-  color: #ffffff !important;
+  color: var(--on-accent) !important;
   cursor: pointer;
   display: inline-flex;
   font: var(--type-button) !important;
@@ -2970,7 +2970,7 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-comp
 
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action svg { block-size: 18px; fill: none; inline-size: 18px; stroke: currentColor; stroke-width: 2; }
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:active { background: var(--recessed) !important; box-shadow: var(--bevel-inset) !important; transform: translate(1px, 1px); }
-html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:focus-visible { outline: 2px solid #ffffff !important; outline-offset: 2px; }
+html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:focus-visible { outline: 2px solid var(--on-accent) !important; outline-offset: 2px; }
 /* On a computer it is as low as the window's other keys, and answers a little outside its edge. */
 html[data-system-mode="computer"] .window-compact-back-action { block-size: 24px; cursor: default; font: var(--type-system) !important; margin-inline-end: 10px; min-block-size: 24px; padding: 0 8px 0 4px !important; position: relative; }
 html[data-system-mode="computer"] .window-compact-back-action::before { content: ""; inset: -6px -4px; position: absolute; }
@@ -3100,7 +3100,7 @@ html[data-system-mode="phone"][data-system-surface="home"] .system-status-date {
 .home-case-number { display: none; }
 
 html[data-system-mode="phone"] .home-case-number {
-  color: var(--accent-deep);
+  color: var(--accent-deep-ink);
   display: block;
   font: 500 .8rem/1.3 var(--font-mono), monospace;
   font-variant-numeric: tabular-nums;
@@ -3151,8 +3151,8 @@ html[data-system-mode="computer"] .window-management-menu > summary > svg.app-ic
 [data-window-state="active"] > .window-chrome .window-management-menu:not([open]) > summary > svg.app-icon > path,
 .system-recent-card[data-current="true"] .system-recent-preview-bar .app-icon > path { color: var(--title-active-ink); }
 
-html[data-system-mode="computer"] .window-management-menu > summary:hover { background: rgb(255 255 255 / 14%); }
-[data-window-state="active"] > .window-chrome .window-management-menu > summary:hover { background: rgb(255 255 255 / 14%); }
+html[data-system-mode="computer"] .window-management-menu > summary:hover { background: rgb(var(--title-wash) / 14%); }
+[data-window-state="active"] > .window-chrome .window-management-menu > summary:hover { background: rgb(var(--title-wash) / 14%); }
 html[data-system-mode="computer"] .window-management-menu[open] > summary {
   background: var(--recessed) !important;
   border-color: var(--line-ink);
@@ -3174,7 +3174,7 @@ html[data-system-mode="computer"] .window-management-options button {
 html[data-system-mode="computer"] .window-management-options hr {
   border: 0;
   border-top: 1px solid var(--border);
-  box-shadow: 0 1px 0 #ffffff;
+  box-shadow: 0 1px 0 var(--edge-light);
   margin: 2px 4px;
 }
 
@@ -3272,7 +3272,7 @@ html[data-system-mode="phone"] .system-recent-preview { block-size: 100%; box-si
 html[data-system-mode="phone"] .recent-preview { gap: 8px; padding: 14px; }
 html[data-system-mode="phone"] .recent-preview-case > span { color: var(--ink-secondary); font: var(--type-label); }
 html[data-system-mode="phone"] .recent-preview-index b { font-size: .92rem; }
-html[data-system-mode="phone"] .recent-preview-index b > span { color: var(--accent-deep); font: 500 .8rem/1 var(--font-mono), monospace; }
+html[data-system-mode="phone"] .recent-preview-index b > span { color: var(--accent-deep-ink); font: 500 .8rem/1 var(--font-mono), monospace; }
 /* A phone's Recents card is tall: the case list carries each case's consequence, as the app's own first screen does. */
 html[data-system-mode="phone"] .recent-preview-index .recent-preview-line { color: var(--ink-secondary); font: 400 .82rem/1.35 var(--font-body), sans-serif; margin-top: -4px; }
 html[data-system-mode="phone"] .recent-preview-catalog li { border-top: 1px solid var(--rule); font: var(--type-label); padding-top: 6px; }
@@ -3446,7 +3446,7 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-tray .w
 .sound-control-panel {
   background: var(--raised);
   border: 1px solid var(--line-ink);
-  box-shadow: 3px 3px 0 rgb(42 36 51 / 28%);
+  box-shadow: 3px 3px 0 rgb(var(--shade) / 28%);
   display: grid;
   gap: 6px;
   padding: 8px 10px 10px;
@@ -3473,7 +3473,7 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-tray .w
 .sound-control-keys button + button { margin-left: -1px; }
 .sound-control-keys button::before { background: var(--raised); border: 1px solid var(--line-ink); content: ""; flex: none; height: 8px; width: 8px; }
 .sound-control-keys button:hover { background: var(--surface-2) !important; }
-.sound-control-keys button[aria-pressed="true"] { background: var(--accent-soft) !important; box-shadow: var(--bevel-inset); color: var(--accent-deep) !important; font-weight: 600 !important; }
+.sound-control-keys button[aria-pressed="true"] { background: var(--accent-soft) !important; box-shadow: var(--bevel-inset); color: var(--accent-deep-ink) !important; font-weight: 600 !important; }
 .sound-control-keys button[aria-pressed="true"]::before { background: var(--accent); }
 .sound-control-keys button:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-keys button { min-height: 44px; }
@@ -3490,10 +3490,10 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-
 
 /* Lift: what is held casts a longer, lighter hard shadow down-right and rises a little up-left,
  * by the film's light rule (one key light from the upper left). It returns to rest on release. */
-:root { --lift-shadow: 7px 10px 0 rgb(42 36 51 / 20%); --lift-shadow-small: 5px 7px 0 rgb(42 36 51 / 20%); }
+:root { --lift-shadow: 7px 10px 0 rgb(var(--shade) / 20%); --lift-shadow-small: 5px 7px 0 rgb(var(--shade) / 20%); }
 html[data-system-mode="computer"] :is(.portfolio-window, .selected-work-window, .contact-window, .evidence-sheet)[data-dragging="true"] { box-shadow: var(--lift-shadow) !important; translate: -1px -2px; }
 html[data-system-mode="computer"] .desktop-object[data-dragging="true"] .case-file-sheet { box-shadow: var(--lift-shadow-small) !important; translate: -1px -2px; }
-html[data-system-mode="computer"] .desktop-object[data-dragging="true"] .desktop-app-glyph { filter: drop-shadow(3px 4px 0 rgb(42 36 51 / 22%)); translate: -1px -2px; }
+html[data-system-mode="computer"] .desktop-object[data-dragging="true"] .desktop-app-glyph { filter: drop-shadow(3px 4px 0 rgb(var(--shade) / 22%)); translate: -1px -2px; }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-system-mode="computer"] :is(.portfolio-window, .selected-work-window, .contact-window, .evidence-sheet)[data-dragging="true"],
@@ -3515,7 +3515,7 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-
  * `stroke` colour the glyph instead. */
 html[data-system-mode="computer"] :is(.taskbar-home, .taskbar-overview) svg.pixel-glyph { color: var(--shell-ink); }
 html[data-system-mode="phone"] .phone-system-navigation button svg.pixel-glyph { color: var(--shell-ink); }
-html[data-system-mode="phone"] .phone-system-navigation button[data-active="true"] svg.pixel-glyph { color: var(--accent-deep); }
+html[data-system-mode="phone"] .phone-system-navigation button[data-active="true"] svg.pixel-glyph { color: var(--accent-deep-ink); }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.phone-system-navigation, nav.tablet-shelf) button:disabled svg.pixel-glyph { color: var(--border); }
 
 @media (forced-colors: active) {

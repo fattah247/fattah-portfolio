@@ -24,6 +24,7 @@ import "./scenarios.css";
 import "./pay-tap.css";
 import "./shop-watch.css";
 import "./language.css";
+import "./night.css";
 
 export const metadata: Metadata = {
   ...pageMetadata({ description: siteDescription }),
