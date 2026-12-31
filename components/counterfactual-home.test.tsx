@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, type ComponentProps, type ReactElement } from "react";
+import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CounterfactualHome } from "./counterfactual-home";
@@ -921,6 +922,142 @@ describe("CounterfactualHome", () => {
       launch("experience");
       expect(shown()).toBe("experience /brief");
       expect(window.history.length).toBe(entries + 2);
+    });
+
+    /**
+     * After a reload, Back and Forward can swap the page before its popstate handlers run. The listener added first
+     * stands in for Next: it puts the other page in place during the same event.
+     */
+    describe("after a reload, when the press swaps the page", () => {
+      type Page = ComponentProps<typeof CounterfactualHome>;
+      const page = (props: Page) => <WorkspaceManagerProvider><PortfolioHeader key={`header ${JSON.stringify(props)}`} /><CounterfactualHome key={JSON.stringify(props)} githubProjects={githubProjects} githubProjectsSource="github" {...props} /></WorkspaceManagerProvider>;
+      const reached = (width: number, height: number, loaded: Page, swapsTo: Page | Page[], entries: string[]) => {
+        Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+        Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
+        for (const entry of entries) window.history.pushState(null, "", entry);
+        let rerender: (ui: ReactElement) => void = () => {};
+        const pages = [swapsTo].flat();
+        const swap = () => {
+          flushSync(() => rerender(page(pages.shift()!)));
+          if (!pages.length) window.removeEventListener("popstate", swap);
+        };
+        window.addEventListener("popstate", swap);
+        ({ rerender } = render(page(loaded)));
+        settle();
+      };
+
+      // Small steps, so the swapped page is drawn before the window's delayed focus, as in a browser.
+      const press = (step: "back" | "forward") => { window.history[step](); for (let tick = 0; tick < 10; tick += 1) act(() => vi.advanceTimersByTime(10)); settle(); };
+
+      it.each([
+        ["Experience", { initialProductsOpen: true }, {}, ["/", "/brief", "/products"], "experience /brief", "Experience and CV"],
+        ["Home", { initialProductsOpen: true }, {}, ["/", "/products"], "home /", "Muhammad A. Fattah, Software Engineer"],
+        ["Home, on the page of a case", { initialExperienceOpen: true }, { initialCaseSlug: "payflow" }, ["/", "/brief"], "home /", "Muhammad A. Fattah, Software Engineer"],
+        ["Contact", { initialProductsOpen: true }, {}, ["/#contact", "/products"], "contact /#contact", "Contact"],
+        ["a side project", { initialProductsOpen: true }, {}, ["/projects/Xpire", "/products"], "work /projects/Xpire", "Xpire"],
+      ] as [string, Page, Page, string[], string, string][])("on a computer, Back shows %s", (_, loaded, swapsTo, entries, place, title) => {
+        reached(1440, 960, loaded, swapsTo, entries);
+        const length = window.history.length;
+        press("back");
+        expect(shown()).toBe(place);
+        expect(document.title).toContain(title);
+        expect(window.history.length).toBe(length);
+      });
+
+      it("on a computer, Contact in front doesn't write its address over the one Back reached", () => {
+        reached(1440, 960, {}, { initialExperienceOpen: true }, ["/brief", "/#contact"]);
+        expect(shown()).toBe("contact /#contact");
+        press("back");
+        expect(shown()).toBe("experience /brief");
+      });
+
+      it.each([
+        ["a case", "/case/trustgate", { initialCaseSlug: "trustgate" }],
+        ["the case standing in for a side project that is loading", "/projects/Xpire", { initialGithubProjectId: "Xpire" }],
+      ] as [string, string, Page][])("on a computer, Back to %s and Forward keeps Product Links in front", (_, address, opened) => {
+        const products: Page = { initialProductsOpen: true, githubProjects: [] };
+        reached(1440, 960, products, [opened, products], [address, "/products"]);
+        press("back");
+        expect(shown()).toBe(`work ${address}`);
+        press("forward");
+        expect(shown()).toBe("products /products");
+        expect(document.title).toContain("Product Links");
+      });
+
+      it("on a computer, a window left behind that takes the focus doesn't write its address while a side project loads", () => {
+        vi.mocked(loadGithubProjects).mockReturnValueOnce(new Promise(() => {}));
+        reached(1440, 960, { initialProductsOpen: true }, { githubProjects: [] }, ["/projects/Xpire", "/products"]);
+        press("back");
+        const products = screen.getByRole("region", { name: "Product Links window" });
+        act(() => products.querySelector<HTMLElement>("[data-window-title]")!.focus());
+        settle();
+        expect(window.location.pathname).toBe("/projects/Xpire");
+        fireEvent.pointerDown(products);
+        settle();
+        expect(shown()).toBe("products /products");
+      });
+
+      const experience: Page = { initialExperienceOpen: true, githubProjects: [] };
+
+      it.each([["computer", 1440, 960], ["tablet", 744, 1133]] as const)("on a %s, Back on the same page shows a side project once its list has loaded", async (_, width, height) => {
+        let loaded = (payload: Awaited<ReturnType<typeof loadGithubProjects>>) => { void payload; };
+        vi.mocked(loadGithubProjects).mockReturnValueOnce(new Promise((resolve) => { loaded = resolve; }));
+        reached(width, height, experience, experience, ["/projects/Xpire", "/brief"]);
+        press("back");
+        expect(shown()).toBe("work /projects/Xpire");
+        expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("index");
+        await act(async () => loaded({ projects: githubProjects, source: "github" }));
+        settle();
+        expect(shown()).toBe("work /projects/Xpire");
+        expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("github-project");
+        expect(document.title).toContain("Xpire");
+      });
+
+      it("on a computer, a list that can't load leaves Projects in front, and windows still answer to the focus", async () => {
+        vi.mocked(loadGithubProjects).mockRejectedValueOnce(new Error("offline"));
+        reached(1440, 960, experience, experience, ["/projects/Xpire", "/brief"]);
+        press("back");
+        await act(async () => {});
+        settle();
+        expect(shown()).toBe("work /projects/Xpire");
+        act(() => screen.getByRole("region", { name: "Experience window" }).querySelector<HTMLElement>("[data-window-title]")!.focus());
+        settle();
+        expect(shown()).toBe("experience /brief");
+      });
+
+      it("on a computer, a case opened from the list while a side project loads stays in front", async () => {
+        let loaded = (payload: Awaited<ReturnType<typeof loadGithubProjects>>) => { void payload; };
+        vi.mocked(loadGithubProjects).mockReturnValueOnce(new Promise((resolve) => { loaded = resolve; }));
+        reached(1440, 960, experience, experience, ["/projects/Xpire", "/brief"]);
+        press("back");
+        fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+        settle();
+        await act(async () => loaded({ projects: githubProjects, source: "github" }));
+        settle();
+        expect(shown()).toBe("work /case/trustgate");
+        expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("full-case");
+      });
+
+      it("on a computer, what the visitor opens while a side project loads stays in front", async () => {
+        let loaded = (payload: Awaited<ReturnType<typeof loadGithubProjects>>) => { void payload; };
+        vi.mocked(loadGithubProjects).mockReturnValueOnce(new Promise((resolve) => { loaded = resolve; }));
+        reached(1440, 960, experience, experience, ["/projects/Xpire", "/brief"]);
+        press("back");
+        fireEvent.pointerDown(screen.getByRole("region", { name: "Experience window" }));
+        settle();
+        expect(shown()).toBe("experience /brief");
+        await act(async () => loaded({ projects: githubProjects, source: "github" }));
+        settle();
+        expect(shown()).toBe("experience /brief");
+      });
+
+      it("on a phone, Back from Projects reaches Home and not the case that was opened by its link", () => {
+        reached(390, 844, {}, { initialCaseSlug: "payflow" }, ["/", "/#selected-work"]);
+        const length = window.history.length;
+        press("back");
+        expect(shown()).toBe("home /");
+        expect(window.history.length).toBe(length);
+      });
     });
 
     it("on a tablet, the shelf's Back undoes an opening as the browser's Back does, so Forward opens it again", () => {

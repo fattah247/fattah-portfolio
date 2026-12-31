@@ -15,7 +15,7 @@ import {
 import { shownTheme } from "../lib/theme";
 import { capabilitiesForWindow, capabilitiesForViewport, initialDeviceCapabilities, type DeviceCapabilities } from "../lib/device-capabilities";
 import type { FrameRect } from "./use-window-frame";
-import { openedApp, setWorkspaceStackManaged } from "../lib/workspace-navigation";
+import { openedApp, setWorkspaceStackManaged, watchTraversals } from "../lib/workspace-navigation";
 import { portfolioTitle } from "../lib/portfolio-identity";
 
 export type DeviceMode = "computer" | "tablet" | "phone";
@@ -355,6 +355,7 @@ export function WorkspaceManagerProvider({ children }: { children: ReactNode }) 
   useLayoutEffect(() => {
     setWorkspaceStackManaged(state.modeReady && state.mode === "phone", portfolioTitle.default);
   }, [state.mode, state.modeReady]);
+  useLayoutEffect(() => watchTraversals(), []);
   useLayoutEffect(() => () => {
     delete document.documentElement.dataset.systemMode;
     delete document.documentElement.dataset.systemSurface;

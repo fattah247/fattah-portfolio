@@ -523,18 +523,23 @@ export function DebuggerWorkspace({
     window.location.assign("/#selected-work");
   }, [onClose, requestWorkspaceClose]);
 
+  const inFront = useRef(activeWindow);
+  useLayoutEffect(() => { inFront.current = activeWindow; }, [activeWindow]);
   useEffect(() => {
     if (!embedded) openWindow("detail");
     document.body.dataset.workspace = "case";
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const focusTimer = window.setTimeout(() => workspaceTitleRef.current?.focus({ preventScroll: true }), 80);
+    // A case drawn again behind another window leaves that window in front.
+    const focusTimer = window.setTimeout(() => {
+      if (!inFront.current || inFront.current === hostWindowId) workspaceTitleRef.current?.focus({ preventScroll: true });
+    }, 80);
     return () => {
       window.clearTimeout(focusTimer);
       delete document.body.dataset.workspace;
       if (!embedded) closeWindow("detail");
       previousFocus?.focus();
     };
-  }, [closeWindow, embedded, openWindow]);
+  }, [closeWindow, embedded, hostWindowId, openWindow]);
 
   useEffect(() => registerBackHandler(`work-detail-${scenario.slug}`, () => {
     if (activeWindow !== hostWindowId || surface !== "application") return false;
