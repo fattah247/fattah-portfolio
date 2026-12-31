@@ -152,14 +152,19 @@ function baseKey(key: string) {
   return key.split(">")[0];
 }
 
-function readStack(state: unknown = window.history.state): StackNode[] | null {
+function stackIn(state: unknown): StackNode[] | null {
   const stack = isRecord(state) ? state[stackStateKey] : null;
   return isRecord(stack) && Array.isArray(stack.nodes) ? stack.nodes as StackNode[] : null;
 }
 
+/** The stack of the current entry. Next can drop it while it loads a page that Back or Forward reached. */
+function readStack() {
+  return stackIn(window.history.state) ?? (traversedTo === window.location.href ? stackIn(traversedState) : null);
+}
+
 /** The phone stack recorded on a history entry, if the phone wrote that entry. */
 export function workspaceStackOf(state: unknown) {
-  return readStack(state);
+  return stackIn(state);
 }
 
 const openingKey = "workspaceOpening";
@@ -185,6 +190,33 @@ let desiredStack: StackNode[] | null = null;
 let pendingTraversals = 0;
 let traversalTimer: number | null = null;
 const workspaceTraversals = new WeakSet<Event>();
+/** The address the browser's last Back or Forward led to, until the site opens something new. */
+let traversedTo: string | null = null;
+let traversedState: unknown = null;
+
+/**
+ * Entries written before a reload belong to another of Next's pages than the ones after it. Back and Forward between
+ * them swap the page before its popstate handlers run, so the page that appears asks here where it was reached.
+ */
+export function watchTraversals() {
+  const note = (event: PopStateEvent) => {
+    traversedTo = window.location.href;
+    traversedState = event.state;
+  };
+  window.addEventListener("popstate", note, { capture: true });
+  return () => {
+    window.removeEventListener("popstate", note, { capture: true });
+    traversedTo = null;
+  };
+}
+
+/** The address a page must show if Back or Forward made it appear, or null if it was opened in another way. */
+export function arrivalAddress() {
+  if (traversedTo === null || traversedTo !== window.location.href) return null;
+  // The phone stack passes this entry on its way to the one it will write.
+  if (pendingTraversals > 0 && desiredStack) return desiredStack.at(-1)?.href ?? "/";
+  return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
 
 /**
  * Shared adapter preserving Next's history fields and explicit document ownership.
@@ -223,21 +255,24 @@ function updateHistory(method: "pushState" | "replaceState", documentState: Reco
   delete current.__NA;
   delete current.__PRIVATE_NEXTJS_INTERNALS_TREE;
   const state = mergeWorkspaceHistoryState({ ...current, ...entryState }, { app: decoded.app, documentId: decoded.documentId, href: target });
+  const followed = method === "replaceState" && traversedTo === window.location.href;
   window.history[method](state, "", target);
+  traversedTo = followed ? window.location.href : null;
+  traversedState = followed ? state : null;
   if (title) document.title = title;
 }
 
 /**
  * Sets the title of an address the "/" page serves. After the browser's Back crosses to that page,
- * Next writes the page's own title a moment later; that one write is undone.
+ * Next writes the page's own title (`pageTitle`) a moment later; that one write is undone.
  */
-export function keepTitle(title: string) {
+export function keepTitle(title: string, pageTitle = portfolioTitle.default) {
   document.title = title;
   const href = window.location.href;
   const observer = new MutationObserver(() => {
     if (document.title === title) return;
     observer.disconnect();
-    if (window.location.href === href && document.title === portfolioTitle.default) document.title = title;
+    if (window.location.href === href && document.title === pageTitle) document.title = title;
   });
   observer.observe(document.head, { characterData: true, childList: true, subtree: true });
   window.setTimeout(() => observer.disconnect(), 10_000);
@@ -270,7 +305,7 @@ function onStackPopState(event: PopStateEvent) {
     return;
   }
   // The browser moved (its Back or Forward, or the system back gesture): the entry is now the truth.
-  desiredStack = readStack(event.state);
+  desiredStack = stackIn(event.state);
 }
 
 /** True for a popstate the phone stack caused itself; the visible state already matches it. */
@@ -302,6 +337,7 @@ function reconcileStack() {
   while (shared < current.length && shared < target.length && current[shared].key === target[shared].key) shared += 1;
   const leaving = current.length - shared;
   if (leaving === 0) {
+    if (!stackIn(window.history.state)) writeStack("replaceState", current);
     for (let index = shared; index < target.length; index += 1) writeStack("pushState", target.slice(0, index + 1));
     if (shared === target.length && target.length) {
       // Same document: keep its address current without disturbing a chapter hash.

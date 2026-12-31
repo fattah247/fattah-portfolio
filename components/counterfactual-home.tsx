@@ -9,12 +9,12 @@ import { ProductLinksAppContent } from "./product-links-app";
 import { DesktopSurface } from "./desktop-surface";
 import { WindowChrome } from "./window-chrome";
 import { ApplicationFrame, WindowTitle, findScrollOwner } from "./application-frame";
-import { decodeWorkspaceRoute, documentKey, encodeWorkspaceRoute, fromListEntry, isFromList, isWorkspaceTraversal, keepTitle, openingEntry, overlayNode, syncWorkspaceStack, workspaceHistory, type StackNode } from "../lib/workspace-navigation";
+import { arrivalAddress, decodeWorkspaceRoute, documentKey, encodeWorkspaceRoute, fromListEntry, isFromList, isWorkspaceTraversal, keepTitle, openingEntry, overlayNode, syncWorkspaceStack, workspaceHistory, type StackNode } from "../lib/workspace-navigation";
 import { portfolioApp } from "./app-registry";
 import { loadGithubProjects } from "../lib/github-project-loader";
 import { portfolioTitle } from "../lib/portfolio-identity";
 import { useWorkspaceManager, type PortfolioAppId, type WorkspaceWindowId } from "./workspace-manager";
-import { scenarios, type ScenarioSlug } from "../lib/scenarios";
+import { getScenario, scenarios, type ScenarioSlug } from "../lib/scenarios";
 import type { GithubProject, GithubProjectsPayload } from "../lib/github-projects";
 import { useWindowFrame, type SnapEdge } from "./use-window-frame";
 import { fadeOutCopy } from "../lib/motion";
@@ -53,6 +53,17 @@ function CaseRow({ onOpenCase, scenario }: { onOpenCase: (slug: ScenarioSlug) =>
   );
 }
 
+/** What Projects shows at an address, or null when the address isn't in Projects. */
+function workAt(address: string, projects: GithubProject[]): { view: WorkView; slug?: ScenarioSlug; repository?: string } | null {
+  const { app, documentId } = decodeWorkspaceRoute(new URL(address, window.location.href));
+  if (app !== "work") return null;
+  const name = documentId.slice(documentId.indexOf(":") + 1);
+  const slug = documentId.startsWith("case:") ? getScenario(name)?.slug : undefined;
+  if (slug) return { view: "full-case", slug };
+  const project = documentId.startsWith("project:") ? projects.find((item) => item.id.toLocaleLowerCase() === name.toLocaleLowerCase()) : undefined;
+  return project ? { view: "github-project", repository: project.id } : { view: "index" };
+}
+
 export function CounterfactualHome({
   githubProjects: initialGithubProjects = [],
   githubProjectsSource: initialGithubProjectsSource = "fallback",
@@ -78,9 +89,21 @@ export function CounterfactualHome({
   const [liveGithub, setLiveGithub] = useState<GithubProjectsPayload | null>(null);
   const savedListShown = useRef(initialGithubProjects.length > 0);
   const githubRequested = useRef(initialGithubProjects.length > 0 && initialGithubProjectsSource !== "fallback");
-  const [selectedCaseSlug, setSelectedCaseSlug] = useState<ScenarioSlug>(() => initialCaseSlug ?? (workspace.readDocumentState("work", "session")?.data?.slug as ScenarioSlug) ?? "payflow");
-  const [selectedGithubProjectId, setSelectedGithubProjectId] = useState(() => initialGithubProjectId ?? (workspace.readDocumentState("work", "session")?.data?.repository as string) ?? githubProjects[0]?.id ?? "");
-  const [workView, setWorkView] = useState<WorkView>(() => initialGithubProjectId ? "github-project" : initialCaseSlug ? "full-case" : (workspace.readDocumentState("work", "session")?.data?.view as WorkView) ?? "index");
+  // Back or Forward can make this page appear at an address other than its own. Then the address decides what it shows.
+  const [arrivedAt] = useState(() => workspace.modeReady ? arrivalAddress() : null);
+  const [awaited, setAwaited] = useState(arrivedAt);
+  const arriving = awaited !== null;
+  const waitsForList = useRef(false);
+  const listFailed = useRef(false);
+  const [arrivedWork] = useState(() => arrivedAt === null ? null : workAt(arrivedAt, initialGithubProjects));
+  const [selectedCaseSlug, setSelectedCaseSlug] = useState<ScenarioSlug>(() => arrivedWork?.slug ?? initialCaseSlug ?? (workspace.readDocumentState("work", "session")?.data?.slug as ScenarioSlug) ?? "payflow");
+  const [selectedGithubProjectId, setSelectedGithubProjectId] = useState(() => arrivedWork?.repository ?? initialGithubProjectId ?? (workspace.readDocumentState("work", "session")?.data?.repository as string) ?? githubProjects[0]?.id ?? "");
+  const [workView, setWorkView] = useState<WorkView>(() => {
+    if (arrivedWork) return arrivedWork.view;
+    if (arrivedAt === null && initialGithubProjectId) return "github-project";
+    if (arrivedAt === null && initialCaseSlug) return "full-case";
+    return (workspace.readDocumentState("work", "session")?.data?.view as WorkView) ?? "index";
+  });
   const workDocument = workView === "full-case" ? `case:${selectedCaseSlug}` : workView === "github-project" ? `project:${selectedGithubProjectId}` : workView;
   const shownDocument = useRef(workDocument);
   const experienceCloseRef = useRef<HTMLButtonElement>(null);
@@ -147,7 +170,11 @@ export function CounterfactualHome({
       }
       setGithubProjects(payload.projects);
       setGithubProjectsSource(payload.source);
-    }).catch(() => { /* The compact empty state retains the public GitHub link. */ })
+    }).catch(() => {
+      // The compact empty state retains the public GitHub link.
+      listFailed.current = true;
+      setAwaited(null);
+    })
       .finally(() => setGithubLoading(false));
   }, [isWorkOpen]);
   const sideProjectsShown = isWorkOpen && workView !== "full-case";
@@ -181,7 +208,7 @@ export function CounterfactualHome({
         : null;
 
   useEffect(() => {
-    if (initialCaseSlug) {
+    if (initialCaseSlug && arrivedAt === null) {
       setSelectedCaseSlug(initialCaseSlug);
       setWorkView("full-case");
       workspace.openWindow("work");
@@ -192,7 +219,7 @@ export function CounterfactualHome({
   }, [initialCaseSlug]);
 
   useEffect(() => {
-    if (!initialGithubProjectId || !githubProjects.some((project) => project.id === initialGithubProjectId)) return;
+    if (arrivedAt !== null || !initialGithubProjectId || !githubProjects.some((project) => project.id === initialGithubProjectId)) return;
     setSelectedGithubProjectId(initialGithubProjectId);
     setWorkView("github-project");
     workspace.openWindow("work");
@@ -203,7 +230,7 @@ export function CounterfactualHome({
   }, [initialGithubProjectId]);
 
   useEffect(() => {
-    if (!initialExperienceOpen) return;
+    if (!initialExperienceOpen || arrivedAt !== null) return;
     workspace.openWindow("experience");
     workspace.focusWindow("experience");
     window.requestAnimationFrame(() => experienceFrameRef.current?.scrollTo({ behavior: "auto", top: 0 }));
@@ -212,7 +239,7 @@ export function CounterfactualHome({
   }, [initialExperienceOpen]);
 
   useEffect(() => {
-    if (!initialProductsOpen) return;
+    if (!initialProductsOpen || arrivedAt !== null) return;
     workspace.openWindow("products");
     workspace.focusWindow("products");
   // Restore the addressed app once; subsequent navigation belongs to the workspace.
@@ -220,7 +247,7 @@ export function CounterfactualHome({
   }, [initialProductsOpen]);
 
   useEffect(() => {
-    if (initialCaseSlug || initialGithubProjectId || window.location.pathname !== "/") return;
+    if (arrivedAt !== null || initialCaseSlug || initialGithubProjectId || window.location.pathname !== "/") return;
     if (window.location.hash === "#selected-work") {
       keepTitle(projectsTitle);
       // The browser's Back can mount this page again: the address decides the view, not the one shown last.
@@ -242,11 +269,11 @@ export function CounterfactualHome({
   // Declared after the route-restoring effects above so they read the address before the stack
   // rewrites it (a client-side navigation can mount this host with the device mode known).
   useEffect(() => {
-    if (workspace.mode !== "phone" || !workspace.modeReady) return;
+    if (workspace.mode !== "phone" || !workspace.modeReady || arriving) return;
     syncWorkspaceStack(phoneStack());
   // phoneStack reads the visible Work document and what its address keeps.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeWindow, githubProjects, selectedCaseSlug, selectedGithubProjectId, workView, workspace.mode, workspace.modeReady, workspace.surface]);
+  }, [activeWindow, arriving, githubProjects, selectedCaseSlug, selectedGithubProjectId, workView, workspace.mode, workspace.modeReady, workspace.surface]);
 
   useEffect(() => {
     if (!isWorkOpen || pendingWorkScroll.current !== "selected-work") return;
@@ -261,6 +288,11 @@ export function CounterfactualHome({
     // An address that already names this window's document stays: right after the browser's Back the view still lags it.
     if (decodeWorkspaceRoute(window.location.href).app === windowName) return;
     syncRouteToWindow(windowName);
+  }
+
+  /** Focus brings its window forward, except on arrival: the windows are still the last page's, and the address decides. */
+  function followFocus(windowName: WorkspaceWindow) {
+    if (!arriving) focusWindow(windowName);
   }
 
   /** The visible Work document's own address, with Technical details when the case has it on. */
@@ -555,58 +587,94 @@ export function CounterfactualHome({
     if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== "/") workspaceHistory.replaceState(null, portfolioTitle.default, "/");
   }, [workspace.mode, workspace.surface]);
 
+  /** Brings forward what an address names. False while a side project's list hasn't loaded. */
+  function showAddress(address: string, setTitle: (title: string) => void) {
+    const route = decodeWorkspaceRoute(new URL(address, window.location.href));
+    // Traversal restores the entry's document; the tab title follows the same route ownership.
+    if (route.app === "experience" || route.app === "products" || route.app === "contact") {
+      setTitle(portfolioTitle.for(portfolioApp(route.app).documentTitle));
+      workspace.openWindow(route.app);
+      workspace.focusWindow(route.app);
+      return true;
+    }
+    const work = workAt(address, githubProjects);
+    if (work?.slug) {
+      setTitle(portfolioTitle.for(caseDetails[work.slug].area));
+      setSelectedCaseSlug(work.slug);
+      setWorkView("full-case");
+      workspace.openWindow("work");
+      workspace.focusWindow("work");
+      return true;
+    }
+    if (route.documentId.startsWith("project:")) {
+      const project = githubProjects.find((item) => item.id === work?.repository);
+      if (!project) return false;
+      setTitle(portfolioTitle.for(project.displayName));
+      setSelectedGithubProjectId(project.id);
+      setWorkView("github-project");
+      workspace.openWindow("work");
+      workspace.focusWindow("work");
+      return true;
+    }
+    if (route.pathname !== "/") return true;
+    setTitle(route.hash ? projectsTitle : portfolioTitle.default);
+    if (!route.hash) { workspace.goHome(); return true; }
+    const wasOpen = workspace.isAppOpen("work");
+    setWorkView("index");
+    workspace.openWindow("work");
+    workspace.focusWindow("work");
+    // Traversal back to a running index keeps its recorded position; a fresh open reveals the list.
+    if (route.hash === "#selected-work" && !wasOpen) {
+      pendingWorkScroll.current = "selected-work";
+      window.requestAnimationFrame(() => scrollWorkToSelected("auto"));
+    }
+    return true;
+  }
+
   useEffect(() => {
     const syncWorkHistory = (event: PopStateEvent) => {
       // The phone stack walking back to a parent it already shows needs no restoration.
       if (isWorkspaceTraversal(event)) return;
-      const route = decodeWorkspaceRoute(window.location.href);
-      // Traversal restores the entry's document; the tab title follows the same route ownership.
-      if (route.app === "experience" || route.app === "products" || route.app === "contact") {
-        document.title = portfolioTitle.for(portfolioApp(route.app).documentTitle);
-        workspace.openWindow(route.app);
-        workspace.focusWindow(route.app);
-        return;
-      }
-      const routeSlug = route.documentId.startsWith("case:") ? route.documentId.slice(5) : null;
-      if (routeSlug && scenarios.some((scenario) => scenario.slug === routeSlug)) {
-        const slug = routeSlug as ScenarioSlug;
-        document.title = portfolioTitle.for(caseDetails[slug].area);
-        setSelectedCaseSlug(slug);
-        setWorkView("full-case");
-        workspace.openWindow("work");
-        workspace.focusWindow("work");
-        return;
-      }
-      if (route.documentId.startsWith("project:")) {
-        const repository = route.documentId.slice("project:".length);
-        const project = githubProjects.find((item) => item.id.toLocaleLowerCase() === repository.toLocaleLowerCase());
-        if (project) {
-          document.title = portfolioTitle.for(project.displayName);
-          setSelectedGithubProjectId(project.id);
-          setWorkView("github-project");
-          workspace.openWindow("work");
-          workspace.focusWindow("work");
-        }
-        return;
-      }
-      if (window.location.pathname !== "/") return;
-      document.title = window.location.hash ? projectsTitle : portfolioTitle.default;
-      if (!window.location.hash) { workspace.goHome(); return; }
-      const wasOpen = workspace.isAppOpen("work");
-      setWorkView("index");
-      workspace.openWindow("work");
-      workspace.focusWindow("work");
-      // Traversal back to a running index keeps its recorded position; a fresh open reveals the list.
-      if (window.location.hash === "#selected-work" && !wasOpen) {
-        pendingWorkScroll.current = "selected-work";
-        window.requestAnimationFrame(() => scrollWorkToSelected("auto"));
-      }
+      const shown = showAddress(window.location.href, (title) => { document.title = title; });
+      // A side project whose list this page doesn't have yet.
+      setAwaited(shown ? null : window.location.href);
     };
     window.addEventListener("popstate", syncWorkHistory);
     return () => window.removeEventListener("popstate", syncWorkHistory);
   // The history handler reads the current Work frame when the browser dispatches popstate.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [githubProjects, workspace]);
+
+  // The press that made this page appear reached no popstate handler of its own, and a side project may need its list first.
+  useEffect(() => {
+    if (awaited === null) return;
+    const waited = waitsForList.current && githubProjects.length > 0;
+    if (waited && (workspace.surface !== "application" || workspace.activeWindow !== "work" || workView !== "index")) {
+      // The visitor opened something else while the list loaded.
+      waitsForList.current = false;
+      setAwaited(null);
+      return;
+    }
+    const ownTitle = initialCaseSlug ? portfolioTitle.for(caseDetails[initialCaseSlug].area)
+      : initialGithubProjectId ? portfolioTitle.for(githubProjects.find((project) => project.id === initialGithubProjectId)?.displayName)
+        : initialExperienceOpen ? portfolioTitle.for(portfolioApp("experience").documentTitle)
+          : initialProductsOpen ? portfolioTitle.for(portfolioApp("products").documentTitle) : portfolioTitle.default;
+    const shown = showAddress(awaited, (title) => keepTitle(title, ownTitle));
+    if (!shown) {
+      // Projects opens first, which loads the list.
+      setWorkView("index");
+      workspace.openWindow("work");
+      workspace.focusWindow("work");
+      if (!githubProjects.length && !listFailed.current) {
+        waitsForList.current = true;
+        return;
+      }
+    }
+    waitsForList.current = false;
+    setAwaited(null);
+  // Runs once, and again when a missing list of side projects has loaded.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [awaited, githubProjects]);
 
   // Opening a side project, and the browser's own back, take away the control that had the focus.
   // A case takes the focus itself.
@@ -743,7 +811,7 @@ export function CounterfactualHome({
             data-window-state={windowState("work")}
             onFocusCapture={(event) => {
               if ((event.target as Element).closest(".evidence-dialog")) return;
-              focusWindow("work");
+              followFocus("work");
             }}
             onPointerDown={(event) => {
               if ((event.target as Element).closest(".evidence-dialog")) return;
@@ -802,7 +870,7 @@ export function CounterfactualHome({
             data-snap-candidate={experienceSnapCandidate ?? undefined}
             data-view="brief"
             data-window-state={windowState("experience")}
-            onFocusCapture={() => focusWindow("experience")}
+            onFocusCapture={() => followFocus("experience")}
             onPointerDown={() => focusWindow("experience")}
             frameRef={experienceFrameRef}
             style={frameStyle(experienceWindowStyle, "experience")}
@@ -833,7 +901,7 @@ export function CounterfactualHome({
             data-snap={productsSnap ?? undefined}
             data-snap-candidate={productsSnapCandidate ?? undefined}
             data-window-state={windowState("products")}
-            onFocusCapture={() => focusWindow("products")}
+            onFocusCapture={() => followFocus("products")}
             onPointerDown={() => focusWindow("products")}
             frameRef={productsFrameRef}
             style={frameStyle(productsWindowStyle, "products")}
