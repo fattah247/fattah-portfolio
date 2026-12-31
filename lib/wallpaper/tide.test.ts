@@ -94,7 +94,7 @@ describe("when the waves run", () => {
     const { show } = await page();
     await show(wallpaper());
     expect(draw).toHaveBeenCalledTimes(1);
-    expect(draw).toHaveBeenLastCalledWith(26.2);
+    expect(draw).toHaveBeenLastCalledWith(26.2, false);
     expect(canvases()[0].dataset.ready).toBe("true");
     play(2000);
     expect(draw.mock.calls.length).toBeGreaterThan(105);
