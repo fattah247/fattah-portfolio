@@ -245,3 +245,12 @@
   .road-dots i { transition: opacity 200ms ease-out, background-color 200ms ease-out; }
   .road-notice { transition: opacity 160ms ease-out, transform 360ms var(--arrive); }
 }
+
+/* Under 360px long names take two lines, and the notice about the missing money fits in the picture. */
+@media (max-width: 359px) {
+  .road :is(.road-from, .road-to) > small { line-height: 1.1; white-space: normal; }
+  .road-from, .road-to { block-size: 33cqi; }
+  .road-notice { inset-block-start: 36cqi; line-height: 1.2; }
+  .road-notice :is(small, span) { padding-block: 1px; }
+  .tap-message > small { padding-inline: .5cqi; }
+}

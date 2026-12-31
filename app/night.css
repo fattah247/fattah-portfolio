@@ -160,7 +160,7 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-tray .t
   html[data-system-mode="phone"] .theme-control .sound-control-keys button + button { margin: -1px 0 0; }
   html[data-system-mode="phone"] .theme-control .sound-control-panel { max-inline-size: calc(100vw - 24px); }
 }
-@media (max-width: 299px) { html[data-system-mode="phone"] .system-status-bar time small { display: none; } }
+@media (max-width: 303px) { html[data-system-mode="phone"] .system-status-bar time small { display: none; } }
 @media (min-width: 360px) { .theme-control .sound-control-panel { inline-size: max-content; } }
 /* In Recents these keys are 44px themselves, so they need no wider touch area. */
 html[data-system-mode="phone"] .system-recents > header :is(.sound-control-toggle, .wallpaper-motion)::before { inset: 0; }

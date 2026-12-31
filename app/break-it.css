@@ -191,6 +191,8 @@ html[data-system-mode] .scenario-frame:not(:has(> .scenario-controls)) .paper-ma
 
 /* The numbers grow from their bottom left corner, and the second caption keeps under its number at both sizes. */
 .lab-compare { --column: max(calc(var(--left) * (1ch - .02em)), calc((var(--caption) + 1.5) * .5625rem / .7 - 1ch - .84em)); font: 600 var(--number)/1.05 var(--font-mono), ui-monospace, monospace; letter-spacing: -.02em; white-space: nowrap; }
+/* A narrow panel lets them grow less, so the second value stays inside. */
+@container lab-technical (max-width: 20.5rem) { .lab-technical[data-phase="answered"] .lab-compare { --grow: .82; } }
 .lab-values { display: grid; justify-items: start; scale: var(--grow); transform-origin: 0 100%; }
 .lab-values > span { display: grid; grid-area: 1 / 1; }
 .lab-values > span + span { translate: calc(var(--column) + .42em); }

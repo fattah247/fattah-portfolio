@@ -3687,6 +3687,16 @@ html .claim-row > div:first-child > span, html .claim-evidence a { font-size: va
   html[data-system-mode="phone"] .selected-work-window .case-progress a { flex: 1 0 auto; min-inline-size: 36%; padding: 0 8px !important; white-space: nowrap; }
   html[data-system-mode="phone"] .selected-work-window .case-progress a[aria-current="step"] { scroll-initial-target: nearest; }
 }
+/* A side project's counter ("01 / 06") steps aside where it would cover the "Previous" key. Screen readers
+ * still read it. The English keys are the longest, so they need the room sooner. */
+@media (max-width: 299px) {
+  html:lang(en) .github-project-switcher > span { block-size: 1px; clip-path: inset(50%); inline-size: 1px; overflow: hidden; white-space: nowrap; }
+}
+@media (max-width: 279px) {
+  html .github-project-switcher > span { block-size: 1px; clip-path: inset(50%); inline-size: 1px; overflow: hidden; white-space: nowrap; }
+  html .github-project-switcher { column-gap: 2px; grid-template-columns: auto 1px auto; justify-content: space-between; }
+  html[data-system-mode="phone"] .github-project-preview .github-project-switcher button { gap: 4px !important; padding-inline: clamp(2px, 5vw - 7px, 12px) !important; }
+}
 /* The status bar gives way from the right of the name: first the zone, then the name; the keys and the clock stay. */
 @media (max-width: 269px) {
   html[data-system-mode="phone"] .system-status-bar :is(time small, .system-status-date) { display: none !important; }
