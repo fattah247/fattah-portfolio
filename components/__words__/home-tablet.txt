@@ -1,0 +1,264 @@
+tab: 
+Fattah
+Home
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+Experience
+Open Experience 
+Nov 2023–Present
+Software Engineer
+Bank Central Asia
+2021–Present
+Founder & Product Engineer
+Canoe
+Apr 2023–Sep 2023
+Software Engineer
+Telkom Indonesia
+Feb 2022–Dec 2022
+iOS Development Program
+Apple Developer Academy
+aria-label: Applications
+aria-label: Open Projects
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+No apps open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+Nothing is running. Open an app from Home and it will wait here.
+aria-label: Tablet application shelf
+aria-label: Back
+Back
+aria-label: Home
+Home
+aria-label: Open Projects. Not running
+Projects
+aria-label: Open Experience. Not running
+Experience
+aria-label: Open Contact. Not running
+Contact
+aria-label: Open Products. Not running
+Products
+aria-label: Recents
+Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+
+=== Recents
+tab: 
+Fattah
+Recents
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+aria-label: Local time 16:05, UTC+7
+Thu 31 Dec
+16:05
+UTC+7
+aria-label: Portfolio home screen
+aria-label: Muhammad A. Fattah, Software Engineer
+Muhammad A. Fattah
+Software Engineer · Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+CV 
+Contact
+Engineering cases
+Open Projects 
+01
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+The card was tapped twice
+The first tap had already worked. The second must not charge the customer again.
+02
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+The service was up, but getting slower
+A page that still answers but makes visitors wait needs a warning, and a page failing in one place is not an outage.
+03
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
+The total changed after signing
+The phone signed 1,250, but 12,500 arrived. The server noticed and refused it.
+Experience
+Open Experience 
+Nov 2023–Present
+Software Engineer
+Bank Central Asia
+2021–Present
+Founder & Product Engineer
+Canoe
+Apr 2023–Sep 2023
+Software Engineer
+Telkom Indonesia
+Feb 2022–Dec 2022
+iOS Development Program
+Apple Developer Academy
+aria-label: Applications
+aria-label: Open Projects
+Projects
+Projects
+aria-label: Open Experience
+Experience
+Experience
+aria-label: Open Contact
+Contact
+Contact
+aria-label: Open Products
+Product Links
+Products
+Thursday 31 December
+16:05 UTC+7
+aria-label: Recent applications
+Recents
+No apps open
+aria-label: Appearance: Same as device
+aria-label: Sound: Quiet
+Return home
+Nothing is running. Open an app from Home and it will wait here.
+aria-label: Tablet application shelf
+aria-label: Back
+Back
+aria-label: Home
+Home
+aria-label: Open Projects. Not running
+Projects
+aria-label: Open Experience. Not running
+Experience
+aria-label: Open Contact. Not running
+Contact
+aria-label: Open Products. Not running
+Products
+aria-label: Recents
+Recents
+Desktop
+aria-label: Muhammad A. Fattah, Software Engineer
+About this computer
+Muhammad A. Fattah
+Software Engineer, Tangerang, Indonesia
+Payment systems across Java backend, Android and iOS
+Download CV 
+fattahmuhammad17@gmail.com
+aria-label: Portfolio desktop shortcuts
+Projects
+Experience
+Contact
+Product Links
+card
+Payflow
+payment
+12
+12
+PAID
+2 taps · 1 payment
+Payment reliability
+check time
+1 s limit
+verdict
+SLOW
+up, but slow · 2 places agree
+Service observability
+signed
+arrived
+1,250
+12,500
+changed after signing · refused
+Android device trust
