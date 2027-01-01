@@ -1188,6 +1188,98 @@ describe("CounterfactualHome", () => {
       expect(shown()).toBe("home /");
     });
 
+    describe("on a computer, minimizing the app in front", () => {
+      const addresses = { work: "/#selected-work", experience: "/brief", products: "/products", contact: "/#contact" };
+      const titles = { work: "Projects", experience: "Experience and CV", products: "Product Links", contact: "Contact" };
+      const apps = Object.keys(addresses) as Array<keyof typeof addresses>;
+      const ways = {
+        "its taskbar button": launch,
+        "its title bar": (app: string) => {
+          fireEvent.click(document.querySelector<HTMLButtonElement>(`:is(.portfolio-window, .contact-window)[data-app-id="${app}"] .window-system-control.minimize`)!);
+          settle();
+        },
+      };
+
+      describe.each(Object.keys(ways) as Array<keyof typeof ways>)("with %s", (way) => {
+        it.each(apps.flatMap((under) => apps.filter((over) => over !== under).map((over) => [over, under] as const)))("%s over %s: the address and the title follow, and come back with it", (over, under) => {
+          start(1440, 960);
+          launch(under);
+          launch(over);
+          const entries = window.history.length;
+          ways[way](over);
+          expect(shown()).toBe(`${under} ${addresses[under]}`);
+          expect(document.title).toBe(`${titles[under]} · Muhammad A. Fattah`);
+          launch(over);
+          expect(shown()).toBe(`${over} ${addresses[over]}`);
+          expect(document.title).toBe(`${titles[over]} · Muhammad A. Fattah`);
+          ways[way](over);
+          ways[way](under);
+          expect(shown()).toBe("home /");
+          expect(document.title).toBe("Muhammad A. Fattah, Software Engineer");
+          expect(window.history.length).toBe(entries);
+        });
+      });
+
+      it("a case gets its own address back", () => {
+        start(1440, 960);
+        launch("work");
+        fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+        settle();
+        launch("work");
+        expect(shown()).toBe("home /");
+        launch("work");
+        expect(shown()).toBe("work /case/trustgate");
+        expect(document.title).toBe("Android device trust · Muhammad A. Fattah");
+      });
+    });
+
+    describe("on a computer, an app chosen while an evidence sheet is open", () => {
+      const openSheet = () => {
+        start(1440, 960);
+        launch("work");
+        fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+        settle();
+        const button = screen.getAllByText("Open evidence")[0].closest("button")!;
+        act(() => button.focus());
+        fireEvent.click(button);
+        settle();
+        expect(document.activeElement?.classList.contains("evidence-sheet")).toBe(true);
+        return button;
+      };
+
+      it.each([["experience", "/brief"], ["products", "/products"], ["contact", "/#contact"]])("%s comes to the front and stays there", (app, address) => {
+        // In a browser the sheet's button took the focus last, and its case came with it.
+        const pulledBack = vi.spyOn(openSheet(), "focus");
+        launch(app);
+        expect(pulledBack).not.toHaveBeenCalled();
+        expect(shown()).toBe(`${app} ${address}`);
+      });
+
+      it.each(["its taskbar button", "its title bar"])("minimizing the case with %s takes the sheet along, and both come back", (way) => {
+        const windows = () => [".portfolio-window[data-app-id=work]", ".evidence-sheet"].map((selector) => document.querySelector(selector)!.getAttribute("data-window-state"));
+        openSheet();
+        launch("experience");
+        launch("work");
+        expect(windows()).toEqual(["clear", "active"]);
+        if (way === "its title bar") { fireEvent.click(document.querySelector(".portfolio-window[data-app-id=work] .window-system-control.minimize")!); settle(); } else launch("work");
+        expect(windows()).toEqual(["minimized", "minimized"]);
+        expect(shown()).toBe("experience /brief");
+        launch("work");
+        expect(windows()).toEqual(["clear", "active"]);
+        expect(shown()).toBe("work /case/trustgate");
+      });
+
+      it.each(["Escape", "its key"])("closing the sheet with %s gives the focus back to its button", (way) => {
+        const button = openSheet();
+        if (way === "Escape") fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        else fireEvent.click(screen.getByRole("button", { name: "Close attached evidence" }));
+        settle();
+        expect(document.querySelector(".evidence-sheet")).toBeNull();
+        expect(document.activeElement).toBe(button);
+        expect(shown()).toBe("work /case/trustgate");
+      });
+    });
+
     it("on a computer, Show desktop still leaves the address alone", () => {
       const entries = start(1440, 960);
       launch("work");

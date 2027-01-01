@@ -212,6 +212,8 @@ function EvidenceDialog({
       for (const { node, inert } of inertSiblings) node.inert = inert;
       document.body.style.overflow = previousOverflow;
       window.setTimeout(() => {
+        // Still there: another window only came in front of it, and the focus is that window's.
+        if (sheet?.isConnected) return;
         const focusTarget = returnFocus?.isConnected ? returnFocus : previousFocus;
         focusTarget?.focus({ preventScroll: true });
       }, 0);

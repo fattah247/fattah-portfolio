@@ -110,7 +110,8 @@ export function CounterfactualHome({
   const experienceCloseRef = useRef<HTMLButtonElement>(null);
   const workContentRef = useRef<HTMLDivElement>(null);
   const initialTechnicalConsumed = useRef(false);
-  const openedApps = useRef(new Set<PortfolioAppId>());
+  const shownApps = useRef(new Set<PortfolioAppId>());
+  const workWasOpen = useRef(false);
   const workCloseRef = useRef<HTMLButtonElement>(null);
   const productsCloseRef = useRef<HTMLButtonElement>(null);
   const pendingWorkScroll = useRef<"selected-work" | null>(null);
@@ -714,18 +715,21 @@ export function CounterfactualHome({
 
   useEffect(() => {
     for (const app of [...mainWindowIds, "contact"] as const) {
-      if (workspace.isAppOpen(app)) { openedApps.current.add(app); continue; }
-      if (!openedApps.current.has(app)) continue;
-      openedApps.current.delete(app);
-      if (app === "work") setWorkView("index");
-      // A closed application must not keep addressing its document, or a refresh would reopen it.
+      const open = workspace.isAppOpen(app);
+      if (app === "work") {
+        if (workWasOpen.current && !open) setWorkView("index");
+        workWasOpen.current = open;
+      }
+      if (open && !workspace.isMinimized(app)) { shownApps.current.add(app); continue; }
+      if (!shownApps.current.delete(app)) continue;
+      // A closed or minimized application must not keep addressing its document, or a refresh would reopen it.
       if (decodeWorkspaceRoute(window.location.href).app !== app) continue;
       // The application it uncovers takes the address over. Contact names itself.
       const uncovered = workspace.surface === "home" ? null : mainWindowIds.find((id) => id === workspace.activeApp);
       if (uncovered) syncRouteToWindow(uncovered);
       else workspaceHistory.replaceState(null, portfolioTitle.default, "/");
     }
-  // Runs when a window closes, and reads the uncovered document's own address then.
+  // Runs when a window closes or is minimized, and reads the uncovered document's own address then.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspace]);
 
@@ -840,7 +844,7 @@ export function CounterfactualHome({
               maximized={workMaximized}
               onClose={() => closeApplication("work")}
               onCompactBack={workView === "index" ? undefined : workspace.mode === "computer" ? returnToProjectIndex : workspace.requestBack}
-              onMinimize={() => workspace.minimizeWindow("work")}
+              onMinimize={() => workspace.minimizeApp("work")}
               onToggleMaximize={toggleWorkMaximize}
               title={workView === "index" ? undefined : workView === "github-project" ? selectedGithubProject?.displayName : caseDetails[selectedCaseSlug].area}
               {...workTitlebarProps}
