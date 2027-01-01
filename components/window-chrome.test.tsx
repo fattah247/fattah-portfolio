@@ -124,4 +124,29 @@ describe("WindowChrome", () => {
     expect(menu.open).toBe(false);
     vi.useRealTimers();
   });
+
+  // A test's click moves no focus, as in Safari.
+  it.each(["move", "resize"] as const)("hears the arrow keys, Enter and Escape once %s is chosen with a click", (what) => {
+    const management = { begin: vi.fn(), cancel: vi.fn(), commit: vi.fn(), move: vi.fn(), reset: vi.fn(), resize: vi.fn(), snap: vi.fn() };
+    const heardByApp = vi.fn();
+    window.addEventListener("keydown", heardByApp);
+    const { container } = render(<WindowChrome app="experience" closeLabel="Close experience window" label="Experience" onClose={vi.fn()} windowManagement={management} />);
+    container.querySelector<HTMLDetailsElement>(".window-management-menu")!.open = true;
+    const item = screen.getByRole("button", { name: new RegExp(`^${what} with arrow keys`, "i") });
+    const press = (key: string) => fireEvent.keyDown(document.activeElement ?? document.body, { key });
+
+    fireEvent.click(item);
+    press("ArrowRight");
+    expect(management[what]).toHaveBeenLastCalledWith(10, 0);
+    press("Enter");
+    expect(management.commit).toHaveBeenCalledOnce();
+
+    fireEvent.click(item);
+    press("ArrowDown");
+    expect(management[what]).toHaveBeenLastCalledWith(0, 10);
+    press("Escape");
+    expect(management.cancel).toHaveBeenCalledOnce();
+    expect(heardByApp).not.toHaveBeenCalled();
+    window.removeEventListener("keydown", heardByApp);
+  });
 });

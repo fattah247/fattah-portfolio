@@ -53,7 +53,7 @@ Every application uses the same states: closed, opening, active, inactive, minim
 
 - Up to two foreground windows may be visible.
 - The desktop itself is a usable workbench of applications, selected projects, and real evidence shortcuts; Home reveals it without closing running applications.
-- Windows can be focused, moved, resized from every edge and corner, snapped, minimized, restored, and closed.
+- Windows can be focused, moved, resized from every edge and corner, snapped, minimized, restored, and closed. Beside the title bar's keys those edges are a thin strip, so a press on a key always reaches it.
 - A window remains within the usable viewport and its controls cannot be dragged out of reach.
 - When a snapped partner closes, the remaining active window restores to the standard centered size.
 - Opening an application that already exists focuses or restores it instead of creating a duplicate.
