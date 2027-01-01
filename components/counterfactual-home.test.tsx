@@ -1006,6 +1006,7 @@ describe("CounterfactualHome", () => {
         press("back");
         expect(shown()).toBe("work /projects/Xpire");
         expect(screen.getByRole("region", { name: "Projects window" }).getAttribute("data-view")).toBe("index");
+        expect(document.title).toBe("Projects · Muhammad A. Fattah");
         await act(async () => loaded({ projects: githubProjects, source: "github" }));
         settle();
         expect(shown()).toBe("work /projects/Xpire");
@@ -1020,6 +1021,7 @@ describe("CounterfactualHome", () => {
         await act(async () => {});
         settle();
         expect(shown()).toBe("work /projects/Xpire");
+        expect(document.title).toBe("Projects · Muhammad A. Fattah");
         act(() => screen.getByRole("region", { name: "Experience window" }).querySelector<HTMLElement>("[data-window-title]")!.focus());
         settle();
         expect(shown()).toBe("experience /brief");

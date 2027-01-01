@@ -22,47 +22,42 @@ export type Waves = { resize: (size: WavesSize) => void; draw: (time: number, ni
 
 const float = (value: number) => value.toFixed(4);
 
-/** How long stirred water keeps its light at night: seconds until about a third is left. */
-const lasting = 2.3;
+/** How long stirred water keeps its light at night, in seconds. The front and the bright start are over soon; the rest sinks evenly until it's dark: after a
+ * big wave much later than after a small one, so it gets dark between the sets. */
+const lasting = { front: 0.42, start: 0.9, small: 5, big: 16 };
 
 // uShore is where the shoreline crosses the screen; uView is the left edge and the width of what shows.
 const field = `
 precision highp float;
 uniform float uTime,uNight; uniform vec2 uShore;
 uniform highp sampler2D uWater,uFlow,uCarried;                            // see SurfTables
-// A fourth one, and no more: some phones let dots read only four. For the riders it holds the fronts, for the water what stirred() makes.
-uniform highp sampler2D uOwn;
+// The fronts, for the riders, and at night the light in the water, from glow(). No program reads more than four: some phones don't let dots read a fifth.
+uniform highp sampler2D uOwn,uLight;
 const float FROM=${float(surfFrom)},WIDTH=${float(surfWidth)},COLUMNS=${float(surfColumns)},ROWS=${float(surfRows)},LOOP=${float(surfLoop)},WAVES=${float(surfWaves)};
 const vec2 SEA=vec2(-.62,-.785);          // towards open water
-// Night. Algae in the water flash where it is sheared, so the light follows the energy a wave loses. An approximation, not a measurement.
-// What is left of the churning behind a front: the solver makes foam where water breaks, and its cube fades in about one and a half seconds.
-// Below a threshold nothing glows. A high wave leaves more behind than a low one.
-float churned(float foam,float height){ return max(foam*foam*foam-.03,0.)*(.26+.74*smoothstep(.03,.24,height)); }
-// The front itself: a jump in the water loses energy with its steepness and, far more, with its height. A swell that hasn't broken stays under it.
-float broken(float slope,float height){ float high=clamp(height/.24,0.,1.); return smoothstep(.22,2.4,max(slope,0.)*height)*high*high; }
+// Night. Algae light up where the water is sheared, so the light follows the energy a wave loses. An approximation, not a measurement. One cell
+// flashes for a moment, but it's a tenth of a millimetre across: from up here thousands of them are one steady light. It belongs to the water.
 // Words lie on the wallpaper at the sides and at the top of a wide screen, and at the top of a tall one: there the light stays deep blue.
 uniform vec2 uView;
 float calm(vec2 p){ float x=p.x-uView.x,wide=step(1.,uView.y);
   return max(smoothstep(.26,.09,p.y),wide*max(smoothstep(.62,.20,x),smoothstep(.50,.16,uView.y-x))); }
-vec3 burn(float e,float quiet){ vec3 c=mix(vec3(.020,.105,.330),vec3(.075,.330,.860),smoothstep(.04,.62,e)*(1.-.35*quiet));
-  return mix(c,vec3(.500,.890,1.),smoothstep(.58,1.15,e)*(1.-quiet)); }
 vec3 nightSea(float z,float light){ vec3 c=mix(vec3(.046,.112,.168),vec3(.024,.060,.112),smoothstep(.02,.80,z));
   c=mix(c,vec3(.150,.255,.350),clamp(light,0.,1.)*.60); return mix(c,vec3(.014,.036,.076),clamp(-light,0.,1.)*.55); }
 vec3 nightSand(vec3 day){ return mix(vec3(.046,.074,.124),vec3(.104,.150,.216),smoothstep(.70,.93,dot(day,vec3(.30,.59,.11)))); }
+// As in film of real glowing surf: a front of pale cyan, by far the brightest thing, then blue that sinks.
+vec3 flame(float e,float quiet){ vec3 c=mix(vec3(.014,.080,.255),vec3(.055,.300,.815),min(e*1.60,1.)); c=mix(c,vec3(.150,.520,.910),smoothstep(.75,1.35,e)); return mix(c*(1.-.22*quiet),vec3(.500,.890,.980),smoothstep(1.25,1.90,e)*(1.-.55*quiet)); }
+// Foam at night: its own water's light, and a dim grey once that has gone out, so the wave keeps its shape.
+vec3 foamed(float lit,float quiet){ return mix(vec3(.170,.222,.285)*(1.-.22*quiet),flame(lit,quiet),smoothstep(.04,.34,lit)); }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 vec2 hash2(vec2 p){ float n=hash(p); return vec2(n,hash(p+n+17.1)); }
-// One cell flashes for a tenth of a second, up fast and down slower, then waits: each at moments of its own. More shear, more of them fire.
-float fires(float own,float e,float often){ float turn=mod(uTime*often+own*61.,997.),k=floor(turn); vec2 o=hash2(vec2(k*.0137+own,own*7.31+.13));
-  float t=(turn-k-.55*o.x)/often; return step(0.,t)*min(t/.03,1.)*(.75*exp(-t/.075)+.25*exp(-t/.26))*smoothstep(0.,.22,e*1.6-o.y*.8); }
-// The trail. The water stays a little rough for seconds, so cells go on firing, fewer and fewer of them, each as bright as before.
-float embers(float stirred){ return 1.5*pow(max(stirred-.07,0.)/.93,.6); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return .55*noise(p)+.28*noise(p*2.1+7.3)+.17*noise(p*4.3+3.1); }
-float lace(vec2 p){ vec2 i=floor(p),f=fract(p); float a=9.,b=9.;
+float laced(vec2 p,float turn){ vec2 i=floor(p),f=fract(p); float a=9.,b=9.;
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); vec2 o=hash2(i+g);
-    o=.5+.40*sin(uTime*.22+6.283*o); vec2 r=g+o-f; float d=dot(r,r); if(d<a){b=a;a=d;}else if(d<b)b=d; }
+    o=.5+.40*sin(turn+6.283*o); vec2 r=g+o-f; float d=dot(r,r); if(d<a){b=a;a=d;}else if(d<b)b=d; }
   return sqrt(b)-sqrt(a); }
+float lace(vec2 p){ return laced(p,uTime*.22); }
 const vec2 ALONG=vec2(.785,-.62);          // along the beach
 // The wind turns slowly from one side of the beach to the other and back, over a minute or two.
 float wind(){ return .62*sin(uTime*.047+.9)+.38*sin(uTime*.029+2.1); }
@@ -92,8 +87,8 @@ vec4 closely(sampler2D table,float s,float x){ float column=across(x)*COLUMNS-.5
 float slant(){ return .55*wind(); }
 // Some stretches of water hold many cells, others few; they drift with the water.
 float cells(vec2 home){ return .64+.90*smoothstep(.28,.72,noise(home*vec2(2.6,3.5)+11.)); }
-// A cell that has just flashed has less light left: what the wave before stirred up here is still in the foam from two seconds ago.
-float rested(float x,float late){ return 1.-.28*texture2D(uWater,vec2(across(x),(uTime-2.2-late)/LOOP)).y; }
+// x: the light in this water. y: how freshly a wave has struck it.
+vec2 glowing(float rest,float late){ vec2 t=texture2D(uLight,vec2(across(rest),(uTime-late)/LOOP)).ra; return t*t; }
 // Eddies roll up in the foam a wave leaves behind and wind it as they go, a row of them, turning either way.
 // size: how far across one is. force: how fast it winds.
 vec2 eddy(vec2 q,float way,float size,float force){ vec2 g=q/size+size*37.; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g),o=hash2(i+size*90.),v=(g-i-.5-.16*(o-.5))*size;
@@ -101,7 +96,7 @@ vec2 eddy(vec2 q,float way,float size,float force){ vec2 g=q/size+size*37.; g.x+
   float a=way*(o.x<.5?-1.:1.)*force*(.35+.65*o.y)*blend(uCarried,across((i.y+.5-size*37.)*size),uTime-later(q.x,(i.y+.5-size*37.)*size)).z*sq(1.-l*l),c=cos(a),n=sin(a);
   return vec2(c*v.x-n*v.y,n*v.x+c*v.y)-v; }
 // x: how far out. home: which water this is, by where it rests when the sea is still, and how far along the beach.
-struct Sea{ float x; vec2 home; float foam; float depth; float wet; float height; float slope; float speed; float water; float light; float white; float stirred; };
+struct Sea{ float x; vec2 home; float foam; float depth; float wet; float height; float slope; float speed; float water; float light; float white; float glow; float fresh; };
 Sea field(vec2 p,float fine){
   float s=shore(p),d=offshore(p),x=d-bend(s,d); vec4 a=fine>.5?closely(uWater,s,x):look(uWater,s,x),b=look(uFlow,s,x);
   vec2 home=vec2(s-slant()*b.w-.0060*blown(),x+a.x); home+=eddy(home,-1.,.115,.45); home+=eddy(home,-1.,.27,.62);
@@ -114,18 +109,15 @@ Sea field(vec2 p,float fine){
   // Water running back draws the foam and the sand into streaks.
   float back=smoothstep(.30,1.1,b.z)*(1.-smoothstep(.10,.34,a.z));
   if(back>0.){ float streak=smoothstep(.40,.95,.6*noise(vec2(home.x*52.+3.*noise(home*9.),x*8.))+.5*noise(vec2(home.x*120.,x*16.))); white=max(white*(1.-.5*back),streak*back*.30); }
-  float stirred=uNight>.5?texture2D(uOwn,vec2(across(x+a.x),(uTime-later(s,x))/LOOP)).r:0.;
-  return Sea(x,home,a.y,a.z,a.w,b.x,b.y,b.z,water,light,white*water,stirred);
+  vec2 glow=uNight>.5?glowing(x+a.x,later(s,x)):vec2(0.);
+  return Sea(x,home,a.y,a.z,a.w,b.x,b.y,b.z,water,light,white*water,glow.x,glow.y);
 }
-float thread(vec2 home){ return 1.-smoothstep(.03,.34,lace(home*vec2(15.,19.)+.6*noise(home*8.))); }
-// Where the trail still fires: along the threads of dying foam, and in the stretches that hold many cells. most: how many of the cells
-// there can fire at all. Threads are slow to find, so only a cell that could be flashing now looks for one. One in three has a softer, longer tail.
-float ember(float own,float most,float often,float white,vec2 home){ float turn=mod(uTime*often+own*47.,997.),k=floor(turn); vec2 o=hash2(vec2(k*.0171+own*3.,own*5.13+.37));
-  float t=(turn-k-.45*o.x)/often; if(t<=0.||most<=o.y) return 0.;
-  float on=smoothstep(.03,.45,white); if(on<1.) on=max(on,thread(home));
-  return min(t/.03,1.)*mix(.75*exp(-t/.080)+.25*exp(-t/.26),.55*exp(-t/.12)+.45*exp(-t/.50),step(.67,fract(own*13.7)))
-    *smoothstep(1.,.80,turn-k)*smoothstep(o.y,o.y+.05,most*(.07+.93*on)); }
-float most(Sea f){ return min(embers(f.stirred)*cells(f.home),1.); }
+// The light one fleck of foam gives, own being its fixed share. Behind the front the light tears into soft patches, drawn out along the
+// beach: the holes open as it sinks, and the last patches go out one after the other. The pattern belongs to the water, so every spot fades once.
+float torn(float glow,float fresh,vec2 home,float quiet,float own){
+  float n=.58*noise(home*vec2(12.,30.)+3.)+.42*noise(home*vec2(27.,63.)+8.),left=min(glow+fresh,1.),hole=mix(.60,.14,smoothstep(.01,.78,left));
+  float trail=.95*pow(glow*cells(home),.48)*(.45+.55*smoothstep(hole,hole+.36,n))*smoothstep(hole-.16,hole+.14,n),front=.96*smoothstep(.08,.88,fresh)*(.60+.40*cells(home));
+  return (trail+front)*(1.-.45*quiet*(1.-.5*glow))*(.80+.40*own); }
 vec3 seaColour(float z,float light){
   vec3 c=mix(vec3(.835,.940,.912),vec3(.660,.880,.872),smoothstep(0.,.20,z));
   c=mix(c,vec3(.545,.818,.848),smoothstep(.16,.52,z));
@@ -159,14 +151,15 @@ const groundFragment = field + `varying vec2 v; void main(){
     sea+=vec3(.036,.038,.030)*shallow*(1.-smoothstep(0.,.34,lace(net)))*(.35+.95*noise(p*6.+uTime*.07));               // light the waves focus on the sea floor
     sea=mix(sea,vec3(.945,.978,.974),.80*f.white);
   } else {
-    float quiet=calm(p),stirs=step(.20,f.foam),alive=stirs>.5?cells(f.home)*rested(f.x,later(s,f.x)):.8,e=churned(f.foam,f.height)*alive,front=broken(f.slope,f.height)*(.35+.65*alive);
-    float rub=smoothstep(.30,1.0,abs(f.speed))*(1.-smoothstep(.03,.14,f.depth))*f.foam*alive;                 // a thin sheet rubs on the sand
-    float last=min(embers(f.stirred)*alive,1.),vein=max(e,last)>.001?1.-smoothstep(.02,.42,lace(f.home*vec2(15.,19.)+.6*noise(f.home*8.))):0.;
+    float quiet=calm(p),lit=torn(f.glow,f.fresh,f.home,quiet,.5)*(.12+.45*f.white);   // the grains on top carry the picture
     sea=mix(nightSand(soaked),nightSea(f.depth,f.light),.35+.65*smoothstep(.0,.13,f.depth));
     sea=mix(sea,vec3(.060,.118,.182),.40*f.white*(1.-.6*quiet));                   // foam that has gone out
-    // The soft light between the points: water scatters it, foam more, along the threads and the edges of the swirls.
-    float lit=(e*(.26+f.white*(.34+.72*vein))+.24*rub+last*vein*(.17+.12*f.white)*(.30+.70*smoothstep(.03,.16,f.depth)))*(1.-.62*quiet)+.95*front*(1.-.45*quiet); sea=mix(sea,burn(lit,quiet),min(lit*1.7,1.));
-    sand=nightSand(sand); sand=mix(sand,vec3(.050,.150,.330),.34*smoothstep(.80,1.,f.wet)+.60*min(e*2.,1.));   // the wet edge mirrors the blue
+    float seen=lit*(.45+.55*smoothstep(.0,.10,f.depth)); sea=mix(sea,flame(seen,quiet),smoothstep(.01,.42,seen));
+    // The smooth water just ahead of a front mirrors it, in short broken streaks.
+    if(f.x>.02){ float ahead=0.; for(int n=1;n<4;n++){ float x=f.x+.030*float(n); ahead=max(ahead,glowing(x+look(uWater,s,x).x,later(s,x)).y*(1.15-.27*float(n))); }
+      vec2 w=vec2(dot(p-uShore,ALONG),dot(p-uShore,SEA)); float streak=smoothstep(.55,.74,.60*noise(vec2(w.x*15.+uTime*.05,w.y*120.+uTime*.25))+.40*noise(vec2(w.x*37.+4.,w.y*150.-uTime*.18)));
+      sea=mix(sea,vec3(.170,.520,.760),.62*streak*smoothstep(.10,.75,ahead)*(1.-smoothstep(.0,.30,f.white+f.fresh*2.))*smoothstep(.04,.12,f.depth)*(1.-.5*quiet)); }
+    sand=nightSand(sand); sand=mix(sand,vec3(.050,.150,.330),.34*smoothstep(.80,1.,f.wet)+.50*min(lit*1.4,1.)*smoothstep(.55,1.,f.wet));   // the wet edge mirrors the blue
   }
   gl_FragColor=vec4(mix(sand,sea,f.water),1.); }`;
 
@@ -191,14 +184,12 @@ void main(){
     float line=-rest-.285-.030*sin(s*5.+1.)-.05*noise(vec2(s*3.,1.));
     if(r.x>.80&&own>.45){ col=mix(col,vec4(mix(vec3(.965,.900,.870),vec3(.660,.560,.480),step(.8,own)),.8),exp(-sq(line/.014))); size*=1.+1.2*exp(-sq(line/.014)); }
     // Mica: a few grains catch the sun, more of them where a wave has just left.
-    if(r.z>.900){
+    if(r.z>.900&&uNight<.5){
       float turn=.5+.5*sin(uTime*(.45+.55*r.x)+6.283*own),lit=pow(turn,5.)*smoothstep(0.,.02,(r.z-.935)+.045*f.wet)*dry;
       glint=2.; col=vec4(mix(vec3(1.,.995,.96),vec3(1.,.86,.52),step(.62,r.x)),lit); size=uStep*(2.4+3.6*own*own)*(.55+.45*turn);
     }
-    // At night a wave leaves a few blue points behind on the wet sand.
-    if(uNight>.5){ float e=churned(f.foam,.12)*cells(f.home),left=smoothstep(.70,.97,f.wet)*step(.945,r.z),stay=smoothstep(.42,.97,f.wet)*step(.945,r.z);
-      if(glint>1.) col=vec4(.300,.680,1.,dry*max(left*fires(own,.75,.45),ember(own,.7*stay,.45,1.,f.home))*(1.-.6*calm(a)));                      // a cell left behind, now and then
-      else col=mix(vec4(mix(vec3(.040,.062,.104),vec3(.220,.280,.360),r.x),col.a),vec4(burn(e*1.2,calm(a)),dry*min(e*1.6,.8)),smoothstep(.02,.20,e)); }
+    if(uNight>.5) col=vec4(mix(vec3(.040,.062,.104),vec3(.220,.280,.360),r.x),col.a*(1.-.8*f.wet));
+    if(uNight>.5){ float quiet=calm(p); col=mix(col,vec4(foamed(torn(f.glow,f.fresh,f.home,quiet,own),quiet),.75*dry),smoothstep(.12,.40,f.foam*(.5+own))*dry); }
   } else {
     // A fleck is carried by its water: in and out with the waves, up the sand and back, and round by the eddies.
     vec4 go=vec4(0.); for(int n=0;n<2;n++)go=place(uCarried,across(rest),uTime-later(s,rest+go.x));
@@ -216,24 +207,21 @@ void main(){
     col=mix(col,vec4(mix(vec3(.905,.955,.952),vec3(.985,.994,.990),f.white),.30+.55*f.white),white);
     size=mix(size,uStep*(.70+.95*f.white*(.55+.6*r.x)),white); col.a*=f.water;
     // Each sparkle is a small facet: it flashes when the swell and the ripples lean it into the sun.
-    if(r.z>.905){
+    if(r.z>.905&&uNight<.5){
       float lean=-.55*clamp(f.slope,-1.6,1.6)+.50*sin(uTime*(.50+.40*r.x)+6.283*own)+(.50+.55*puff)*(ripple-.5)+.10*puff;
       float want=.50+1.05*(r.z-.905)/.095,flash=exp(-sq((lean-want)/.27));
       glint=1.; col=vec4(1.,.998,.965,flash*(1.-.8*white)*f.water*smoothstep(.02,.10,f.depth)); size=uStep*(2.2+3.8*r.x*r.x)*(.60+.40*flash);
-      // At night the same flecks are the brightest cells.
-      if(uNight>.5){ float quiet=calm(p),e=f.foam<.20?0.:churned(f.foam,f.height)*cells(f.home)*rested(f.x,later(s1,f.x))+.8*broken(f.slope,f.height); size=uStep*(2.0+3.0*r.x*r.x);
-        col=vec4(mix(vec3(.200,.560,1.),vec3(.520,.880,1.),r.x*(1.-quiet)),max(fires(own,e,.9+.5*r.x),.9*ember(own,most(f)*(1.-.5*quiet),.9+.5*r.x,f.white,f.home))*f.water*(1.-.55*quiet)); }
-    } else if(uNight>.5){
-      float quiet=calm(p),e=f.foam<.20?0.:churned(f.foam,f.height)*cells(f.home)*rested(f.x,later(s1,f.x))+.7*broken(f.slope,f.height); vec3 deep=nightSea(f.depth,f.light);
-      vec4 dark=vec4(mix(deep*.90,deep+vec3(.018,.034,.046),bright),.55*smoothstep(.12,.34,f.depth)*(1.-smoothstep(.0,.25,f.foam)));
-      // A fleck is a cluster of cells: a little light all the time while its water churns, and flashes of its own. Under the words fewer of them wake.
-      float awake=1.-smoothstep(1.-.80*quiet,1.06-.80*quiet,fract(r.z*91.7)),lit=e*awake*(.17+1.15*r.x*r.x+2.6*fires(own,e,1.3+.6*r.x))*(.35+.65*f.white);
-      col=mix(dark,vec4(mix(vec3(.050,.100,.165),burn(lit,quiet),min(lit*2.4,1.)),(.10+.78*min(lit*1.6,1.))*mix(1.,.35+.65*awake,quiet)),white);
-      float spark=ember(fract(own*7.3+r.x),most(f)*(1.-.6*quiet),1.+.5*r.x,f.white,f.home); col=mix(col,vec4(burn(.62+.40*r.x,quiet),.95),spark); size=max(size,uStep*(1.15+.95*r.x*r.x)*smoothstep(0.,.25,spark)); col.a*=f.water;
+    }
+    if(uNight>.5){
+      float quiet=calm(p),glow=f.glow; vec3 deep=nightSea(f.depth,f.light);
+      col=vec4(mix(deep*.90,deep+vec3(.018,.034,.046),bright),.55*smoothstep(.12,.34,f.depth)*(1.-smoothstep(.0,.25,f.foam)));
+      // The day's own foam: the same flecks, as big and as dense, lit by their water.
+      col=mix(col,vec4(foamed(torn(glow,f.fresh,f.home,quiet,r.x),quiet),.30+.55*f.white),white);
+      col.a*=f.water;
     }
   }
   c=col; gl_PointSize=size*uDpr; gl_Position=vec4((p.x-uView.x)/uView.y*2.-1.,1.-p.y*2.,0.,1.);
-  if(uNight>.5&&c.a<.012) gl_Position=vec4(9.,9.,0.,1.);                           // most cells are dark: leave those out
+  if(uNight>.5&&c.a<.012) gl_Position=vec4(9.,9.,0.,1.);                           // nothing to see: leave it out
 }`;
 
 // The foam of a breaking front rides on it: thrown up at the front, tumbling over, then left behind.
@@ -250,11 +238,9 @@ void main(){
   x+=behind; x+=bend(s,x); vec2 line=uShore+ALONG*(s-dot(uShore,ALONG)),p=line+SEA*x;
   for(int n=0;n<3;n++) p+=SEA*(x-offshore(p));
   c=vec4(mix(vec3(.915,.962,.960),vec3(.988,.996,.993),1.-q),min(alpha,1.)*.72);
-  if(uNight>.5){ float quiet=calm(p),e=f.y*f.y*(1.20-.95*q)*(.55+.45*cells(vec2(s-.0060*blown(),x))),awake=1.-smoothstep(1.-.7*quiet,1.06-.7*quiet,fract(r.z*91.7));
-    e*=awake*(.42+.65*r.x+1.2*fires(fract(r.x*37.7+r.z),e,1.5)); c=vec4(burn(e*1.2,quiet),min(alpha,1.)*.90*smoothstep(.04,.45,e)); }
+  if(uNight>.5){ float quiet=calm(p),rest=x+look(uWater,s,x).x,own=r.x; vec2 lit=glowing(clamp(rest,FROM,FROM+WIDTH),later(s,x)); lit.x=max(lit.x,.42*f.y); lit.y=max(lit.y,.70*f.y*(1.-q)*(1.-f.z)); c.rgb=foamed(torn(lit.x,lit.y,vec2(s-.0060*blown(),rest),quiet,own),quiet); c.a*=.72; }
   gl_PointSize=uStep*(1.0+1.3*(1.-q)*(.5+.6*r.z))*uDpr*smoothstep(0.,.2,alpha+.05);
   gl_Position=vec4((p.x-uView.x)/uView.y*2.-1.,1.-p.y*2.,0.,1.);
-  if(uNight>.5&&c.a<.012) gl_Position=vec4(9.,9.,0.,1.);                           // most cells are dark: leave those out
 }`;
 
 // On water a sparkle is a short stroke along the crest; on sand, a point.
@@ -304,26 +290,61 @@ function seeded(seed: number) {
 /** Every 16-bit float as a number. */
 const widen = () => Float32Array.from({ length: 65536 }, (_, x) => (x & 0x8000 ? -1 : 1) * ((x >> 10) & 31 ? 2 ** (((x >> 10) & 31) - 15) * (1 + (x & 1023) / 1024) : 0));
 
-/** How much is left in each stretch of water of its last stirring. The foam travels on with the front; this stays with the
- * water it left, and fades in seconds. By resting place, 0 to 255. */
-function stirred({ carried, water }: SurfTables) {
+/** The light in each stretch of water at night, by resting place, as the root of 0 to 1. It rises within a few tenths of a second where
+ * the wave loses its energy, then stays with that water and only fades. The foam travels on with the front. */
+async function glow({ carried, flow, water }: SurfTables, rest: () => Promise<void>) {
   const wide = widen();
-  const table = new Uint8Array(surfColumns * surfRows);
-  const fade = Math.exp(-surfLoop / surfRows / lasting);
-  const left = new Float64Array(surfColumns);
-  const before = new Float64Array(surfColumns);
-  // It starts 20 seconds early, so the end of the loop runs on into its beginning.
-  for (let row = -Math.ceil((20 * surfRows) / surfLoop); row < surfRows; row += 1) {
+  const dt = surfLoop / surfRows;
+  const ramp = (from: number, to: number, value: number) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
+  const rise = 1 - Math.exp(-dt / 0.1);
+  const [fade, recover, calms] = [lasting.start, 9, lasting.front].map((seconds) => Math.exp(-dt / seconds));
+  const [start, peak, age, tired, before, struck] = Array.from({ length: 6 }, () => new Float64Array(surfColumns));
+  const light = new Float32Array(surfColumns * surfRows);
+  const fresh = new Float32Array(surfColumns * surfRows);
+  // It starts 40 seconds early, so the end of the loop runs on into its beginning.
+  for (let row = -Math.ceil(40 / dt); row < surfRows; row += 1) {
+    if (row % 16 === 0) await rest();
     const line = ((row + surfRows) % surfRows) * surfColumns;
     for (let c = 0; c < surfColumns; c += 1) {
       const at = (line + c) * 4;
       const place = Math.min(surfColumns - 1.001, Math.max(0, c + ((wide[carried[at]] + wide[carried[at + 3]]) / surfWidth) * surfColumns));
-      const i = Math.floor(place);
-      const foam = wide[water[(line + i) * 4 + 1]] * (1 - place + i) + wide[water[(line + i + 1) * 4 + 1]] * (place - i);
-      // Only fresh foam is a stirring; old foam just lies there.
-      left[c] = Math.max(left[c] * fade, foam > before[c] ? foam ** 1.4 : 0);
+      const near = (line + Math.floor(place)) * 4;
+      const part = place % 1;
+      const read = (table: Uint16Array, what: number) => wide[table[near + what]] * (1 - part) + wide[table[near + 4 + what]] * part;
+      const foam = read(water, 1);
+      const height = read(flow, 0);
+      // The front: a jump in the water loses energy with its steepness and, far more, with its height. A swell that hasn't broken stays dark.
+      const front = ramp(0.22, 2.4, Math.max(read(flow, 1), 0) * height) * Math.min(1, Math.max(0, height / 0.24)) ** 2;
+      // Fresh foam is churning; old foam just lies there. A thin sheet rubs on the sand on its way up.
+      const churn = foam > before[c] ? Math.min(1, 1.35 * foam) * (0.38 + 0.62 * ramp(0.04, 0.24, height)) : 0;
+      const rub = 0.6 * foam * ramp(0.3, 1, -read(flow, 2)) * (1 - ramp(0.03, 0.14, read(water, 2)));
+      // Water that shone a moment ago has a little less light left.
+      const hit = Math.max(front, churn, rub) * (1 - 0.28 * tired[c]);
+      start[c] = hit > start[c] ? start[c] + (hit - start[c]) * rise : start[c] * fade;
+      struck[c] = hit > struck[c] ? struck[c] + (hit - struck[c]) * rise : struck[c] * calms;
+      age[c] += dt;
+      const now = peak[c] * Math.max(0, 1 - age[c] / (lasting.small + (lasting.big - lasting.small) * peak[c])) ** 1.5;
+      if (hit > now) [peak[c], age[c]] = [now + (hit - now) * rise, 0];
+      const long = hit > now ? peak[c] : now;
+      tired[c] = Math.max(tired[c] * recover, long);
       before[c] = foam;
-      table[line + c] = left[c] * 255;
+      light[line + c] = 0.25 * start[c] + 0.75 * long;
+      fresh[line + c] = struck[c];
+    }
+  }
+  // Smoothed over a fifth of a second and a hair's breadth of water, so nothing starts with a corner.
+  const all = light.length;
+  const table = new Uint8Array(all * 2);
+  for (const [part, values] of [light, fresh].entries()) {
+    for (let i = 0; i < all; i += 1) {
+      if (i % (surfColumns * 32) === 0) await rest();
+      const c = i % surfColumns;
+      let sum = 0;
+      for (let side = -1; side <= 1; side += 1) {
+        const at = i + (c + side < 0 || c + side >= surfColumns ? 0 : side) + all;
+        sum += (2 - Math.abs(side)) * (values[(at - 2 * surfColumns) % all] + values[(at + 2 * surfColumns) % all] + 4 * (values[(at - surfColumns) % all] + values[(at + surfColumns) % all]) + 6 * values[at % all]);
+      }
+      table[i * 2 + part] = 255 * Math.sqrt(sum / 64);
     }
   }
   return table;
@@ -331,15 +352,17 @@ function stirred({ carried, water }: SurfTables) {
 
 /** How long solving the beach may hold the page before it lets go, in milliseconds. */
 const slice = 8;
-let solved: ReturnType<typeof solveSurf> | null = null;
+let solved: ReturnType<typeof solve> | null = null;
 
-function solve() {
+async function solve() {
   let since = performance.now();
-  return solveSurf(async () => {
+  const rest = async () => {
     if (performance.now() - since < slice) return;
     await new Promise((done) => setTimeout(done, 0));
     since = performance.now();
-  });
+  };
+  const surf = await solveSurf(rest);
+  return { ...surf, light: await glow(surf, rest) };
 }
 
 /** Prepares the waves on a canvas; null when the browser can't draw them, or only without a graphics chip. */
@@ -381,23 +404,17 @@ export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | nu
     }
     return table;
   });
-  // The water's own fourth table is only read at night, so it's made for the first night picture: by day it costs nothing.
-  let remembers = false;
-  const remember = () => {
-    remembers = true;
-    const table = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE5);
-    gl.bindTexture(gl.TEXTURE_2D, table);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, surfColumns, surfRows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, stirred(surf));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.activeTexture(gl.TEXTURE0);
-    for (const { program } of [ground, dots]) {
-      gl.useProgram(program);
-      gl.uniform1i(gl.getUniformLocation(program, "uOwn"), 5);
-    }
-    tables.push(table);
-  };
+  const light = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE5);
+  gl.bindTexture(gl.TEXTURE_2D, light);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, surfColumns, surfRows, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, surf.light);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  for (const { program } of [ground, dots, riders]) {
+    gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program, "uLight"), 5);
+  }
+  tables.push(light);
   gl.activeTexture(gl.TEXTURE0);
 
   const cover = gl.createBuffer();
@@ -468,7 +485,6 @@ export async function createWaves(canvas: HTMLCanvasElement): Promise<Waves | nu
     },
 
     draw(time, night) {
-      if (night && !remembers) remember();
       const start = (next: Program) => {
         gl.useProgram(next.program);
         next.set("uTime", time);
