@@ -472,46 +472,35 @@ export function CounterfactualHome({
     if (selector) fadeOutCopy(document.querySelector<HTMLElement>(selector));
   }
 
+  /** The topmost window still shown is already in front; it gets its room and the keyboard. A minimized one stays away. */
+  function handOverFrom(closed: WorkspaceWindow, { tile }: { tile: boolean }) {
+    if (workspace.mode !== "computer") return;
+    const [front, behind] = openWindows
+      .filter((item) => item !== closed && !workspace.isMinimized(item))
+      .sort((a, b) => workspace.zIndexFor(b) - workspace.zIndexFor(a));
+    if (!front || (behind && !tile)) return;
+    if (behind) {
+      const portrait = window.innerWidth <= 1100 && window.innerHeight > window.innerWidth;
+      snapFrameFor(behind, portrait ? "top" : "left");
+      snapFrameFor(front, portrait ? "bottom" : "right");
+    }
+    window.requestAnimationFrame(() => {
+      if (!behind) resetFrameFor(front);
+      focusWindowControl(front);
+    });
+  }
+
   // Closing is immediate: the window is gone the moment it's asked, with nothing to wait for.
   function closeWindow(windowName: WorkspaceWindow) {
     fadeOutWindow(windowName);
-    const remainingWindows = openWindows.filter((item) => item !== windowName);
     workspace.closeWindow(windowName);
-    if (workspace.mode === "computer" && remainingWindows.length === 1) {
-      const remaining = remainingWindows[0];
-      window.requestAnimationFrame(() => {
-        resetFrameFor(remaining);
-        focusWindow(remaining);
-        focusWindowControl(remaining);
-      });
-    } else if (workspace.mode === "computer" && remainingWindows.length > 1) {
-      const promoted = activeWindow !== windowName && remainingWindows.includes(activeWindow as WorkspaceWindow)
-        ? activeWindow as WorkspaceWindow
-        : remainingWindows.find((item) => windowState(item) === "clear") ?? remainingWindows.at(-1)!;
-      const companion = remainingWindows.find((item) => item !== promoted)!;
-      const portrait = window.innerWidth <= 1100 && window.innerHeight > window.innerWidth;
-      snapFrameFor(companion, portrait ? "top" : "left");
-      snapFrameFor(promoted, portrait ? "bottom" : "right");
-      window.requestAnimationFrame(() => {
-        focusWindow(promoted);
-        focusWindowControl(promoted);
-      });
-    }
+    handOverFrom(windowName, { tile: true });
   }
 
   function closeApplication(app: "work" | "experience" | "products") {
     fadeOutWindow(app);
-    const removedWindows: WorkspaceWindow[] = openWindows.filter((item) => item === app);
-    const remainingWindows = openWindows.filter((item) => !removedWindows.includes(item));
     workspace.closeApp(app);
-    if (workspace.mode === "computer" && remainingWindows.length === 1) {
-      const remaining = remainingWindows[0];
-      window.requestAnimationFrame(() => {
-        resetFrameFor(remaining);
-        focusWindow(remaining);
-        focusWindowControl(remaining);
-      });
-    }
+    handOverFrom(app, { tile: false });
   }
 
   /** A document opened while the list is the current entry, so leaving it can step back to that entry. */

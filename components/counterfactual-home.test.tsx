@@ -1233,6 +1233,68 @@ describe("CounterfactualHome", () => {
       });
     });
 
+    describe("on a computer, closing the app in front", () => {
+      const selector = (app: string) => `:is(.portfolio-window, .contact-window)[data-app-id="${app}"]`;
+      const state = (app: string) => document.querySelector(selector(app))?.getAttribute("data-window-state");
+      const minimize = (app: string) => { fireEvent.click(document.querySelector(`${selector(app)} .window-system-control.minimize`)!); settle(); };
+      const close = {
+        Escape: () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }); settle(); },
+        "its key": (app: string) => { fireEvent.click(document.querySelector(`${selector(app)} [aria-label^="Close "]`)!); settle(); },
+      };
+
+      describe.each(Object.keys(close) as Array<keyof typeof close>)("with %s", (way) => {
+        it("goes to the topmost window still shown, and a minimized one stays away", () => {
+          start(1440, 960);
+          launch("contact");
+          launch("products");
+          minimize("products");
+          launch("experience");
+          close[way]("experience");
+          expect(shown()).toBe("contact /#contact");
+          expect(document.title).toBe("Contact · Muhammad A. Fattah");
+          expect(state("products")).toBe("minimized");
+        });
+
+        it("goes to the desktop when every other window is minimized", () => {
+          start(1440, 960);
+          for (const app of ["products", "work"]) { launch(app); minimize(app); }
+          launch("experience");
+          close[way]("experience");
+          expect(shown()).toBe("home /");
+          expect(document.title).toBe("Muhammad A. Fattah, Software Engineer");
+          expect([state("products"), state("work")]).toEqual(["minimized", "minimized"]);
+        });
+
+        it("leaves Contact in front of a window behind it", () => {
+          start(1440, 960);
+          for (const app of ["products", "contact", "experience"]) launch(app);
+          close[way]("experience");
+          expect(shown()).toBe("contact /#contact");
+        });
+
+        it("doesn't go back to the window Contact was opened from when another came in between", () => {
+          start(1440, 960);
+          launch("experience");
+          const from = document.querySelector<HTMLElement>(`${selector("experience")} button.quiet-link`)!;
+          act(() => from.focus());
+          fireEvent.click(from);
+          settle();
+          launch("products");
+          launch("contact");
+          close[way]("contact");
+          expect(shown()).toBe("products /products");
+        });
+
+        it("gives the keyboard to the window it uncovers", () => {
+          start(1440, 960);
+          for (const app of ["products", "experience"]) launch(app);
+          close[way]("experience");
+          expect(shown()).toBe("products /products");
+          expect(document.activeElement?.closest("[data-app-id]")?.getAttribute("data-app-id")).toBe("products");
+        });
+      });
+    });
+
     describe("on a computer, an app chosen while an evidence sheet is open", () => {
       const openSheet = () => {
         start(1440, 960);
