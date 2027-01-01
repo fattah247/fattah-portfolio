@@ -61,7 +61,7 @@ export function GithubProjectsIndex({
           rel="noopener noreferrer"
           target="_blank"
         >
-          <span className="github-project-count">{repositoryCount} public {repositoryCount === 1 ? "repo" : "repos"}</span> on GitHub<span className="sr-only">, opens in a new tab</span> <ArrowIcon />
+          <span className="github-project-count">{repositoryCount} public {repositoryCount === 1 ? "repo" : "repos"} on GitHub</span><span className="sr-only">, opens in a new tab</span> <ArrowIcon />
         </a>
       </header>
       {source === "fallback" ? <p className="github-projects-saved">GitHub isn&apos;t answering right now, so this is a saved copy of the list.</p> : null}

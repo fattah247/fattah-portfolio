@@ -774,6 +774,7 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
   display: inline-flex;
   font-size: var(--size-note) !important;
   gap: 6px;
+  min-block-size: 24px;
   text-decoration: none;
 }
 

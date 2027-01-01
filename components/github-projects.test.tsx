@@ -45,7 +45,8 @@ describe("side projects", () => {
     expect(siteRow.getAttribute("data-language")).toBe("Live site");
     expect(within(siteRow).getByText("Since 2021")).toBeTruthy();
     expect(within(screen.getByRole("link", { name: "Open Stock Triage project preview" })).getByText("Updated May 2026")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "1 public repo on GitHub, opens in a new tab" }).textContent).toContain("1 public repo");
+    const link = screen.getByRole("link", { name: "1 public repo on GitHub, opens in a new tab" });
+    expect(link.querySelector(".github-project-count")?.textContent).toBe("1 public repo on GitHub");
   });
 
   it("opens a live site with a visit link instead of a source link", () => {
