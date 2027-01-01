@@ -1121,6 +1121,56 @@ describe("CounterfactualHome", () => {
       expect(window.history.length).toBe(entries + 2);
     });
 
+    describe.each(devices)("on a %s, Escape closes the app in front", (_, width, height) => {
+      const addresses = { work: "/#selected-work", experience: "/brief", products: "/products", contact: "/#contact" };
+      const titles = { work: "Projects", experience: "Experience and CV", products: "Product Links", contact: "Contact" };
+      const apps = Object.keys(addresses) as Array<keyof typeof addresses>;
+      const escape = () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }); settle(); };
+
+      it.each(apps.flatMap((under) => apps.filter((over) => over !== under).map((over) => [over, under] as const)))("%s over %s: the address and the title follow, without a new entry", (over, under) => {
+        start(width, height);
+        launch(under);
+        launch(over);
+        expect(shown()).toBe(`${over} ${addresses[over]}`);
+        const entries = window.history.length;
+        escape();
+        expect(shown()).toBe(`${under} ${addresses[under]}`);
+        expect(document.title).toBe(`${titles[under]} · Muhammad A. Fattah`);
+        expect(window.history.length).toBe(entries);
+        escape();
+        expect(shown()).toBe("home /");
+        expect(document.title).toBe("Muhammad A. Fattah, Software Engineer");
+        expect(window.history.length).toBe(entries);
+      });
+
+      it("Contact over a case: the case gets its address back", () => {
+        start(width, height);
+        launch("work");
+        fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+        settle();
+        launch("contact");
+        escape();
+        expect(shown()).toBe("work /case/trustgate");
+        expect(document.title).toBe("Android device trust · Muhammad A. Fattah");
+      });
+    });
+
+    it("on a tablet, the browser's Back after Escape still goes to the entry before", () => {
+      start(744, 1133);
+      launch("experience");
+      shelf("Home");
+      launch("products");
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      settle();
+      expect(shown()).toBe("experience /brief");
+      go("back");
+      expect(shown()).toBe("home /");
+      go("back");
+      expect(shown()).toBe("experience /brief");
+      go("back");
+      expect(shown()).toBe("home /");
+    });
+
     it("on a computer, Show desktop still leaves the address alone", () => {
       const entries = start(1440, 960);
       launch("work");

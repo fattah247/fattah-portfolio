@@ -712,14 +712,20 @@ export function CounterfactualHome({
   }, [isWorkOpen, workView, workspace.activeApp, workspace.activeWindow, workspace.mode]);
 
   useEffect(() => {
-    for (const app of mainWindowIds) {
+    for (const app of [...mainWindowIds, "contact"] as const) {
       if (workspace.isAppOpen(app)) { openedApps.current.add(app); continue; }
       if (!openedApps.current.has(app)) continue;
       openedApps.current.delete(app);
       if (app === "work") setWorkView("index");
       // A closed application must not keep addressing its document, or a refresh would reopen it.
-      if (decodeWorkspaceRoute(window.location.href).app === app) workspaceHistory.replaceState(null, portfolioTitle.default, "/");
+      if (decodeWorkspaceRoute(window.location.href).app !== app) continue;
+      // The application it uncovers takes the address over. Contact names itself.
+      const uncovered = workspace.surface === "home" ? null : mainWindowIds.find((id) => id === workspace.activeApp);
+      if (uncovered) syncRouteToWindow(uncovered);
+      else workspaceHistory.replaceState(null, portfolioTitle.default, "/");
     }
+  // Runs when a window closes, and reads the uncovered document's own address then.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspace]);
 
   useEffect(() => {
