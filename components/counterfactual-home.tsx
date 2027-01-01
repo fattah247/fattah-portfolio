@@ -608,7 +608,7 @@ export function CounterfactualHome({
     }
     if (route.documentId.startsWith("project:")) {
       const project = githubProjects.find((item) => item.id === work?.repository);
-      if (!project) return false;
+      if (!project) { setTitle(projectsTitle); return false; }
       setTitle(portfolioTitle.for(project.displayName));
       setSelectedGithubProjectId(project.id);
       setWorkView("github-project");
