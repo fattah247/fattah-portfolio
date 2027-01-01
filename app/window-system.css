@@ -1,9 +1,4 @@
-/* Hallmark · macrostructure: Split Case Brief → Workbench · knob: landscape split / portrait linear · tone: restrained and explanatory · anchor hue: mineral blue-grey · pre-emit critique: P5 H5 E5 S5 R5 V4 · contrast: pass (40–41) · mobile: pass (34, 49–57) */
-/*
- * Genre: technical editorial OS
- * Tone: restrained and explanatory · palette: locked mineral paper · slop: pass
- * Portfolio OS authority. Imported after globals.css; owns shell and responsive contracts.
- */
+/* Imported after globals.css; owns the shell and the responsive rules. */
 
 body {
   background-color: var(--paper);
@@ -1073,12 +1068,7 @@ html[data-system-mode="computer"] .desktop-object:active .evidence-polaroid {
   }
 }
 
-/*
- * System shell authority.
- * The rules below intentionally override the earlier migration layer. They are
- * grouped by device model so the application state is shared while the shell
- * itself changes rather than merely shrinking.
- */
+/* These rules override the earlier ones above on purpose. Grouped by device: the apps are shared, the shell differs. */
 .system-status-bar {
   align-items: center;
   background: var(--paper-raised);
@@ -3991,11 +3981,7 @@ html[data-system-mode="phone"] .window-control-cluster {
   padding: var(--space-6) 0 var(--space-8);
 }
 
-/*
- * Projects responsive authority. The case window, rather than the viewport,
- * chooses the reading composition so a snapped or side-by-side case stays
- * legible without borrowing phone layout rules.
- */
+/* The case window, not the viewport, chooses the layout, so a snapped or side-by-side case stays legible. */
 .selected-work-window {
   --projects-gutter: clamp(16px, 4cqw, 64px);
   --projects-reading-width: 88rem;
@@ -4266,12 +4252,8 @@ html[data-system-mode="phone"] .window-control-cluster {
   }
 }
 
-/*
- * Instrument containment. ScenarioSignature supplies a wide label column
- * inline; let the stage itself decide when that comparison becomes a single
- * reading line, rather than allowing a narrow desktop window to squeeze the
- * instrument to zero width.
- */
+/* ScenarioSignature sets a wide label column inline; the stage decides when it becomes one line, so a narrow
+ * window cannot squeeze the instrument to nothing. */
 .selected-work-window .projection > *,
 .selected-work-window .evidence-card > * {
   min-inline-size: 0;
@@ -4318,9 +4300,7 @@ html[data-system-mode="phone"] .window-control-cluster {
   min-inline-size: 0;
 }
 
-/* Keep every Projects document on the same bounded reading rail when a desktop
- * window grows beyond the authored layout. The scroll surfaces themselves stay
- * full-window, while their summary and repository content centres at 88rem. */
+/* In a wide window the scroll surfaces stay full width, while summary and repository text centre at 88rem. */
 .workspace-work-window[data-view="github-project"] .github-project-preview > * {
   box-sizing: border-box;
   inline-size: min(100%, 88rem);
@@ -4648,9 +4628,7 @@ html[data-system-mode="phone"] .system-resume-app { order: 2; }
   html:not([data-system-mode]) .portfolio-window { inset: var(--os-topbar) 0 var(--os-phone-nav) !important; width: auto !important; height: auto !important; transform: none !important; }
 }
 
-/* Capability model: 600px is the phone ceiling. Older viewport-only rules use
- * 760px, so restore the constrained tablet shell in that overlap rather than
- * allowing a 601–760px tablet to inherit phone navigation and density. */
+/* 600px is the widest phone, but older rules use 760px, so the tablet shell is restored from 601 to 760px. */
 @media (min-width: 601px) and (max-width: 760px) {
   html[data-system-mode="tablet"] .tablet-shelf {
     display: flex !important;
@@ -4743,11 +4721,7 @@ html[data-system-mode="computer"] .window-management-menu > summary:focus-visibl
   outline-offset: -2px;
 }
 
-/*
- * Final interaction and accent authority.
- * One restrained response per control; red stays reserved for adverse meaning,
- * the close control, and the current-position marker in chapter navigation.
- */
+/* One response per control. Red is only for adverse states, the close key and the chapter position. */
 .primary-action::before,
 .primary-action::after {
   content: none !important;

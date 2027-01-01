@@ -1,7 +1,5 @@
-/* Night: the same windows after dark. Only colours change here; sizes, edges and shadows stay where they
- * are. Windows are lighter than the desktop, what you read is lighter than what you use, and red, amber,
- * green and cobalt keep their meanings. Loaded last. The names are defined in design-tokens.css and
- * environment.css. lib/theme.ts sets data-theme. */
+/* Only colours change here; sizes, edges and shadows stay. Loaded last. The names come from design-tokens.css and
+ * environment.css; lib/theme.ts sets data-theme. */
 html[data-theme="dark"] {
   color-scheme: dark;
 
@@ -156,7 +154,7 @@ html[data-theme="dark"] .wallpaper-still { visibility: hidden; }
   html[data-theme="dark"] .environment-wallpaper { background-image: url("/wallpaper/waves-tall-night.webp"); }
 }
 
-/* ------------------------------------------------------------------ The key in the tray
+/* The key in the tray
  * The sound key's twin, and like it a 44px touch area that covers no other. */
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-tray .theme-control { margin-inline-end: 12px; }
 /* The date and then the clock make room for a third key: the device shows both already. */
