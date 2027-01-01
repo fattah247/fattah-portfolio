@@ -26,11 +26,12 @@ describe("selected work scenario contracts", () => {
   });
 
   it("has every exhibit's picture, and a small one of the same shape for lists", () => {
-    for (const { src } of scenarios.flatMap((scenario) => scenario.evidence)) {
+    for (const { shape, src } of scenarios.flatMap((scenario) => scenario.evidence)) {
       const full = webpSize(src);
       const small = webpSize(smallPicture(src));
       expect(Math.max(small.width, small.height), src).toBe(800);
       expect(small.width / small.height, src).toBeCloseTo(full.width / full.height, 2);
+      expect(shape, src).toBe(`${small.width} / ${small.height}`);
     }
   });
 

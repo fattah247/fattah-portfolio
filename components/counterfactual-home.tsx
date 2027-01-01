@@ -266,10 +266,8 @@ export function CounterfactualHome({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCaseSlug, initialGithubProjectId]);
 
-  // The phone's history mirrors what is visible: Home, the foreground app's root, its document,
-  // and attached evidence. Recents sits over the foreground app without becoming a level.
-  // Declared after the route-restoring effects above so they read the address before the stack
-  // rewrites it (a client-side navigation can mount this host with the device mode known).
+  // The phone's history mirrors what is visible; Recents is not a level in it. This stays below the
+  // route-restoring effects, which have to read the address before the stack rewrites it.
   useEffect(() => {
     if (workspace.mode !== "phone" || !workspace.modeReady || arriving) return;
     syncWorkspaceStack(phoneStack());
@@ -330,9 +328,8 @@ export function CounterfactualHome({
   }
 
   /**
-   * Focus and switching never add history entries, but the address must name the
-   * visible application document, so the current entry is rewritten in place.
-   * Opening an app is the exception: it adds one entry, so the browser's Back undoes it.
+   * Switching rewrites the current history entry, so the address names what is on screen.
+   * Opening an app adds an entry, so the browser's Back undoes it.
    */
   function syncRouteToWindow(windowName: WorkspaceWindow, opening = false) {
     const route = windowName === "work"
@@ -454,7 +451,7 @@ export function CounterfactualHome({
     }
     const partner = mainWindowIds.includes(activeWindow as WorkspaceWindow)
       ? activeWindow as WorkspaceWindow
-      : openWindows.at(-1);
+      : openWindows.filter((item) => !workspace.isMinimized(item)).at(-1);
     if (partner && partner !== windowName) {
       const portrait = window.innerWidth <= 1100 && window.innerHeight > window.innerWidth;
       snapFrameFor(partner, portrait ? "top" : "left");

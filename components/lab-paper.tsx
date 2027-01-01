@@ -288,7 +288,7 @@ export const labDrawings: Record<PaperRun["move"], ReactNode> = {
   changed: <>{smallPaper(14)}<g transform="rotate(-4 58 24)"><path d="M28 12H92V36H28Z" fill="var(--sheet)" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--adverse-ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="60" y="30">{printed(TOTAL * 10)}</text></g></>,
   late: <>{smallPaper(14, true)}<circle cx="66" cy="30" fill="var(--sheet)" r="18" stroke="var(--line-ink)" strokeWidth="1.8" /><path d="M66 30V18M66 30L75 35" fill="none" stroke="var(--line-ink)" strokeLinecap="round" strokeWidth="2.6" /></>,
   rapid: <>{Array.from({ length: RAPID_PAYMENT_TRIES }, (_, n) => smallPaper(50 - 9 * n))}</>,
-  lie: <><path d="M30 2H60V58H30Z" fill="var(--line-ink)" /><path d="M33.5 8H56.5V50H33.5Z" fill="#46566a" /><g transform="rotate(-6 50 30)"><path d="M22 19H78V41H22Z" fill="var(--paper-sticker)" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="50" y="36">safe</text></g></>,
+  lie: <><path className="object-edge" d="M30 2H60V58H30Z" fill="var(--line-ink)" /><path d="M33.5 8H56.5V50H33.5Z" fill="#46566a" /><g transform="rotate(-6 50 30)"><path d="M22 19H78V41H22Z" fill="var(--paper-sticker)" stroke="var(--line-ink)" strokeWidth="1.4" /><text fill="var(--ink)" fontSize="17" fontWeight="700" textAnchor="middle" x="50" y="36">safe</text></g></>,
 };
 
 /** The places as lengths, and what each adds to the tilt in degrees. */

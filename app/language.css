@@ -41,6 +41,11 @@
 .program { box-sizing: border-box; display: grid; gap: 32px; padding: 16px clamp(16px, 4cqw, 48px) 40px; }
 .case-row { --size-title: 1.375rem; display: grid; gap: 12px; min-inline-size: 0; }
 .case-row .t-title { margin-block-start: 4px; max-inline-size: 24rem; }
+/* The picture opens the same case as the key, so the key answers for both. */
+@media (hover: hover) {
+  .case-row:has(.picture:hover) .blue-key { background: var(--accent-deep); }
+  .case-row .picture:hover { outline: 1px solid currentColor; }
+}
 
 @container projects-app (min-width: 34rem) {
   .program { gap: var(--next); padding-block-start: var(--next); }
@@ -143,5 +148,5 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .role li a::aft
   .sheet { border: 1px solid var(--line-ink); box-shadow: var(--object-shadow); padding: 40px 48px var(--chapter); }
 }
 .credentials-list > li, .scope-row > p { font-size: var(--size-text); }
-/* Preview, item 9: the current job's introduction reads like the other three. Delete this rule to make it stand out again. */
+/* The current job's introduction reads like the other three. */
 .role[data-now] .t-lead { color: var(--ink-secondary); font-size: var(--size-text); line-height: 1.55; }
