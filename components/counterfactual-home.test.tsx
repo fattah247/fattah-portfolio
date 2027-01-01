@@ -1779,6 +1779,52 @@ describe("CounterfactualHome", () => {
     expect(evidenceDialog.getAttribute("data-window-state")).toBe("background");
   });
 
+  it.each([["phone", 390, 844], ["tablet", 768, 1024]] as const)("keeps the keys at the top in use over an open picture on a %s", (_, width, height) => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
+    // In the body itself, as on the site: the sheet switches off what stands beside it there.
+    render(<WorkspaceManagerProvider><SystemShell /><CounterfactualHome /></WorkspaceManagerProvider>, { container: document.body });
+    act(() => vi.advanceTimersByTime(20));
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.system-launcher-app[data-app="work"], .tablet-shelf [data-app="work"]')!);
+    fireEvent.click(screen.getByRole("link", { name: "Break the payment" }));
+    act(() => vi.advanceTimersByTime(400));
+    const opener = screen.getAllByText("Open evidence")[0].closest("button")!;
+    fireEvent.click(opener);
+    act(() => vi.advanceTimersByTime(400));
+    const sheet = document.querySelector<HTMLElement>(".evidence-sheet")!;
+    const bar = document.querySelector<HTMLElement>(".system-status-bar")!;
+    const sound = within(bar).getByRole("button", { name: /^Sound/ });
+    const picture = () => screen.queryByRole("dialog", { name: /Exhibit 01\.1/i });
+
+    expect(bar.inert).toBeFalsy();
+    expect(document.querySelector<HTMLElement>("main")!.inert).toBe(true);
+    act(() => sound.focus());
+    expect(document.activeElement).toBe(sound);
+    fireEvent.keyDown(sound, { key: "Tab" });
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(sheet);
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(sound);
+
+    const page = document.querySelector<HTMLElement>('.portfolio-window[data-app-id="work"]')!;
+    page.scrollTop = 200;
+    vi.mocked(HTMLElement.prototype.scrollTo).mockClear();
+    fireEvent.click(bar);
+    expect(HTMLElement.prototype.scrollTo).not.toHaveBeenCalled();
+
+    fireEvent.click(sound);
+    expect(within(bar).getByRole("group", { name: "Sound" })).toBeTruthy();
+    expect(picture()?.getAttribute("data-window-state")).toBe("active");
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(within(bar).queryByRole("group", { name: "Sound" })).toBeNull();
+    expect(picture()).toBeTruthy();
+    expect(document.activeElement).toBe(sound);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(picture()).toBeNull();
+    act(() => vi.advanceTimersByTime(20));
+    expect(document.activeElement).toBe(opener);
+  });
+
   it("keeps the recorded index position when browser Back returns from a case", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     openWorkFromDesktop();

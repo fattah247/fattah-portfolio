@@ -190,23 +190,34 @@ function EvidenceDialog({
       for (const child of Array.from(document.body.children)) {
         // Shell visibility is React-owned; restoring its previous inert value would
         // disable Home/Recents after the user navigates away from this viewer.
-        if (!(child instanceof HTMLElement) || child.contains(sheet) || child.matches(".phone-system-navigation, .tablet-shelf, .system-home-screen, .system-recents")) continue;
+        if (!(child instanceof HTMLElement) || child.contains(sheet) || child.matches(".system-status-bar, .phone-system-navigation, .tablet-shelf, .system-home-screen, .system-recents")) continue;
         inertSiblings.push({ node: child, inert: child.inert });
         child.inert = true;
       }
     }
+    // The keys at the top stay in use over the sheet, so the focus may go there too.
+    const bar = document.querySelector<HTMLElement>(".system-status-bar");
     const containFocus = (event: FocusEvent) => {
-      if (modal && sheet && event.target instanceof Node && !sheet.contains(event.target)) sheet.focus({ preventScroll: true });
+      if (modal && sheet && event.target instanceof Node && !sheet.contains(event.target) && !bar?.contains(event.target)) sheet.focus({ preventScroll: true });
     };
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); requestClose(); }
       if (!modal || !sheet || event.key !== "Tab") return;
-      const targets = Array.from(sheet.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select, textarea, summary, [tabindex="0"]')).filter((node) => window.getComputedStyle(node).display !== "none" && !node.closest("[inert]"));
-      const first = targets[0];
-      const last = targets.at(-1);
-      if (!first) { event.preventDefault(); sheet.focus(); return; }
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet)) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && (document.activeElement === last || document.activeElement === sheet)) { event.preventDefault(); first.focus(); }
+      const targetsIn = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select, textarea, summary, [tabindex="0"]')).filter((node) => {
+        const { display, visibility } = window.getComputedStyle(node);
+        return display !== "none" && visibility !== "hidden" && !node.closest("[inert]");
+      });
+      const targets = targetsIn(sheet);
+      // A landscape phone hides the bar.
+      const keys = bar && window.getComputedStyle(bar).display !== "none" ? targetsIn(bar) : [];
+      const active = document.activeElement;
+      const go = (node: HTMLElement | undefined) => { event.preventDefault(); (node ?? sheet).focus(); };
+      // Tab goes round: through the sheet, then the keys at the top, then the sheet again.
+      if (event.shiftKey) {
+        if (active === sheet || active === targets[0]) go(keys.at(-1) ?? targets.at(-1));
+        else if (active === keys[0]) go(targets.at(-1));
+      } else if (active === sheet || active === keys.at(-1)) go(targets[0]);
+      else if (active === targets.at(-1)) go(keys[0] ?? targets[0]);
     };
     document.addEventListener("keydown", handleKey, true);
     document.addEventListener("focusin", containFocus);

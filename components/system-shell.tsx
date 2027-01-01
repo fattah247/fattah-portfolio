@@ -360,6 +360,8 @@ export function SystemShell() {
   // Tapping the status bar takes the open app back to its top, as on an iPhone or iPad.
   function scrollAppToTop(event: ReactMouseEvent<HTMLElement>) {
     if (workspace.mode === "computer" || workspace.surface !== "application" || !workspace.activeApp) return;
+    // The page behind an open picture stays where it is.
+    if (workspace.activeWindow?.startsWith("evidence-")) return;
     if ((event.target as HTMLElement).closest("button, a, [role='group']")) return;
     const app = document.querySelector<HTMLElement>(`:is(.portfolio-window, .contact-window)[data-app-id="${workspace.activeApp}"]`);
     if (!app) return;
