@@ -1233,6 +1233,38 @@ describe("CounterfactualHome", () => {
       });
     });
 
+    describe("on a computer, opening an app for the first time", () => {
+      const windowOf = (app: string) => document.querySelector<HTMLElement>(`:is(.portfolio-window, .contact-window)[data-app-id="${app}"]`)!;
+      const place = (app: string) => [windowOf(app).getAttribute("data-snap"), ...["--window-x", "--window-y", "--window-width", "--window-height"].map((name) => windowOf(app).style.getPropertyValue(name))];
+
+      it.each(["alone", "with Contact in front"])("beside a minimized window %s, both keep their own size", (how) => {
+        start(1440, 960);
+        launch("experience");
+        const usual = place("experience");
+        fireEvent.click(screen.getByRole("button", { name: "Close Experience window" }));
+        settle();
+        launch("products");
+        const before = place("products");
+        launch("products");
+        expect(windowOf("products").getAttribute("data-window-state")).toBe("minimized");
+        if (how !== "alone") launch("contact");
+        launch("experience");
+        expect(place("experience")).toEqual(usual);
+        launch("products");
+        expect(place("products")).toEqual(before);
+      });
+
+      it("beside a window on screen, they stand side by side", () => {
+        start(1440, 960);
+        launch("work");
+        launch("work");
+        launch("products");
+        launch("contact");
+        launch("experience");
+        expect([place("products")[0], place("experience")[0], place("work")[0]]).toEqual(["left", "right", null]);
+      });
+    });
+
     describe("on a computer, closing the app in front", () => {
       const selector = (app: string) => `:is(.portfolio-window, .contact-window)[data-app-id="${app}"]`;
       const state = (app: string) => document.querySelector(selector(app))?.getAttribute("data-window-state");

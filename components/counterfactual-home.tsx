@@ -454,7 +454,7 @@ export function CounterfactualHome({
     }
     const partner = mainWindowIds.includes(activeWindow as WorkspaceWindow)
       ? activeWindow as WorkspaceWindow
-      : openWindows.at(-1);
+      : openWindows.filter((item) => !workspace.isMinimized(item)).at(-1);
     if (partner && partner !== windowName) {
       const portrait = window.innerWidth <= 1100 && window.innerHeight > window.innerWidth;
       snapFrameFor(partner, portrait ? "top" : "left");
