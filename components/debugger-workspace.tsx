@@ -30,11 +30,7 @@ const chapterJump: Course = { duration: 360, at: (ms) => 1 - Math.pow(1 - ms / 3
 /** The spring that changes the machine's size in break-it.css, so both read as one movement. */
 const withTheMachine: Course = { duration: springDuration(windowSpring), at: (ms) => springAt(windowSpring, ms / 1000) };
 
-/**
- * The case reads as a complete account before it asks for interaction: the story (failure and
- * decision), its result, then the simulator to try other conditions, then the evidence. The DOM
- * follows this order on every device; no stylesheet reorders it.
- */
+/** The case is told in full before "Try it" asks for anything. The DOM has this order; no stylesheet changes it. */
 export const caseSections: Array<{ id: CaseSectionId; index: string; label: string }> = [
   { id: "context", index: "01", label: "Story" },
   { id: "decision", index: "02", label: "Result" },
@@ -45,9 +41,8 @@ export const caseSections: Array<{ id: CaseSectionId; index: string; label: stri
 
 
 /**
- * Whether a sheet let go `dy` px below where it was grabbed, moving at `velocity` px per ms, goes away:
- * if the throw would carry it more than 40% of its height down, or it was let go a quarter of the way
- * down and not on its way back up.
+ * Whether a sheet let go after `dy` px down, at `velocity` px per ms, goes away: when the throw would
+ * carry it past 40% of its height, or it is a quarter of the way down and not moving back up.
  */
 export function sheetGoesAway(dy: number, velocity: number, height: number) {
   return project(dy, velocity) > height * 0.4 || (dy > height / 4 && velocity >= 0);
@@ -105,10 +100,8 @@ function EvidenceDialog({
   // stood (150 ms, never in the way), so the close is seen to happen.
   const requestClose = useCallback(() => { fadeOutCopy(frameRef.current); onClose(); }, [frameRef, onClose]);
 
-  // On a phone or tablet the sheet is a sheet: grab its title bar (or the grabber) and it follows the
-  // finger 1:1, even while it's still opening, the page behind brightening as it comes down; pulled up
-  // it gives like a rubber band. Let go and it goes where the throw would carry it: off the bottom at
-  // the speed it was thrown, or back up on a spring at that speed.
+  // On a phone or tablet the sheet follows the finger, even while it's still opening, and gives like a
+  // rubber band when pulled up. Let go, it leaves or springs back at the speed it was thrown.
   const pull = useRef<{ id: number; startY: number; trail: ReturnType<typeof pointerTrail> } | null>(null);
   const offsetFor = (dy: number, height: number) => (dy > 0 ? dy : rubberband(dy, height));
   const scrimOf = (sheet: HTMLElement) => sheet.parentElement?.querySelector<HTMLElement>(".evidence-scrim") ?? null;
@@ -587,9 +580,8 @@ export function DebuggerWorkspace({
       const container = scrollFrame();
       const chromeHeight = container?.querySelector<HTMLElement>(embedded ? ".portfolio-window-chrome" : ".case-workspace-chrome")?.getBoundingClientRect().height ?? 0;
       const progressHeight = container?.querySelector<HTMLElement>(".case-progress")?.getBoundingClientRect().height ?? 0;
-      // A chapter is current once its top passes a line 30% down the readable area, so a section
-      // that fills most of the view is the one named; at the end of the document the last
-      // chapter whose top is on screen wins, even when it is too short to reach the line.
+      // A chapter is current once its top passes a line 30% down the readable area. At the end of the
+      // document the last one on screen wins, as it may be too short to reach that line.
       const readable = (container?.clientHeight ?? 0) - chromeHeight - progressHeight;
       const readLine = chromeHeight + progressHeight + Math.max(36, readable * .3);
       const atEnd = container ? container.scrollHeight > container.clientHeight && container.scrollTop + container.clientHeight >= container.scrollHeight - 2 : false;

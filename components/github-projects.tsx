@@ -34,11 +34,7 @@ function ProjectImage({
   );
 }
 
-/**
- * Side projects stay secondary to the three cases: a plain list with each repository's own
- * language, description, and last update, opened inside Projects. A live product with private
- * source leads the list and reads "Live site" and its starting year instead.
- */
+/** A live product with private source has no repository language to show, so it reads "Live site". */
 const rowLanguage = (project: GithubProject) => (project.kind === "site" ? "Live site" : project.language ?? "GitHub repository");
 
 export function GithubProjectsIndex({

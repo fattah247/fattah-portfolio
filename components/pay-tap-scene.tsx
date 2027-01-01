@@ -184,8 +184,7 @@ function Later({ day, transfer }: Pick<PayScene, "day" | "transfer">) {
 }
 
 /**
- * Payflow's "Try it": a card tapped on a card machine and, through its screen, what Payflow does with it.
- * It draws exactly the scene it is given. Every change is a transition from what is on screen, so a new
+ * Draws exactly the scene it is given. Every change is a transition from what is on screen, so a new
  * press goes on from there. While it is `covered` it says nothing.
  */
 export function PayTapScene({ covered = false, picture, say, scene }: { covered?: boolean; picture: string; say: string; scene: PayScene }) {

@@ -51,9 +51,8 @@ export type Scenario = {
   repo: string;
   technology: string;
   /**
-   * The repo's system (`designedLabel`) and the comparison it is set against (`baselineLabel`). The
-   * comparison is a naive system the site models to show what the repo's rules prevent; it is never
-   * a mode of the repo, so the simulators run only the repo's rules and show the comparison beside them.
+   * `designedLabel` is the repo's system. `baselineLabel` is a naive one, modelled here to show what the
+   * repo's rules prevent. It is never a mode of the repo.
    */
   baselineLabel?: string;
   designedLabel?: string;
