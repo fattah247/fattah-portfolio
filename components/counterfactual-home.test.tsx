@@ -1269,6 +1269,27 @@ describe("CounterfactualHome", () => {
         expect(shown()).toBe("work /case/trustgate");
       });
 
+      it.each(["minimized", "behind its case"])("its evidence button brings back a sheet that is %s", (where) => {
+        const button = openSheet();
+        const entries = window.history.length;
+        const caseWindow = document.querySelector<HTMLElement>(".portfolio-window[data-app-id=work]")!;
+        if (where === "minimized") fireEvent.click(document.querySelector(".evidence-sheet .window-system-control.minimize")!);
+        else { launch("experience"); fireEvent.pointerDown(caseWindow); }
+        settle();
+        expect(document.querySelector(".evidence-sheet")!.getAttribute("data-window-state")).not.toBe("active");
+        act(() => button.focus());
+        fireEvent.click(button);
+        settle();
+        expect(Array.from(document.querySelectorAll(".evidence-sheet"), (sheet) => sheet.getAttribute("data-window-state"))).toEqual(["active"]);
+        expect(caseWindow.getAttribute("data-window-state")).toBe("clear");
+        expect(shown()).toBe("work /case/trustgate");
+        expect(window.history.length).toBe(entries + (where === "minimized" ? 0 : 1));
+        fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        settle();
+        expect(document.querySelector(".evidence-sheet")).toBeNull();
+        expect(document.activeElement).toBe(button);
+      });
+
       it.each(["Escape", "its key"])("closing the sheet with %s gives the focus back to its button", (way) => {
         const button = openSheet();
         if (way === "Escape") fireEvent.keyDown(document.activeElement!, { key: "Escape" });

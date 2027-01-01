@@ -53,6 +53,10 @@ export function sheetGoesAway(dy: number, velocity: number, height: number) {
   return project(dy, velocity) > height * 0.4 || (dy > height / 4 && velocity >= 0);
 }
 
+function evidenceWindowOf(scenario: Scenario, evidence: Evidence) {
+  return `evidence-${scenario.slug}-0${Math.max(0, scenario.evidence.findIndex((item) => item.src === evidence.src)) + 1}` as WorkspaceWindowId;
+}
+
 function EvidenceDialog({
   evidence,
   evidenceWindowId,
@@ -425,7 +429,9 @@ export function DebuggerWorkspace({
   const openEvidence = useCallback((item: Evidence, trigger: HTMLElement) => {
     evidenceTriggerRef.current = trigger;
     setEvidence(item);
-  }, []);
+    // Its sheet can still be open, minimized or behind the case.
+    if (item.src === evidence?.src) focusWindow(evidenceWindowOf(scenario, item));
+  }, [evidence, focusWindow, scenario]);
 
   const closeEvidence = useCallback(() => {
     const trigger = evidenceTriggerRef.current;
@@ -855,7 +861,7 @@ export function DebuggerWorkspace({
       {evidence ? (
         <EvidenceDialog
           evidence={evidence}
-          evidenceWindowId={`evidence-${scenario.slug}-0${Math.max(0, scenario.evidence.findIndex((item) => item.src === evidence.src)) + 1}` as WorkspaceWindowId}
+          evidenceWindowId={evidenceWindowOf(scenario, evidence)}
           exhibitLabel={`Exhibit ${scenario.number}.${Math.max(0, scenario.evidence.findIndex((item) => item.src === evidence.src)) + 1}`}
           onClose={closeEvidence}
           parentWindowId={hostWindowId}
