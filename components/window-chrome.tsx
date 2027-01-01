@@ -87,6 +87,13 @@ export function WindowChrome({
     if (returnFocus) menuRef.current?.querySelector("summary")?.focus();
   }
 
+  function arrange(next: "move" | "resize", chosen: HTMLElement) {
+    windowManagement?.begin();
+    setOperation(next);
+    // Safari doesn't focus a clicked button, and the menu hears the arrow keys through its focus.
+    chosen.focus({ preventScroll: true });
+  }
+
   /** The chosen item blinks once (120 ms), then the menu closes and the action runs, as a desktop menu confirms a choice. */
   function runFromMenu(action?: () => void, chosen?: HTMLElement) {
     const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -164,8 +171,8 @@ export function WindowChrome({
         <summary aria-label={`${label} window menu`} onClick={(event) => { if (pressOpened.current) { event.preventDefault(); pressOpened.current = false; } }} onPointerDown={pressMenu}>{app ? <AppIcon app={app} variant="small" /> : <MoreIcon className="system-control-icon" />}</summary>
         <div className="window-management-options" role="group" aria-label={`${label} window`}>
           {onToggleMaximize && maximized ? <button type="button" onClick={(event) => runFromMenu(onToggleMaximize, event.currentTarget)}>Restore</button> : null}
-          <button type="button" onClick={() => { windowManagement.begin(); setOperation("move"); }}>Move with arrow keys</button>
-          <button type="button" onClick={() => { windowManagement.begin(); setOperation("resize"); }}>Resize with arrow keys</button>
+          <button type="button" onClick={(event) => arrange("move", event.currentTarget)}>Move with arrow keys</button>
+          <button type="button" onClick={(event) => arrange("resize", event.currentTarget)}>Resize with arrow keys</button>
           <button type="button" onClick={(event) => runFromMenu(() => windowManagement.snap("left"), event.currentTarget)}>Snap left</button>
           <button type="button" onClick={(event) => runFromMenu(() => windowManagement.snap("right"), event.currentTarget)}>Snap right</button>
           <button type="button" onClick={(event) => runFromMenu(windowManagement.reset, event.currentTarget)}>Reset position</button>

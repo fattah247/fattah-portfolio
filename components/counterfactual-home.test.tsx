@@ -1633,6 +1633,23 @@ describe("CounterfactualHome", () => {
     expect(screen.queryByRole("region", { name: "Product Links window" })).toBeNull();
   });
 
+  it.each(["Move", "Resize"])("puts the window back on Escape after %s with arrow keys was clicked, and keeps it open", (what) => {
+    render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
+    fireEvent.click(screen.getByRole("link", { name: "Product Links" }));
+    act(() => vi.advanceTimersByTime(400));
+    const products = screen.getByRole("region", { name: "Product Links window" });
+    const place = products.getAttribute("style");
+    const press = (key: string) => { fireEvent.keyDown(document.activeElement ?? document.body, { key }); act(() => vi.advanceTimersByTime(400)); };
+
+    products.querySelector<HTMLDetailsElement>(".window-management-menu")!.open = true;
+    fireEvent.click(within(products).getByRole("button", { name: `${what} with arrow keys` }));
+    press("ArrowLeft");
+    expect(products.getAttribute("style")).not.toBe(place);
+    press("Escape");
+    expect(screen.getByRole("region", { name: "Product Links window" })).toBe(products);
+    expect(products.getAttribute("style")).toBe(place);
+  });
+
   it("returns a repository preview to the Projects index on Escape instead of closing Projects", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
