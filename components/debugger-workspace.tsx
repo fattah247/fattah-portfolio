@@ -254,7 +254,8 @@ function EvidenceDialog({
   return createPortal(
     <div
       aria-labelledby={titleId}
-      aria-modal={workspace.mode !== "computer"}
+      // With "true", WebKit hides the keys at the top from screen readers, and on phone and tablet they stay in use.
+      aria-modal={workspace.mode === "computer" ? false : undefined}
       aria-hidden={workspace.stateFor(evidenceWindowId) === "background" || workspace.stateFor(evidenceWindowId) === "minimized" || undefined}
       inert={workspace.stateFor(evidenceWindowId) === "background" || workspace.stateFor(evidenceWindowId) === "minimized"}
       className="evidence-dialog"

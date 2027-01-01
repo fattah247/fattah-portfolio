@@ -1798,6 +1798,11 @@ describe("CounterfactualHome", () => {
 
     expect(bar.inert).toBeFalsy();
     expect(document.querySelector<HTMLElement>("main")!.inert).toBe(true);
+    expect(picture()!.hasAttribute("aria-modal")).toBe(false);
+    for (const beside of [bar, document.querySelector<HTMLElement>(".phone-system-navigation, .tablet-shelf")!]) {
+      expect(beside.closest("[inert], [aria-hidden='true']")).toBeNull();
+      expect(within(beside).getAllByRole("button").length).toBeGreaterThan(1);
+    }
     act(() => sound.focus());
     expect(document.activeElement).toBe(sound);
     fireEvent.keyDown(sound, { key: "Tab" });
