@@ -3196,13 +3196,20 @@ html[data-system-mode="computer"] .window-chrome :is(.window-close-action, .evid
   padding: 0 !important;
 }
 
-html[data-system-mode="computer"] .window-chrome :is(.window-close-action, .evidence-close-action, .case-close-action) { inline-size: 28px !important; min-inline-size: 28px !important; padding-inline-start: 4px !important; }
+html[data-system-mode="computer"] .window-chrome :is(.window-close-action, .evidence-close-action, .case-close-action) { flex-basis: 28px !important; inline-size: 28px !important; min-inline-size: 28px !important; padding-inline-start: 4px !important; }
 
 html[data-system-mode="computer"] .window-chrome :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control) > span {
   block-size: 20px !important;
   inline-size: 22px !important;
   padding: 4px 5px !important;
 }
+
+/* The edges you drag to resize lie over the title bar. Beside its keys they're a thin strip, so a press on a key always reaches it. */
+html[data-system-mode="computer"] .resize-top { height: 7px; }
+html[data-system-mode="computer"] :is(.resize-left, .resize-right) { top: 36px; }
+html[data-system-mode="computer"] :is(.resize-top-left, .resize-top-right) { height: 36px; }
+html[data-system-mode="computer"] .resize-top-left { clip-path: polygon(0 0, 100% 0, 100% 7px, 4px 7px, 4px 100%, 0 100%); }
+html[data-system-mode="computer"] .resize-top-right { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 4px) 100%, calc(100% - 4px) 7px, 0 7px); }
 
 /* ============================================ Attached evidence on desktop */
 
