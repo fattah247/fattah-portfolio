@@ -18,6 +18,7 @@ import { getScenario, scenarios, type ScenarioSlug } from "../lib/scenarios";
 import type { GithubProject, GithubProjectsPayload } from "../lib/github-projects";
 import { useWindowFrame, type SnapEdge } from "./use-window-frame";
 import { fadeOutCopy } from "../lib/motion";
+import { focusClicked } from "./focus-clicked";
 import { SplitDivider } from "./split-divider";
 
 type WorkspaceWindow = Extract<WorkspaceWindowId, "work" | "experience" | "products">;
@@ -844,7 +845,7 @@ export function CounterfactualHome({
               title={workView === "index" ? undefined : workView === "github-project" ? selectedGithubProject?.displayName : caseDetails[selectedCaseSlug].area}
               {...workTitlebarProps}
             />
-            {workView === "index" ? <div className="portfolio-window-content" ref={workContentRef}>
+            {workView === "index" ? <div className="portfolio-window-content" onClickCapture={focusClicked} ref={workContentRef}>
               {/* No id "selected-work": the browser would jump to it on Back, over the place the frame restores. */}
               <section className="editorial-work projects-index program" aria-labelledby="work-title">
                 <WindowTitle className="sr-only" id="work-title">Engineering cases</WindowTitle>

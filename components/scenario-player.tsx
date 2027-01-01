@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffectEvent, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { focusClicked } from "./focus-clicked";
 import { ChevronIcon } from "./icons";
 import { inWords } from "../lib/in-words";
 import type { ScenarioPlayerModel } from "./use-scenario-player";
@@ -73,7 +74,7 @@ export function ScenarioPlayer<Id extends string>({ children, drawings, onShow, 
   useLayoutEffect(() => moveOn(), [open]);
 
   return (
-    <div className="scenario-frame" ref={frame}>
+    <div className="scenario-frame" onClickCapture={focusClicked} ref={frame}>
       <div className="scenario-screen" ref={stage}>
         {children}
         <ol aria-label="Scenarios" className="scenario-list" data-open={open || undefined} inert={!open} ref={list}>

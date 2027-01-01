@@ -502,6 +502,23 @@ describe("CounterfactualHome", () => {
     }
   });
 
+  it.each([["Fool the server", scenarios[2].title], [/Open Xpire/, "Xpire"]] as const)("moves the focus into %s and back to it after mouse clicks that left the focus on the window, as in Safari", (name, title) => {
+    render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+    openWorkFromDesktop();
+    act(() => vi.advanceTimersByTime(400));
+    const projectsWindow = screen.getByRole("region", { name: "Projects window" });
+    const click = (control: HTMLElement) => {
+      projectsWindow.focus();
+      fireEvent.click(control, { detail: 1 });
+      for (let step = 0; step < 2; step += 1) act(() => vi.advanceTimersByTime(400));
+    };
+
+    click(within(projectsWindow).getByRole("link", { name }));
+    expect(document.activeElement).toBe(within(projectsWindow).getByRole("heading", { name: title }));
+    click(within(projectsWindow).getByRole("button", { name: "Back to Projects" }));
+    expect(document.activeElement).toBe(within(projectsWindow).getByRole("link", { name }));
+  });
+
   it("selects a desktop shortcut on one click and opens it on a double click, Enter, or a touch tap", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     const projects = screen.getByRole("link", { name: "Projects" });
