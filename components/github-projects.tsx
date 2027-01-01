@@ -138,7 +138,7 @@ export function GithubProjectPreview({
 
       {project.readmeExcerpt && project.readmeExcerpt !== project.description ? (
         <section className="github-project-readme" aria-labelledby="github-project-readme-heading">
-          <h3 id="github-project-readme-heading">{project.kind === "site" ? "About the site" : "About the repository"}</h3>
+          <h2 id="github-project-readme-heading">{project.kind === "site" ? "About the site" : "About the repository"}</h2>
           <p>{project.readmeExcerpt}</p>
         </section>
       ) : null}

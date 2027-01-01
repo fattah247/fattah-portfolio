@@ -60,6 +60,11 @@ describe("side projects", () => {
     expect(screen.getByText("Private")).toBeTruthy();
   });
 
+  it.each([site, repository])("steps its headings down one level at a time: $displayName", (project) => {
+    render(<GithubProjectPreview onSelectProject={vi.fn()} project={project} projects={[site, repository]} />);
+    expect(screen.getAllByRole("heading").map((heading) => heading.tagName)).toEqual(["H1", "H2"]);
+  });
+
   it("shows a site's home page and its work, each linking to the page it was captured from", () => {
     render(<GithubProjectPreview onSelectProject={vi.fn()} project={{ ...site, showcase: canoeShowcase }} projects={[site, repository]} />);
 

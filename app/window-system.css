@@ -3222,7 +3222,7 @@ html[data-system-mode="phone"] .window-control-cluster {
   padding: var(--space-8) 0;
 }
 
-.github-project-readme h3 {
+.github-project-readme h2 {
   font-size: 1rem;
   letter-spacing: -.01em;
 }
