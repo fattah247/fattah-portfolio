@@ -30,11 +30,7 @@ const chapterJump: Course = { duration: 360, at: (ms) => 1 - Math.pow(1 - ms / 3
 /** The spring that changes the machine's size in break-it.css, so both read as one movement. */
 const withTheMachine: Course = { duration: springDuration(windowSpring), at: (ms) => springAt(windowSpring, ms / 1000) };
 
-/**
- * The case reads as a complete account before it asks for interaction: the story (failure and
- * decision), its result, then the simulator to try other conditions, then the evidence. The DOM
- * follows this order on every device; no stylesheet reorders it.
- */
+/** The case is told in full before "Try it" asks for anything. The DOM has this order; no stylesheet changes it. */
 export const caseSections: Array<{ id: CaseSectionId; index: string; label: string }> = [
   { id: "context", index: "01", label: "Story" },
   { id: "decision", index: "02", label: "Result" },
@@ -45,9 +41,8 @@ export const caseSections: Array<{ id: CaseSectionId; index: string; label: stri
 
 
 /**
- * Whether a sheet let go `dy` px below where it was grabbed, moving at `velocity` px per ms, goes away:
- * if the throw would carry it more than 40% of its height down, or it was let go a quarter of the way
- * down and not on its way back up.
+ * Whether a sheet let go after `dy` px down, at `velocity` px per ms, goes away: when the throw would
+ * carry it past 40% of its height, or it is a quarter of the way down and not moving back up.
  */
 export function sheetGoesAway(dy: number, velocity: number, height: number) {
   return project(dy, velocity) > height * 0.4 || (dy > height / 4 && velocity >= 0);
@@ -105,10 +100,8 @@ function EvidenceDialog({
   // stood (150 ms, never in the way), so the close is seen to happen.
   const requestClose = useCallback(() => { fadeOutCopy(frameRef.current); onClose(); }, [frameRef, onClose]);
 
-  // On a phone or tablet the sheet is a sheet: grab its title bar (or the grabber) and it follows the
-  // finger 1:1, even while it's still opening, the page behind brightening as it comes down; pulled up
-  // it gives like a rubber band. Let go and it goes where the throw would carry it: off the bottom at
-  // the speed it was thrown, or back up on a spring at that speed.
+  // On a phone or tablet the sheet follows the finger, even while it's still opening, and gives like a
+  // rubber band when pulled up. Let go, it leaves or springs back at the speed it was thrown.
   const pull = useRef<{ id: number; startY: number; trail: ReturnType<typeof pointerTrail> } | null>(null);
   const offsetFor = (dy: number, height: number) => (dy > 0 ? dy : rubberband(dy, height));
   const scrimOf = (sheet: HTMLElement) => sheet.parentElement?.querySelector<HTMLElement>(".evidence-scrim") ?? null;
@@ -190,23 +183,34 @@ function EvidenceDialog({
       for (const child of Array.from(document.body.children)) {
         // Shell visibility is React-owned; restoring its previous inert value would
         // disable Home/Recents after the user navigates away from this viewer.
-        if (!(child instanceof HTMLElement) || child.contains(sheet) || child.matches(".phone-system-navigation, .tablet-shelf, .system-home-screen, .system-recents")) continue;
+        if (!(child instanceof HTMLElement) || child.contains(sheet) || child.matches(".system-status-bar, .phone-system-navigation, .tablet-shelf, .system-home-screen, .system-recents")) continue;
         inertSiblings.push({ node: child, inert: child.inert });
         child.inert = true;
       }
     }
+    // The keys at the top stay in use over the sheet, so the focus may go there too.
+    const bar = document.querySelector<HTMLElement>(".system-status-bar");
     const containFocus = (event: FocusEvent) => {
-      if (modal && sheet && event.target instanceof Node && !sheet.contains(event.target)) sheet.focus({ preventScroll: true });
+      if (modal && sheet && event.target instanceof Node && !sheet.contains(event.target) && !bar?.contains(event.target)) sheet.focus({ preventScroll: true });
     };
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); requestClose(); }
       if (!modal || !sheet || event.key !== "Tab") return;
-      const targets = Array.from(sheet.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select, textarea, summary, [tabindex="0"]')).filter((node) => window.getComputedStyle(node).display !== "none" && !node.closest("[inert]"));
-      const first = targets[0];
-      const last = targets.at(-1);
-      if (!first) { event.preventDefault(); sheet.focus(); return; }
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet)) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && (document.activeElement === last || document.activeElement === sheet)) { event.preventDefault(); first.focus(); }
+      const targetsIn = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select, textarea, summary, [tabindex="0"]')).filter((node) => {
+        const { display, visibility } = window.getComputedStyle(node);
+        return display !== "none" && visibility !== "hidden" && !node.closest("[inert]");
+      });
+      const targets = targetsIn(sheet);
+      // A landscape phone hides the bar.
+      const keys = bar && window.getComputedStyle(bar).display !== "none" ? targetsIn(bar) : [];
+      const active = document.activeElement;
+      const go = (node: HTMLElement | undefined) => { event.preventDefault(); (node ?? sheet).focus(); };
+      // Tab goes round: through the sheet, then the keys at the top, then the sheet again.
+      if (event.shiftKey) {
+        if (active === sheet || active === targets[0]) go(keys.at(-1) ?? targets.at(-1));
+        else if (active === keys[0]) go(targets.at(-1));
+      } else if (active === sheet || active === keys.at(-1)) go(targets[0]);
+      else if (active === targets.at(-1)) go(keys[0] ?? targets[0]);
     };
     document.addEventListener("keydown", handleKey, true);
     document.addEventListener("focusin", containFocus);
@@ -243,7 +247,8 @@ function EvidenceDialog({
   return createPortal(
     <div
       aria-labelledby={titleId}
-      aria-modal={workspace.mode !== "computer"}
+      // With "true", WebKit hides the keys at the top from screen readers, and on phone and tablet they stay in use.
+      aria-modal={workspace.mode === "computer" ? false : undefined}
       aria-hidden={workspace.stateFor(evidenceWindowId) === "background" || workspace.stateFor(evidenceWindowId) === "minimized" || undefined}
       inert={workspace.stateFor(evidenceWindowId) === "background" || workspace.stateFor(evidenceWindowId) === "minimized"}
       className="evidence-dialog"
@@ -575,9 +580,8 @@ export function DebuggerWorkspace({
       const container = scrollFrame();
       const chromeHeight = container?.querySelector<HTMLElement>(embedded ? ".portfolio-window-chrome" : ".case-workspace-chrome")?.getBoundingClientRect().height ?? 0;
       const progressHeight = container?.querySelector<HTMLElement>(".case-progress")?.getBoundingClientRect().height ?? 0;
-      // A chapter is current once its top passes a line 30% down the readable area, so a section
-      // that fills most of the view is the one named; at the end of the document the last
-      // chapter whose top is on screen wins, even when it is too short to reach the line.
+      // A chapter is current once its top passes a line 30% down the readable area. At the end of the
+      // document the last one on screen wins, as it may be too short to reach that line.
       const readable = (container?.clientHeight ?? 0) - chromeHeight - progressHeight;
       const readLine = chromeHeight + progressHeight + Math.max(36, readable * .3);
       const atEnd = container ? container.scrollHeight > container.clientHeight && container.scrollTop + container.clientHeight >= container.scrollHeight - 2 : false;
@@ -829,7 +833,7 @@ export function DebuggerWorkspace({
               <button className="evidence-card" key={item.src} onClick={(event) => openEvidence(item, event.currentTarget)} type="button">
                 <span className="evidence-number">Exhibit {scenario.number}.{index + 1}</span>
                 <span className="evidence-focus">{item.focus}</span>
-                <span className="evidence-thumb">
+                <span className="evidence-thumb" style={{ "--shape": item.shape } as CSSProperties}>
                   <Image src={smallPicture(item.src)} alt="" className="evidence-thumb-image" fill loading="lazy" sizes="(max-width: 800px) 90vw, 30vw" unoptimized />
                 </span>
                 <span className="evidence-caption">{item.caption}</span>

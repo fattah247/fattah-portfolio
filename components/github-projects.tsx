@@ -34,11 +34,7 @@ function ProjectImage({
   );
 }
 
-/**
- * Side projects stay secondary to the three cases: a plain list with each repository's own
- * language, description, and last update, opened inside Projects. A live product with private
- * source leads the list and reads "Live site" and its starting year instead.
- */
+/** A live product with private source has no repository language to show, so it reads "Live site". */
 const rowLanguage = (project: GithubProject) => (project.kind === "site" ? "Live site" : project.language ?? "GitHub repository");
 
 export function GithubProjectsIndex({
@@ -61,7 +57,7 @@ export function GithubProjectsIndex({
           rel="noopener noreferrer"
           target="_blank"
         >
-          <span className="github-project-count">{repositoryCount} public {repositoryCount === 1 ? "repo" : "repos"}</span> on GitHub<span className="sr-only">, opens in a new tab</span> <ArrowIcon />
+          <span className="github-project-count">{repositoryCount} public {repositoryCount === 1 ? "repo" : "repos"} on GitHub</span><span className="sr-only">, opens in a new tab</span> <ArrowIcon />
         </a>
       </header>
       {source === "fallback" ? <p className="github-projects-saved">GitHub isn&apos;t answering right now, so this is a saved copy of the list.</p> : null}
@@ -138,7 +134,7 @@ export function GithubProjectPreview({
 
       {project.readmeExcerpt && project.readmeExcerpt !== project.description ? (
         <section className="github-project-readme" aria-labelledby="github-project-readme-heading">
-          <h3 id="github-project-readme-heading">{project.kind === "site" ? "About the site" : "About the repository"}</h3>
+          <h2 id="github-project-readme-heading">{project.kind === "site" ? "About the site" : "About the repository"}</h2>
           <p>{project.readmeExcerpt}</p>
         </section>
       ) : null}

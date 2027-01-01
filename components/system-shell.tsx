@@ -132,10 +132,8 @@ export function SystemShell() {
   }, [workspace.surface, runningApps.length]);
   const resumeEntry = portfolioApp(resumeApp);
 
-  // Tablet Home role history: the list length is data, so it is fitted by measurement rather than
-  // by breakpoints. It shows as many whole roles as fit above the shelf, oldest dropped first, and
-  // steps aside when fewer than two fit. Rows stay laid out (clipped, not removed) so a larger
-  // screen can bring them back.
+  // Tablet Home shows as many whole roles as fit above the shelf, oldest dropped first, and none when
+  // fewer than two fit. Rows are clipped, not removed, so they can still be measured.
   const rolesRef = useRef<HTMLOListElement>(null);
   const [roleFit, setRoleFit] = useState<{ count: number; height: number } | null>(null);
   useLayoutEffect(() => {
@@ -167,9 +165,8 @@ export function SystemShell() {
   /** Recents' own Return home where it's shown, else the phone bar's or the tablet shelf's Home. */
   const recentsWayHome = () => [...document.querySelectorAll<HTMLElement>(".system-recents-home, .phone-system-navigation [aria-label='Home'], nav.tablet-shelf [aria-label='Home']")].find((button) => button.checkVisibility?.() ?? true) ?? null;
 
-  // When an app closes and takes the keyboard focus with it, focus returns to that app's own
-  // taskbar or shelf button, so a keyboard user continues from where the app lived; closed from
-  // Recents, it goes to the card that slid into its place (or Return home when none is left).
+  // An app that closes with the keyboard's focus in it gives it to its own taskbar or shelf button.
+  // Closed from Recents, it goes to the card that took its place, or to Return home.
   const previousRunning = useRef<PortfolioAppId[]>([]);
   useEffect(() => {
     const before = previousRunning.current;
@@ -190,9 +187,8 @@ export function SystemShell() {
     return () => window.cancelAnimationFrame(frame);
   }, [runningApps, workspace.surface]);
 
-  // On a phone or tablet, the keyboard's focus follows the visitor between surfaces: opening Recents
-  // from its button lands on the current card, and focus that a surface took away with it (Return
-  // home from inside Recents) lands on Home.
+  // On a phone or tablet the keyboard's focus follows the visitor: into Recents it lands on the
+  // current card, and when the surface it was on goes away it lands on Home.
   const surfaceBefore = useRef(workspace.surface);
   useEffect(() => {
     const before = surfaceBefore.current;
@@ -264,11 +260,8 @@ export function SystemShell() {
     return () => document.removeEventListener("contextmenu", preventPageContextMenu);
   }, []);
 
-  // A launch grows the app out of what launched it; going Home (by Home, Back, Recents or the home
-  // gesture) sends it back into its Home icon, or a tablet's shelf button, and opening Recents sends
-  // it into its card there. All of it rides springs from wherever the window is and at the speed it
-  // has, so tapping Home mid-launch (or the icon mid-leave) swings it round instead of jumping, and an
-  // app thrown up from the bar flies home at the speed it was thrown.
+  // An app grows out of what launched it, and goes back into its icon, shelf button or Recents card.
+  // Springs start from where the window is and at its speed, so a change of mind midway never jumps.
   const leftFrom = useRef({ surface: workspace.surface, app: workspace.activeApp });
   const thrown = useRef(0);
   const launchFrom = useRef<DOMRect | null>(null);
@@ -343,8 +336,7 @@ export function SystemShell() {
   }, [workspace.activeApp, workspace.mode, workspace.surface]);
 
   /**
-   * Records where a launch began, so the opening app grows out of that icon, row, shelf button or
-   * Recents card, and marks the launch for its one animation. Only a launch plays it: an app that
+   * Records where a launch began, for the app to grow out of. Only a launch is animated: an app that
    * surfaces again (a sheet closed over it, Recents dismissed, Back) simply appears.
    */
   function noteLaunchOrigin(target: EventTarget | null) {
@@ -360,6 +352,8 @@ export function SystemShell() {
   // Tapping the status bar takes the open app back to its top, as on an iPhone or iPad.
   function scrollAppToTop(event: ReactMouseEvent<HTMLElement>) {
     if (workspace.mode === "computer" || workspace.surface !== "application" || !workspace.activeApp) return;
+    // The page behind an open picture stays where it is.
+    if (workspace.activeWindow?.startsWith("evidence-")) return;
     if ((event.target as HTMLElement).closest("button, a, [role='group']")) return;
     const app = document.querySelector<HTMLElement>(`:is(.portfolio-window, .contact-window)[data-app-id="${workspace.activeApp}"]`);
     if (!app) return;

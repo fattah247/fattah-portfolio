@@ -172,8 +172,7 @@ Android device trust
 Change the total after signing. Does it still pass?
 Fool the server
 Side projects
-1 public repo
- on GitHub
+1 public repo on GitHub
 , opens in a new tab
 GitHub isn't answering right now, so this is a saved copy of the list.
 aria-label: Side projects

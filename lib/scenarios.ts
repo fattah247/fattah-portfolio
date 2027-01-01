@@ -27,6 +27,8 @@ export type Evidence = {
   alt: string;
   caption: string;
   focus: string;
+  /** The small picture's width by its height, so its frame has this shape before it loads. */
+  shape: string;
 };
 
 /** The picture at 800 pixels on its longest side, for lists. The full one opens when it is chosen. */
@@ -49,9 +51,8 @@ export type Scenario = {
   repo: string;
   technology: string;
   /**
-   * The repo's system (`designedLabel`) and the comparison it is set against (`baselineLabel`). The
-   * comparison is a naive system the site models to show what the repo's rules prevent; it is never
-   * a mode of the repo, so the simulators run only the repo's rules and show the comparison beside them.
+   * `designedLabel` is the repo's system. `baselineLabel` is a naive one, modelled here to show what the
+   * repo's rules prevent. It is never a mode of the repo.
    */
   baselineLabel?: string;
   designedLabel?: string;
@@ -124,24 +125,28 @@ export const scenarios: Scenario[] = [
     evidence: [
       {
         src: "/projects/payflow/04-idempotency-replay.webp",
+        shape: "800 / 440",
         alt: "Payflow idempotency scenario output: a first request creates a payment, the same key and payload returns the same payment ID marked as replayed, the same key with a different payload is rejected, and eight identical requests in parallel end in one payment ID",
         caption: "The same request sent again gets the first payment back. Eight sent at once still make one payment, and a reused key with a different request is refused.",
         focus: "One payment, however many tries",
       },
       {
         src: "/projects/payflow/05-duplicate-webhook-ignored.webp",
+        shape: "800 / 524",
         alt: "Payflow duplicate-webhook scenario output: a redelivery, a restated status and a late authorization all absorbed, and ten parallel deliveries applied once with one transaction, one ledger journal and no review cases",
         caption: "Ten parallel deliveries apply once: one provider transaction, one ledger journal, no review cases. A restated status under a new ID and a late authorization are absorbed too.",
         focus: "Applied once; repeats acknowledged",
       },
       {
         src: "/projects/payflow/16-three-way-reconciliation.webp",
+        shape: "800 / 519",
         alt: "Payflow bank-reconciliation scenario output: the provider's report alone reconciles nothing, the payout stays in transit until a bank credit matches its reference, amount and value date, and only then are the payments reconciled",
         caption: "The provider's report alone reconciles nothing. The payout lands only when a bank credit matches its reference, amount and value date, gross minus the fee equals what arrived (750,000 − 2,250 = 747,750 IDR), and only then are the payments reconciled.",
         focus: "Landed only on a matching bank credit",
       },
       {
         src: "/projects/payflow/23-chaos-money-rules.webp",
+        shape: "800 / 752",
         alt: "Payflow chaos scenario output: a seeded run of 150 steps with lost and doubled webhooks, provider timeouts, racing payouts, bank faults, slowness and risky devices, after which all twelve money rules hold",
         caption: "A seeded run of 150 steps throws lost and doubled webhooks, provider timeouts, racing payouts, bank faults, slowness and risky devices at the running app. Afterwards all twelve money rules hold, including balanced books and payouts sent once.",
         focus: "Twelve money rules hold under chaos",
@@ -209,24 +214,28 @@ export const scenarios: Scenario[] = [
     evidence: [
       {
         src: "/projects/iyup/grafana-dashboard.webp",
+        shape: "800 / 382",
         alt: "iYup Grafana dashboard, Right now: 8 targets up, 3 down, 1 slow, none stale, 6 alerts firing, and a table of targets with their state, last result, failing regions, latency and error budget left",
         caption: "The dashboard opens on right now: 8 up, 3 down, 1 slow, nothing stale. Each target shows its state, the reason for its last result, and how many places see it failing.",
         focus: "What is down or slow, and why",
       },
       {
         src: "/projects/iyup/status-page.webp",
+        shape: "800 / 292",
         alt: "iYup status page: a regional outage target still up while failing from one of two regions, and a slow page still up but marked slow at 1.57 seconds against a 1.00 second threshold",
         caption: "A slow page stays up but is marked slow: 1.57 s against its 1.00 s threshold. A failure seen from one of two places, which iYup calls regions, is a warning, not an outage.",
         focus: "Slow is not down; one place is not an outage",
       },
       {
         src: "/projects/iyup/status-api.webp",
+        shape: "798 / 800",
         alt: "iYup status API output: overall status degraded with 7 up, 3 down, 0 unknown, 1 slow and 1 in maintenance, then each target's state, reason, and what each region saw",
         caption: "The status API reports one verdict (degraded: 7 up, 3 down, 1 slow, 1 in maintenance) and, for each target, its state, its reason, and what each place saw.",
         focus: "Each target's verdict, place by place",
       },
       {
         src: "/projects/iyup/prometheus-targets.webp",
+        shape: "800 / 514",
         alt: "Prometheus targets page: the API gateway and both regions' ping agents being scraped, all up",
         caption: "Prometheus scrapes both places' agents and the API, so missing data reads as unknown, never as down or as zero.",
         focus: "Collection state at the scrape boundary",
@@ -257,24 +266,28 @@ export const scenarios: Scenario[] = [
     evidence: [
       {
         src: "/projects/trustgate/07-what-was-sent.webp",
+        shape: "360 / 800",
         alt: "TrustGate Android, What was sent: who signed the request and when, its one-time code and charge-once key, and the payment's body with the amount",
         caption: "What the phone signed, field by field. Change any of it and the server refuses the payment.",
         focus: "What the phone signs",
       },
       {
         src: "/projects/trustgate/11-device-keys.webp",
+        shape: "360 / 800",
         alt: "TrustGate Android Request signing screen: the device key and the step-up key, each with its attestation verified, where it lives, the boot state and the bootloader state",
         caption: "Every request is signed by a P-256 key in Android Keystore. The step-up key signs only after biometrics or the screen lock, and the backend reads each key's attestation: where it lives and the device's boot state.",
         focus: "Keys that never leave the device",
       },
       {
         src: "/projects/trustgate/06-lab-attacks-stopped.webp",
+        shape: "360 / 800",
         alt: "TrustGate Android Lab tab after four attacks, each marked Stopped: a replayed request refused as already used, a changed amount refused as changed after signing, a late request refused as too late, and six payments at once with three paid and the rest refused as too many",
         caption: "The app attacks its own reference backend with the same four moves as the case above, and shows the reason each one was refused.",
         focus: "Four attacks, all stopped",
       },
       {
         src: "/projects/trustgate/07-security-event-log.webp",
+        shape: "360 / 800",
         alt: "TrustGate Android Activity log: the reference verifier rejecting a late, an edited, and a replayed request, and the signals found",
         caption: "Device checks, gate decisions, and the verifier's reasons for accepting or rejecting each request leave a readable local trail.",
         focus: "Why each request was accepted or rejected",

@@ -1,14 +1,5 @@
-/*
- * Fattah environment — retro material, colour, and type authority.
- *
- * A small personal computer: solid surfaces, one-pixel ink borders, bevelled controls that
- * press in, square windows with solid title bars, and hard offset shadows. No glass, no blur,
- * no gradients, no gloss. Colour carries meaning: the accent marks focus, selection, and the
- * focused app; instrument colours keep their meaning inside documents (blue designed, teal
- * verified, amber uncertain, red adverse).
- *
- * Loaded after globals.css and window-system.css; those still own layout behaviour.
- */
+/* Solid surfaces, 1px ink borders, bevelled controls, square windows and hard shadows; no glass, blur or gradients.
+ * Loaded after globals.css and window-system.css, which still own the layout. */
 
 :root {
   /* Shell */
@@ -113,11 +104,10 @@ body {
   outline-color: var(--focus);
 }
 
-/* ------------------------------------------------------------------ Wallpaper */
+/* Wallpaper */
 
-/* A bright beach from above. The still paints first and stays wherever the waves can't be drawn; the
- * canvas lies over it with the same crop, so the first moving frame lines up. The water and sand are
- * pale all over, so ink labels stay readable while foam passes behind them. */
+/* The still paints first and stays where the waves cannot be drawn. The canvas has the same crop, so its first
+ * frame lines up. */
 .environment-wallpaper {
   background: var(--shell-ground);
   inset: 0;
@@ -142,7 +132,7 @@ body {
 /* Under reduced motion too: fading in moves nothing, while switching would change every sparkle at once. */
 .wallpaper-waves[data-ready="true"] { visibility: visible; opacity: 1; transition: opacity .8s ease-out !important; }
 
-/* ---------------------------------------------------------------- Status bar */
+/* Status bar */
 
 /* A menu-bar strip: solid, one rule underneath, the owner on the left, the time on the right. */
 .system-status-bar {
@@ -177,7 +167,7 @@ body {
 .system-status-bar .system-active-app { font: var(--type-system) !important; letter-spacing: 0 !important; }
 .system-status-bar time small { color: var(--shell-ink-muted) !important; }
 
-/* ------------------------------------------------------------- Desktop world */
+/* Desktop world */
 
 /* The desktop is a fixed screen: the identity panel top left, the four apps beneath it, the
  * three case documents down the right edge, the taskbar along the bottom. */
@@ -255,6 +245,7 @@ html[data-system-mode="computer"] .desktop-identity-copy > p.desktop-identity-fo
 
 html[data-system-mode="computer"] .desktop-identity-email {
   color: var(--ink);
+  display: inline-flex;
   font: var(--type-label);
   text-decoration: underline;
   text-decoration-color: var(--border);
@@ -445,11 +436,9 @@ svg.case-cover { aspect-ratio: 240 / 150; block-size: auto; container: case-cove
   .case-cover text { font-size: 10.7px; letter-spacing: -.02em; }
 }
 
-/* ------------------------------------------------------------------ Taskbar */
+/* Taskbar */
 
-/* A full-width taskbar: Desktop on the left, one button per application with its icon and name,
- * the overview on the right. Not running: flat. Running: raised. Focused: pressed in. Minimized:
- * raised with a hollow marker. It never scrolls; four labelled apps fit the narrowest desktop. */
+/* Not running: flat. Running: raised. In front: pressed in. Minimized: raised with a hollow marker. Never scrolls. */
 html[data-system-mode="computer"] .desktop-taskbar {
   align-items: center;
   background: var(--surface-2) !important;
@@ -522,8 +511,11 @@ html[data-system-mode="computer"] .desktop-taskbar :is(.taskbar-home, .taskbar-o
   box-shadow: var(--bevel-raised) !important;
 }
 
-html[data-system-mode="computer"] .desktop-taskbar .taskbar-app[data-active="true"],
-html[data-system-mode="computer"] .desktop-taskbar :is(.taskbar-home, .taskbar-overview)[data-active="true"],
+@media (hover: hover) {
+  html[data-system-mode="computer"] .desktop-taskbar :is(.taskbar-app[data-running="true"], .taskbar-home, .taskbar-overview):hover { background: var(--surface-2) !important; border-color: var(--line-ink) !important; }
+}
+
+html[data-system-mode="computer"] .desktop-taskbar :is(.taskbar-app[data-running="true"], .taskbar-home, .taskbar-overview):is([data-active="true"], :active),
 html[data-system-mode="computer"] .desktop-taskbar button:active {
   background: var(--recessed) !important;
   border-color: var(--line-ink) !important;
@@ -545,9 +537,8 @@ html[data-system-mode="computer"] .taskbar-app .system-app-mark {
 
 html[data-system-mode="computer"] .taskbar-app .app-icon { block-size: 16px; inline-size: 16px; }
 
-/* Every app reads in full ink, running or not: the state is the bevel and this marker, never a
- * greyed label that would look disabled. A square: filled when running, hollow when minimized,
- * accent when focused. */
+/* The marker shows the state, never a grey label, which would look disabled: filled when running, hollow when
+ * minimized, accent in front. */
 html[data-system-mode="computer"] .taskbar-app > i {
   background: transparent !important;
   block-size: 6px !important;
@@ -572,10 +563,8 @@ html[data-system-mode="computer"] .taskbar-app[data-active="true"] > i { backgro
 html[data-system-mode="computer"] .taskbar-home svg,
 html[data-system-mode="computer"] .taskbar-overview svg { stroke: var(--shell-ink) !important; }
 
-/* Hover and focus caption: a plain tooltip box above the button. It never slides. The first one
- * waits 480ms, so passing over the taskbar doesn't flash it; once one has shown (the bar is "warm"),
- * the next answer at once while the visitor reads along the bar. Keyboard focus shows it at once,
- * and it goes the moment the pointer leaves. */
+/* The first caption waits 480ms, so passing over the bar does not flash it; while the bar is "warm" the next ones
+ * come at once, as they do on keyboard focus. */
 html[data-system-mode="computer"] .taskbar-app > .taskbar-app-preview {
   background: var(--raised) !important;
   border: 1px solid var(--line-ink) !important;
@@ -596,7 +585,7 @@ html[data-system-mode="computer"] .taskbar-app > .taskbar-app-preview small { co
 
 html[data-system-mode="computer"] .desktop-taskbar button::after { display: none !important; }
 
-/* ------------------------------------------------------------------ Windows */
+/* Windows */
 
 html[data-system-mode="computer"] { --window-chrome-height: 36px; }
 
@@ -690,6 +679,10 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-
   color: var(--on-accent) !important;
 }
 
+@media (hover: hover) {
+  html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-system-control:hover > span { background: var(--surface-2) !important; }
+}
+
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) :is(.window-close-action, .evidence-close-action, .case-close-action, .window-system-control):active > span,
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-management-menu > summary:active > svg,
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-management-menu[open] > summary > svg {
@@ -736,9 +729,9 @@ html[data-system-mode="computer"] .window-snap-preview {
 html[data-system-mode="computer"] :is(.portfolio-window-chrome, .window-titlebar, .evidence-sheet-head) { cursor: default; }
 html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { cursor: default; }
 
-/* -------------------------------------------- Phone and tablet Home (launcher) */
+/* Phone and tablet Home (launcher) */
 
-/* ------------------------------------------------------ Side projects list */
+/* Side projects list */
 
 .github-projects-index {
   background: transparent !important;
@@ -774,6 +767,7 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
   display: inline-flex;
   font-size: var(--size-note) !important;
   gap: 6px;
+  min-block-size: 24px;
   text-decoration: none;
 }
 
@@ -894,7 +888,7 @@ html[data-system-mode="computer"] .window-chrome :is(button, a, summary) { curso
   .github-project-row-updated { display: none; }
 }
 
-/* ------------------------------------------------------------- Phone chrome */
+/* Phone chrome */
 
 html[data-system-mode="phone"] .portfolio-window > .window-chrome,
 html[data-system-mode="phone"] .contact-window > .window-chrome {
@@ -971,7 +965,7 @@ html[data-system-mode="phone"] .selected-work-window .case-progress a > b {
 
 html[data-system-mode="phone"] .selected-work-window .case-progress a[aria-current="step"] > b { color: var(--ink); }
 
-/* ---------------------------------------------------------- Tablet surfaces */
+/* Tablet surfaces */
 
 html[data-system-mode="tablet"] .portfolio-window,
 html[data-system-mode="tablet"] .contact-window,
@@ -1045,13 +1039,15 @@ html[data-system-mode="tablet"] .case-close-action {
   text-underline-offset: 3px;
 }
 
+@media (hover: hover) {
+  .workspace-experience-window .experience-glimpse-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+
 html[data-system-mode="phone"] .workspace-experience-window .experience-glimpse-link,
 html[data-system-mode="tablet"] .workspace-experience-window .experience-glimpse-link { min-block-size: 44px; }
 
-/* Site showcase: a live site's home page, then the kinds of work it shows. The pages are real
- * captures, so each keeps an exhibit's frame. Two tall phone pages stand beside two wide desktop
- * pages; the tall pages fill the height of the pair (they are captured a touch shorter, so they
- * never set it), and a narrow container stacks the set. */
+/* The tall phone pages fill the height of the wide pair beside them; they are captured a little shorter, so they
+ * never set it. */
 .site-showcase {
   container: showcase / inline-size;
   display: grid;
@@ -1126,7 +1122,7 @@ html[data-system-mode="phone"] .contact-window > .window-chrome:not(:has(.window
   padding-inline-start: 18px !important;
 }
 
-/* ------------------------------------------------------------------ Contact */
+/* Contact */
 
 .contact-window-body { background: var(--doc) !important; }
 
@@ -1216,6 +1212,10 @@ html[data-system-mode="phone"] .contact-window > .window-chrome:not(:has(.window
   text-decoration: none;
 }
 
+@media (hover: hover) {
+  .contact-primary .contact-channel > a:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+
 .contact-primary-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1287,7 +1287,7 @@ html[data-system-mode="computer"] .contact-directory > li.contact-primary { marg
  * they hang below it, and scrollIntoView then shifts the whole window's content. */
 :is(.experience-brief-content, .github-project-preview, .product-links-app-content, .evidence-route-content) { position: relative; }
 
-/* ------------------------------------------------------- Product catalogue */
+/* Product catalogue */
 
 .product-links-app-content { background: var(--doc) !important; }
 
@@ -1477,19 +1477,16 @@ html[data-system-mode="computer"] .desktop-object:active .desktop-app-glyph {
 html[data-system-mode="computer"] .desktop-object:active { background: rgb(var(--wash) / 5%); }
 html[data-system-mode="computer"] .desktop-object[data-dragging="true"] { background: transparent !important; z-index: 5; }
 
-/* ------------------------------------------------- Windows on springs */
+/* Windows on springs */
 
-/* A window's frame is four registered lengths, so a seat change (snapping to an edge, maximizing,
- * restoring, Reset position) can spring them from where the window was to where it goes, the way
- * a physical thing settles into place. Dragging and resizing stay 1:1 with the pointer. */
+/* Registered lengths, so a snap, maximize or restore can spring from the old frame to the new one. Dragging and
+ * resizing stay 1:1 with the pointer. */
 @property --window-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --window-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --window-width { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --window-height { syntax: "<length>"; inherits: true; initial-value: 0px; }
-/* A window at the front has its opacity pinned with !important, which no animation can move, so it
- * reads this number instead (1 at rest): an open, a sheet, a close's fading copy, and a phone's
- * launch and leave fade by animating it, on the same spring as their scale, and one interrupted
- * midway turns around from where it was. */
+/* The front window pins its opacity with !important, which no animation can move, so every fade animates this
+ * number instead (1 at rest). */
 @property --window-fade { syntax: "<number>"; inherits: false; initial-value: 1; }
 /* A launch fades on its spring alone, not also on the quick fade of a window coming back to the front. */
 html[data-launching]:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window) { transition: none !important; }
@@ -1502,7 +1499,7 @@ html[data-system-mode] [data-closing-copy][data-closing-copy] { animation: none 
 .window-management-options button[data-chosen] { animation: menu-chosen 120ms steps(2, end); }
 @keyframes menu-chosen { 0%, 100% { background: var(--accent); color: var(--on-accent); } 50% { background: transparent; color: inherit; } }
 
-/* ------------------------------------------------- Minimize into the dock */
+/* Minimize into the dock */
 
 /* Minimize and restore travel between the window and its taskbar button, easing out both ways:
  * most of the travel happens at the start, so it reads as quick (an ease-in would hang first). */
@@ -1559,7 +1556,7 @@ html[data-system-mode="computer"] .contact-window[data-window-state="minimized"]
   }
 }
 
-/* ------------------------------------------------------------ Case document */
+/* Case document */
 
 .selected-work-window { background: var(--doc) !important; }
 
@@ -1639,7 +1636,26 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 }
 
 .selected-work-window .evidence-card:hover { border-color: var(--doc-edge) !important; box-shadow: 3px 3px 0 rgb(var(--shade) / 22%); }
-.selected-work-window .evidence-thumb { background: var(--shell-ground-deep) !important; }
+/* The frame has the picture's own shape (--shape is its width by its height), so no part of it is empty
+ * and nothing moves when the picture loads. --widest and --tallest hold the box it has to fit in. */
+.selected-work-window .evidence-card > .evidence-thumb {
+  --tallest: 240px;
+  --widest: 100% - 34px;
+  align-self: start;
+  aspect-ratio: var(--shape) !important;
+  background: var(--doc-sunken) !important;
+  block-size: auto !important;
+  border: 1px solid var(--doc-edge);
+  box-sizing: content-box;
+  inline-size: min(var(--widest), var(--tallest) * var(--shape)) !important;
+  margin-inline: 16px;
+  min-block-size: 0 !important;
+  position: relative !important;
+}
+/* Two in a row share their rows, so the pictures and the texts under them start at the same height. */
+@container selected-work (min-width: 42rem) {
+  .selected-work-window .evidence-card { gap: 0; grid-row: span 5; grid-template-rows: subgrid; }
+}
 
 .selected-work-window .evidence-number {
   color: var(--ink-secondary) !important;
@@ -1662,18 +1678,7 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
   letter-spacing: -.015em !important;
 }
 
-.selected-work-window .solid-link,
-.selected-work-window .case-handoff .solid-link {
-  background: var(--shell-ground) !important;
-  border-radius: 2px!important;
-  color: var(--shell-ink) !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.selected-work-window .solid-link:hover { background: var(--accent-deep) !important; }
-
-/* ---------------------------------------------------------- Evidence viewer */
+/* Evidence viewer */
 
 .evidence-stage { background: var(--shell-ground-deep) !important; }
 .evidence-stage::after { display: none !important; }
@@ -1865,6 +1870,7 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
   letter-spacing: -.03em !important;
   line-height: 1.08 !important;
   max-width: 22ch !important;
+  text-wrap: balance;
 }
 
 .evidence-route-window .evidence-hero p { color: var(--ink-secondary) !important; font-size: 1rem !important; max-width: 64ch !important; }
@@ -1903,14 +1909,16 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
 }
 
 .evidence-route-window .claim-evidence a { color: var(--accent-deep-ink) !important; }
+@media (hover: hover) {
+  .evidence-route-window .claim-evidence a:hover { text-decoration: underline !important; text-decoration-thickness: 2px !important; }
+}
 /* The link keeps its line; its pointer target still reaches 24 px (WCAG 2.5.8). */
 .claim-evidence a { position: relative; }
 .claim-evidence a::before { content: ""; inset-block: min(0px, calc(50% - 12px)); inset-inline: 0; position: absolute; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .claim-evidence a { min-block-size: 44px; }
 
-/* The embedded case is its own scroll owner, so it must also contain its absolutely
- * positioned children (the screen-reader status line); otherwise they extend the outer
- * window's scroll area and wheel scrolling chains into empty space. */
+/* The embedded case scrolls itself, so it must contain its absolutely positioned children; otherwise they make the
+ * outer window scroll into empty space. */
 .workspace-work-window > .selected-work-window,
 .workspace-work-window > .embedded-case-workspace { position: relative !important; }
 
@@ -1930,7 +1938,7 @@ svg.app-icon {
 /* The drawn portrait, in a white mount like a small print. */
 .owner-mark { background: var(--sheet); border: 1px solid var(--line-ink); box-sizing: border-box; flex: none; object-fit: cover; padding: 2px; }
 
-/* ------------------------------------------------------------ Type authority */
+/* Type authority */
 
 /* One family for interface and reading text. Monospace stays only on identifiers (event IDs,
  * exhibit and product IDs, case numbers), times, measurements, and instrument values. */
@@ -1983,7 +1991,7 @@ svg.app-icon {
 
 body { font-feature-settings: "kern" 1; text-rendering: optimizeLegibility; }
 
-/* -------------------------------------------------------- Desktop selection */
+/* Desktop selection */
 
 /* Selected shortcut: a soft tile behind the icon and an accent pill behind the label, the
  * familiar desktop selection. Hover only brightens; it never moves the icon. */
@@ -2007,13 +2015,9 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="left"] { inset
 html[data-system-mode="computer"] .window-snap-preview[data-edge="right"] { inset: 46px 12px var(--os-taskbar) calc(50% + 6px) !important; }
 html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset: 46px 12px var(--os-taskbar) 12px !important; }
 
-/* ============================================================ Case instruments */
+/* Case instruments */
 
-/* Each "Try it" is a live simulator of the case's own system, set on the page as one raised
- * object with a nameplate. Payments are driven event by event, the service runs minute by
- * minute, and device requests are evaluated as they are made. The composition follows the
- * instrument's own width, never the viewport, so resizing, snapping, or rotating never resets
- * a run. */
+/* The layout follows the simulator's own width, never the viewport, so resizing or rotating never resets a run. */
 .selected-work-window .instrument {
   box-sizing: border-box;
   inline-size: min(calc(100% - (var(--projects-gutter, 24px) * 2)), var(--projects-reading-width, 88rem));
@@ -2084,20 +2088,14 @@ html[data-system-mode="computer"] .window-snap-preview[data-edge="top"] { inset:
 .instrument-technical:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .instrument-technical { min-block-size: 44px; }
 
-/* On a phone the sticky chapter bar spans the case at every width, so the chapters scrolling under
- * it never show past its ends. Before, a legacy rule (window-system.css, max-width 760px) shrank it to
- * its four tabs between 672px and 760px, and above that it kept the reading-width gutters while the
- * simulator runs edge to edge: landscape phones showed text on both sides of the bar. */
+/* The sticky chapter bar spans the case at every width, so chapters scrolling under it never show past its ends.
+ * A legacy rule in window-system.css (max-width 760px) would shrink it. */
 html[data-system-mode="phone"] .case-page.selected-work-window .case-progress { margin-inline: 0 !important; width: 100% !important; }
 
-/* ------------------------------------------------- Phone and tablet app launch */
+/* Phone and tablet app launch */
 
-/* An app grows out of the icon, row, shelf button or Recents card that launched it, once, as it
- * launches (the shell marks the moment with `data-launching`). An app that surfaces again (a sheet
- * closed over it, Recents dismissed, Back) simply appears: animation teaches where an app lives
- * the first time and only makes you wait after that. Nothing else on these windows animates, and
- * hidden windows never do. `scale` is animated rather than `transform`, which legacy phone rules
- * pin. The evidence sheet rises into place the same way, once, as it opens. */
+/* An app grows out of what launched it, once (`data-launching`); an app that comes back simply appears.
+ * `scale` is animated because legacy phone rules pin `transform`. */
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window, .selected-work-window),
   html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window) > :not(.window-chrome):not(.window-resize-handle) {
@@ -2109,10 +2107,7 @@ html[data-system-mode="phone"] .case-page.selected-work-window .case-progress { 
     transform-origin: var(--from-origin, 50% 100%);
   }
 
-  /* Going Home sends the app back into its Home icon (a tablet's shelf button), the way it came
-   * out. The shell marks the window it left for that one moment; it stays visible above Home
-   * while it shrinks and fades away (the fade rides the spring too, through --window-fade), then
-   * it's simply hidden like any background window. */
+  /* The window being left stays visible above Home while it shrinks into its icon and fades (--window-fade). */
   html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.portfolio-window, .contact-window)[data-leaving],
   html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .contact-window-layer[data-leaving] {
     opacity: var(--window-fade) !important;
@@ -2172,6 +2167,8 @@ html[data-system-mode="computer"] .desktop-object .desktop-object-copy strong {
 
 /* Tablet title bars use the desktop breadcrumb: app name, then the open document. */
 html[data-system-mode="tablet"] .window-chrome .window-location { align-items: baseline; display: flex !important; flex-direction: row !important; gap: 8px; min-inline-size: 0; }
+/* An evidence sheet is the one tablet window with a close key, which stands at the far end of the bar. */
+html[data-system-mode="tablet"] .window-chrome .window-control-cluster { margin-inline-start: auto; }
 html[data-system-mode="tablet"] .window-chrome .window-location .micro-label { color: inherit !important; font: 600 .9rem/1.2 var(--font-body), sans-serif !important; letter-spacing: 0 !important; margin: 0 !important; text-transform: none !important; white-space: nowrap; }
 html[data-system-mode="tablet"] .window-chrome .window-location:has(strong) .micro-label { color: inherit !important; font-weight: 500 !important; opacity: .9; }
 html[data-system-mode="tablet"] .window-chrome .window-location strong { font: 600 .9rem/1.2 var(--font-body), sans-serif !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2188,12 +2185,10 @@ html[data-system-mode="tablet"] .window-chrome .window-location strong::before {
   letter-spacing: -.03em !important;
 }
 
-/* =================================================================== Home */
+/* Home */
 
-/* Home is a screen, not a page. Each device's Home fills exactly the usable screen between its
- * system bars, and its content is composed to fit that box at every size we support: the
- * layout is a size container, so compositions change with the real width and height instead
- * of scrolling. Overflow is clipped only as a last safeguard. */
+/* Home never scrolls: its content is composed to fit the space between the system bars, with container queries.
+ * Clipping is only the last safeguard. */
 html[data-system-mode] { overscroll-behavior: none; }
 html[data-system-mode],
 html[data-system-mode] body { overflow: clip !important; }
@@ -2410,9 +2405,7 @@ html[data-system-mode] .system-resume-app { box-sizing: border-box; justify-self
 
 .home-clock span:last-child { font-family: var(--font-mono), monospace; font-variant-numeric: tabular-nums; }
 
-/* Compositions by the space actually available. Breakpoints are in rem: a larger text setting
- * makes every panel taller and every label wider, so the same screen reaches the next, more
- * compact composition sooner instead of overflowing. */
+/* Breakpoints are in rem, so larger text reaches the next, more compact composition sooner instead of overflowing. */
 @container home (max-height: 43.75rem) {
   .home-case { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
   .home-case .case-cover { display: none; }
@@ -2457,10 +2450,7 @@ html[data-system-mode] .system-resume-app { box-sizing: border-box; justify-self
   .system-home-screen .system-launcher { align-self: center; }
 }
 
-/* Tablet Home: a board of widgets. The labelled shelf is the launcher, so Home does not repeat
- * the four apps; it shows who this is, the three cases, and the role history. Like a tablet's
- * home screen it starts at the top and leaves the wallpaper in view below it. The status
- * bar keeps the date and time, so Home has no clock line of its own. */
+/* The shelf is the launcher and the status bar has the clock, so the tablet Home repeats neither. */
 html[data-system-mode="tablet"] .system-home-screen .system-launcher,
 html[data-system-mode="tablet"] .home-clock { display: none !important; }
 
@@ -2554,17 +2544,14 @@ html[data-system-mode="tablet"] .home-experience {
   html[data-system-mode="tablet"] .home-case { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The role history is fitted by the shell: it keeps as many whole roles as fit above the shelf,
- * clipped at the last one, and steps aside (still laid out, so it can be measured again) when
- * fewer than two fit. Experience always keeps the full history. */
+/* The shell keeps as many whole roles as fit above the shelf. With fewer than two the list hides but stays laid
+ * out, so it can be measured again. */
 html[data-system-mode="tablet"] .home-experience ol[data-clipped] { overflow: hidden; }
 html[data-system-mode="tablet"] .home-experience[data-fit="none"] { visibility: hidden; }
 
-/* =============================================================== System bars */
+/* System bars */
 
-/* Phone: Back, Home, and Recents on a solid bar. Tablet: one shelf with the system controls and
- * the four apps, centred with a fixed maximum width so landscape does not spread it thin. Neither
- * ever scrolls. */
+/* Phone: Back, Home and Recents. Tablet: those and the four apps, with a maximum width. Neither ever scrolls. */
 html[data-system-mode="phone"] .phone-system-navigation {
   align-items: stretch !important;
   background: var(--surface-2) !important;
@@ -2596,10 +2583,7 @@ html[data-system-mode="phone"] .phone-system-navigation button span { display: n
 html[data-system-mode="phone"] .phone-system-navigation button:active { background: var(--recessed) !important; box-shadow: var(--bevel-inset) !important; }
 html[data-system-mode="phone"] .phone-system-navigation button[data-active="true"] svg { stroke: var(--accent-deep) !important; stroke-width: 2.2 !important; }
 
-/* Tablet shelf: the launcher and the system controls on one solid bar in three groups: Back
- * and Home, the four apps, then Recents and Side by side. Every button has an icon over its
- * name. Running apps are raised, the foreground app is pressed in, and a square marks state as
- * on the taskbar. The bar never scrolls. */
+/* Three groups: Back and Home, the four apps, then Recents and Side by side. States are marked as on the taskbar. */
 html[data-system-mode="tablet"] { --os-shelf: calc(68px + env(safe-area-inset-bottom)); }
 
 html[data-system-mode="tablet"] nav.tablet-shelf {
@@ -2699,7 +2683,7 @@ html[data-system-mode="tablet"] nav.tablet-shelf button[data-active="true"][data
 html[data-system-mode="tablet"] nav.tablet-shelf .tablet-pair-control { min-block-size: 44px !important; min-inline-size: 94px !important; padding: 0 10px 1px !important; }
 html[data-system-mode="tablet"] nav.tablet-shelf .tablet-pair-control[aria-pressed="true"] { background: var(--accent-soft) !important; border-color: var(--line-ink) !important; box-shadow: var(--bevel-inset) !important; }
 
-/* ================================================================== Recents */
+/* Recents */
 
 /* Recents is its own surface: running apps as window thumbnails with a solid title strip.
  * On phone it pages sideways; the system bar below stays put. */
@@ -2812,11 +2796,9 @@ html[data-system-mode="phone"] .system-recents-list {
 
 html[data-system-mode="phone"] .system-recents-list::-webkit-scrollbar { display: none; }
 
-/* ============================================================ Control family */
+/* Control family */
 
-/* Every button in the system is one of two bevelled controls. Secondary: light, raised, ink
- * border. Primary: solid accent with white text. Both press in on activation and show a plain
- * focus ring; none are gradients, pills, or glossy. */
+/* Every button is one of two: secondary (light, raised, ink border) or primary (solid accent, white text). */
 :is(.home-action, .contact-directory-action, .product-marketplace-link, .github-project-actions .inline-link, .evidence-original, .evidence-zoom, .product-links-search button, .github-project-switcher button, .solid-link, .system-recents > header > button) {
   align-items: center;
   background: var(--raised) !important;
@@ -2879,13 +2861,10 @@ html[data-system-mode="phone"] .system-recents-list::-webkit-scrollbar { display
 /* Phone and tablet controls keep a 44 px target while staying visually compact. */
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.home-action, .contact-directory-action, .product-marketplace-link, .github-project-actions > a, .github-project-switcher button, .evidence-original, .evidence-zoom, .solid-link) { min-block-size: 44px !important; }
 
-/* ==================================================================== Tablet */
+/* Tablet */
 
-/* A tablet is a personal work surface, not a small desktop. Apps fill the stage between the
- * status bar and the shelf with no window margin, border, or shadow, and there is no close box:
- * apps close from Recents. Below an app's root the title bar carries a labelled Back to the
- * parent ("‹ Projects"), which replaces the in-window "All projects"; the shelf keeps the
- * system Back. */
+/* Tablet apps fill the stage between the bars, with no margin, border, shadow or close key: they close from
+ * Recents. Below an app's root the title bar has a labelled Back. */
 html[data-system-mode="tablet"] .editorial-home .portfolio-window,
 html[data-system-mode="tablet"] .experience-window,
 html[data-system-mode="tablet"] .contact-window,
@@ -2969,6 +2948,9 @@ html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-comp
 }
 
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action svg { block-size: 18px; fill: none; inline-size: 18px; stroke: currentColor; stroke-width: 2; }
+@media (hover: hover) {
+  html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:hover { background: var(--surface-2) !important; }
+}
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:active { background: var(--recessed) !important; box-shadow: var(--bevel-inset) !important; transform: translate(1px, 1px); }
 html:is([data-system-mode="computer"], [data-system-mode="tablet"]) .window-compact-back-action:focus-visible { outline: 2px solid var(--on-accent) !important; outline-offset: 2px; }
 /* On a computer it is as low as the window's other keys, and answers a little outside its edge. */
@@ -3039,7 +3021,7 @@ html[data-system-mode="tablet"] .contact-window-body {
 }
 
 
-/* ============================================================ Case reading */
+/* Case reading */
 
 /* On a phone the instrument runs edge to edge, so its display gets the whole screen width; it
  * keeps its nameplate and its top and bottom edges. */
@@ -3077,17 +3059,15 @@ html[data-system-mode="phone"] .selected-work-window .instrument {
   .selected-work-window .evidence-card > .evidence-view { align-self: end; grid-area: view; }
 
   .selected-work-window .evidence-card > .evidence-thumb {
-    aspect-ratio: auto !important;
-    block-size: 88px !important;
-    border: 1px solid var(--doc-edge);
+    --tallest: 86px;
+    --widest: 86px;
     grid-area: thumb;
-    inline-size: 88px !important;
-    position: relative !important;
+    justify-self: center;
   }
 }
 
 
-/* ==================================================== Phone status and Home */
+/* Phone status and Home */
 
 /* A phone keeps the time in its status bar on every surface; on Home the short date joins it,
  * so Home needs no clock line of its own. */
@@ -3110,11 +3090,9 @@ html[data-system-mode="phone"] .home-case-number {
 html[data-system-mode="phone"] .home-case { align-items: start; grid-template-columns: 26px minmax(0, 1fr); }
 html[data-system-mode="phone"] .home-case .case-cover { display: none !important; }
 
-/* ================================================== Desktop title bar (v2) */
+/* Desktop title bar (v2) */
 
-/* One bar, read left to right: the app's own icon opens the window menu, then the title, the
- * document's actions, and the three window controls grouped at the trailing edge. The bar is
- * 36 px, as on a small personal computer, and the controls touch so they read as one object. */
+/* Left to right: the app's icon (window menu), the title, the document's actions, the three window controls. */
 html[data-system-mode="computer"] :is(.window-chrome, .portfolio-window-chrome) {
   gap: 6px !important;
   padding-inline: 4px !important;
@@ -3151,8 +3129,10 @@ html[data-system-mode="computer"] .window-management-menu > summary > svg.app-ic
 [data-window-state="active"] > .window-chrome .window-management-menu:not([open]) > summary > svg.app-icon > path,
 .system-recent-card[data-current="true"] .system-recent-preview-bar .app-icon > path { color: var(--title-active-ink); }
 
-html[data-system-mode="computer"] .window-management-menu > summary:hover { background: rgb(var(--title-wash) / 14%); }
-[data-window-state="active"] > .window-chrome .window-management-menu > summary:hover { background: rgb(var(--title-wash) / 14%); }
+@media (hover: hover) {
+  html[data-system-mode="computer"] .window-management-menu > summary:hover { background: rgb(var(--title-wash) / 14%) !important; }
+  html[data-system-mode="computer"] [data-window-state]:not([data-window-state="active"]) > .window-chrome .window-management-menu:not([open]) > summary:hover:not(:active) { background: var(--surface-2) !important; }
+}
 html[data-system-mode="computer"] .window-management-menu[open] > summary {
   background: var(--recessed) !important;
   border-color: var(--line-ink);
@@ -3211,19 +3191,16 @@ html[data-system-mode="computer"] :is(.resize-top-left, .resize-top-right) { hei
 html[data-system-mode="computer"] .resize-top-left { clip-path: polygon(0 0, 100% 0, 100% 7px, 4px 7px, 4px 100%, 0 100%); }
 html[data-system-mode="computer"] .resize-top-right { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 4px) 100%, calc(100% - 4px) 7px, 0 7px); }
 
-/* ============================================ Attached evidence on desktop */
+/* Attached evidence on desktop */
 
-/* On a desktop, attached evidence is a child window over its case: the case and the desktop stay
- * visible around it, the case's title bar goes inactive, and a click outside the sheet still
- * dismisses it. Tablet and phone keep the solid stage behind the sheet. */
+/* On a desktop the evidence sheet lies over its case, which stays visible; a click outside closes it. Tablet and
+ * phone keep the solid stage behind it. */
 html[data-system-mode="computer"] .evidence-dialog .evidence-scrim { background: transparent !important; }
 
 
-/* ======================================================== Phone refinements */
+/* Phone refinements */
 
-/* Phone Home: when the screen is tall enough, each case row carries its consequence line, so
- * the band above the launcher explains the work instead of showing empty wallpaper. Measured in
- * rem, so a larger text setting keeps the compact rows. */
+/* On a tall enough phone each case row shows its summary line. In rem, so larger text keeps the compact rows. */
 @container home (min-height: 44rem) {
   html[data-system-mode="phone"] .home-case-summary {
     color: var(--ink-secondary);
@@ -3298,9 +3275,8 @@ html[data-system-mode="phone"] .phone-system-navigation button:disabled svg { st
 /* Recents keeps its heading at the reading edge, as before the cards grew. */
 html[data-system-mode="phone"] .system-recents > header { box-sizing: border-box; inline-size: 100% !important; justify-self: stretch; margin-inline: 0 !important; max-inline-size: none !important; text-align: start; }
 
-/* Phone landscape: identity and the three cases on the left, the launcher and Continue on the
- * right, so a turned phone still shows the work instead of a band of wallpaper. Rows lose their
- * category line and summary; below 19rem of height the case list leaves again. */
+/* Phone landscape: identity and cases on the left, the launcher and Continue on the right. Below 19rem of height
+ * the case list leaves. */
 @container home (orientation: landscape) and (max-height: 32.5rem) and (min-width: 36rem) and (min-height: 19rem) {
   html[data-system-mode="phone"] .system-home-screen > .home-layout,
   html[data-system-mode="phone"] .system-home-screen > .home-layout:not([data-resume]) {
@@ -3322,9 +3298,8 @@ html[data-system-mode="phone"] .system-recents > header { box-sizing: border-box
   html[data-system-mode="phone"] .system-resume-app { align-self: start; }
 }
 
-/* A phone window wider than it is tall but narrow (split screen, an open keyboard) keeps its panels under
- * each other: half of it is too narrow for four apps. When it is too low for all of them, Continue steps
- * aside, then the role line. The name and the four apps stay. */
+/* Wider than tall but narrow (split screen, an open keyboard): half is too narrow for four apps, so the panels stay
+ * under each other. When it is too low, Continue goes first, then the role line. */
 @container home (orientation: landscape) and (max-height: 32.5rem) and (max-width: 34rem) {
   html[data-system-mode="phone"] .system-home-screen > .home-layout[data-resume] {
     align-content: start;
@@ -3355,10 +3330,8 @@ html[data-system-mode="phone"] .system-recents > header { box-sizing: border-box
   html[data-system-mode="phone"] .system-home-screen .system-resume-app { display: none !important; }
 }
 
-/* A very short Home (a laptop zoomed to 300-400%, a tiny landscape window) shows less rather than
- * scrolling or cutting things off: the name, the four apps across the whole width with their labels
- * clear of each other, and the bar below. CV and Contact stay a tap away in Experience and Contact,
- * a running app in Recents. Every real phone stays above this height. */
+/* A very short Home (a laptop at 300-400% zoom) shows only the name, the four apps and the bar. Every real phone is
+ * taller than this. */
 @container home (max-height: 16rem) {
   html[data-system-mode="phone"] .system-home-screen > .home-layout,
   html[data-system-mode="phone"] .system-home-screen > .home-layout[data-resume],
@@ -3381,9 +3354,8 @@ html[data-system-mode="phone"] .system-recents > header { box-sizing: border-box
   html[data-system-mode="phone"] .system-home-screen > .home-layout { grid-template-areas: "launcher" !important; grid-template-rows: auto !important; }
 }
 
-/* A small phone in a browser (an iPhone's window is about 550px tall): where the case list would push the
- * four apps behind the bar, the list gives way. Continue takes room, so it goes sooner with it. Projects
- * is one of the apps. */
+/* About 550px tall, an iPhone's window in a browser: the case list gives way before it pushes the apps behind the
+ * bar. Continue takes room, so with it the list goes sooner. */
 @container home (orientation: portrait) and (max-height: 29rem) {
   html[data-system-mode="phone"] .home-layout[data-resume] .home-work { display: none; }
 }
@@ -3398,9 +3370,8 @@ html[data-system-mode="phone"] .system-recents > header { box-sizing: border-box
 html[data-system-mode="phone"] .evidence-stage:not([data-zoomed]) { align-content: start !important; grid-template-rows: auto auto !important; }
 html[data-system-mode="phone"] .evidence-stage:not([data-zoomed]) .evidence-image { padding: 0 !important; }
 
-/* A phone with something running: Continue joins the column, so the panels close up (targets
- * keep 44 px) rather than pushing the launcher under the system bar. Up to 50rem, case summaries
- * and Continue together need the room. */
+/* With Continue the panels close up, so the launcher stays above the system bar. Up to 50rem there is no room for
+ * the case summaries as well. */
 @container home (max-height: 50rem) {
   html[data-system-mode="phone"] .system-home-screen > .home-layout[data-resume] { padding-top: 10px; row-gap: 8px; }
   html[data-system-mode="phone"] .home-layout[data-resume] .home-case { padding-block: 6px; }
@@ -3456,11 +3427,9 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .product-links-
 .not-found-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .not-found-actions a { min-block-size: 44px !important; }
 
-/* ------------------------------------------------------------ Sound and effects */
+/* Sound and effects */
 
-/* The sound level lives in the status bar's tray, beside the clock, on every device: a 16-unit
- * pixel speaker that opens three joined keys. The visual stays compact; touch modes widen the hit
- * area to 44 px without making the bar taller. */
+/* The visual stays compact; touch modes widen the hit area to 44 px without making the bar taller. */
 .system-tray { align-items: center; display: flex; gap: 6px; justify-self: end; min-width: 0; position: relative; }
 .sound-control { display: flex; position: relative; }
 /* In the bar the panel hangs from the tray's right edge, so it stays on screen even on a 262 px
@@ -3533,9 +3502,8 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-tray .w
 .sound-control-keys button[aria-pressed="true"]::before { background: var(--accent); }
 .sound-control-keys button:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .sound-control-keys button { min-height: 44px; }
-/* With larger text a row of choices is wider than a phone, so the choices stack. The limits are in the reader's text size
- * and none applies at the normal size from 240px up. "Same as device" is the longest, so Appearance stacks first. The keys carry the
- * switch because they are always there: a panel that opens later would miss a change of text size. */
+/* With larger text the choices stack; the limits are in the reader's text size. The keys carry the switch because a
+ * panel that opens later would miss a change of text size. */
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-status-bar,
 html[data-system-mode="phone"] .system-recents > header { container: status-bar / inline-size; }
 @container status-bar (max-width: 13.49rem) {
@@ -3598,7 +3566,7 @@ html[data-system-mode="computer"] .desktop-object[data-dragging="true"] .desktop
   html[data-system-mode="computer"] .desktop-object[data-dragging="true"] :is(.case-file-sheet, .desktop-app-glyph) { translate: none; }
 }
 
-/* ------------------------------------------------------------- Interface glyphs */
+/* Interface glyphs */
 
 /* Interface glyphs are pixel art on a 16-unit grid (components/icons.tsx), shown at a whole multiple
  * so each square lands on a screen pixel. Back, Home and Recents are smooth shapes at the same sizes. */
@@ -3628,11 +3596,10 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.phone-syst
 .case-cover-iyup .case-cover-health { stroke: var(--uncertain); }
 .case-cover-iyup .case-cover-health-text { fill: var(--uncertain); }
 
-/* ================================================================== Feel */
+/* Feel */
 
-/* What is seen is retro; how it answers is Apple's. Whatever is touched or clicked answers in the
- * same frame, and lets go on a spring; whatever is held lifts quickly and settles with a small
- * bounce when it's put down; whatever takes the keyboard's focus is shown it the way a Mac does. */
+/* What is touched answers in the same frame and lets go on a spring; what is held lifts, and settles with a small
+ * bounce. */
 
 /* Held and put down: a window or a desktop object rises a little toward the light as it's picked up
  * (120 ms), and settles onto the desk on the pop spring when it's let go. */
@@ -3649,9 +3616,8 @@ html[data-system-mode="computer"] :is(.portfolio-window, .contact-window)[data-d
 html[data-system-mode="computer"] .desktop-object :is(.case-file-sheet, .desktop-app-glyph) { transition: box-shadow 240ms ease-out, filter 240ms ease-out, translate var(--spring-pop-duration) var(--spring-pop); }
 html[data-system-mode="computer"] .desktop-object[data-dragging="true"] :is(.case-file-sheet, .desktop-app-glyph) { transition: box-shadow 120ms ease-out, filter 120ms ease-out, translate 120ms ease-out; }
 
-/* Touched: a card or row sinks a little the moment a finger lands and springs back as it lifts; a
- * Home icon darkens, as an iPhone's does. (On an iPhone a page only shows :active once something
- * listens for touches; the shell does.) */
+/* A touched card or row sinks a little; a Home icon darkens. An iPhone shows :active only once something listens
+ * for touches, which the shell does. */
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-recent-open, .home-case, .system-resume-app, .selected-work-window .evidence-card, .home-action) {
   transition: background-color 200ms ease-out, scale var(--spring-pop-duration) var(--spring-pop);
 }
@@ -3662,9 +3628,8 @@ html:is([data-system-mode="phone"], [data-system-mode="tablet"]) :is(.system-rec
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-launcher-app .system-app-mark { transition: filter 240ms ease-out !important; }
 html:is([data-system-mode="phone"], [data-system-mode="tablet"]) .system-launcher-app:active .system-app-mark { filter: brightness(.55) !important; transition: none !important; }
 
-/* Side by side on a tablet, as on an iPad: each app keeps its side whichever one has the focus
- * (Projects on the left, Experience on the right), and the left one's share of the width is --split,
- * which the divider between them drags and springs (components/split-divider.tsx). */
+/* Each app keeps its side whichever has the focus. --split is the left one's share of the width
+ * (components/split-divider.tsx). */
 @property --split { syntax: "<number>"; inherits: true; initial-value: .5; }
 @media (orientation: landscape) {
   html[data-system-mode="tablet"] .editorial-home[data-workspace-paired="true"]:has(.portfolio-window[data-window-state="clear"]) .workspace-work-window.portfolio-window {
@@ -3732,12 +3697,10 @@ html[data-system-surface="application"]:not([data-workspace-paired]) .system-hom
 /* Without JavaScript the device mode is never set, so an address with an app shows its window without Home or the desktop shortcuts on top. */
 html:not([data-system-mode]) body:has(.portfolio-window) :is(.system-home-screen, .desktop-board) { display: none !important; }
 
-/* ------------------------------------------------ Five text sizes in the windows */
+/* Five text sizes in the windows */
 
-/* Inside Projects, a side project, a case, Experience and the evidence ledger, every text outside the
- * games is one of the five sizes of design.md (language.css holds them). Legacy rules above set these
- * with !important, so they are answered the same way. The shell's bars, Contact and Product Links keep
- * their own. Titles are styled by [data-window-title], never by tag, because the tag follows the window. */
+/* Text outside the games uses the five sizes of design.md (language.css); !important answers legacy rules above.
+ * Titles go by [data-window-title], never by tag, because the tag follows the window. */
 html[data-system-mode] .selected-work-window .case-progress a > b { font-size: var(--size-text) !important; }
 html[data-system-mode="phone"] .selected-work-window .case-progress a > b { font-size: var(--size-note) !important; }
 html .instrument .instrument-plate .interaction-title { font-size: var(--size-text) !important; }
@@ -3762,7 +3725,7 @@ html .claim-row > div:first-child > :is(h2, h3) { font-size: var(--size-heading)
 @media (max-width: 359px) { html[data-system-mode="phone"] .claim-row > div:first-child > :is(h2, h3) { font-size: var(--size-lead) !important; } }
 html .claim-row > div:first-child > span, html .claim-evidence a { font-size: var(--size-note) !important; }
 
-/* ------------------------------------------------ The narrowest screens (180 to 319px) */
+/* The narrowest screens (180 to 319px) */
 /* A phone at 200% text zoom, or a very small window. Nothing here reaches 320px and up. */
 @media (max-width: 319px) {
   /* An exhibit puts its picture above its words, so the words get the card's full width. */
@@ -3771,7 +3734,7 @@ html .claim-row > div:first-child > span, html .claim-evidence a { font-size: va
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: auto !important;
   }
-  html[data-system-mode] .selected-work-window .evidence-card > .evidence-thumb { aspect-ratio: 2 / 1 !important; block-size: auto !important; inline-size: 100% !important; margin-block-end: 6px !important; }
+  html[data-system-mode] .selected-work-window .evidence-card > .evidence-thumb { --tallest: 160px; --widest: 100% - 2px; justify-self: start; margin-block-end: 6px !important; }
   html[data-system-mode] .selected-work-window .evidence-card > .evidence-view { align-self: start; }
   /* A product's name has the row to itself, its shops go under it. */
   html[data-system-mode] .product-link-row { grid-template-areas: "copy" "offers" !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: 8px !important; }
@@ -3825,9 +3788,8 @@ html .claim-row > div:first-child > span, html .claim-evidence a { font-size: va
     white-space: normal;
   }
 }
-/* The evidence page puts a claim's picture above its words, as the case pages do. Recents' title bars let
- * the name give way before it reaches the close key, and drop the state word (the open card's bar is
- * already blue). */
+/* A claim's picture stands above its words, as on the case pages. In Recents the name gives way before it reaches
+ * the close key, and the state word is left out. */
 @media (max-width: 319px) {
   html .evidence-route-window .claim-evidence { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   html[data-system-mode="phone"] :is(.system-recent-preview, .system-recent-preview-body) { grid-template-columns: minmax(0, 1fr); }

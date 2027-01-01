@@ -45,7 +45,8 @@ describe("side projects", () => {
     expect(siteRow.getAttribute("data-language")).toBe("Live site");
     expect(within(siteRow).getByText("Since 2021")).toBeTruthy();
     expect(within(screen.getByRole("link", { name: "Open Stock Triage project preview" })).getByText("Updated May 2026")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "1 public repo on GitHub, opens in a new tab" }).textContent).toContain("1 public repo");
+    const link = screen.getByRole("link", { name: "1 public repo on GitHub, opens in a new tab" });
+    expect(link.querySelector(".github-project-count")?.textContent).toBe("1 public repo on GitHub");
   });
 
   it("opens a live site with a visit link instead of a source link", () => {
@@ -57,6 +58,11 @@ describe("side projects", () => {
     expect(screen.queryByRole("link", { name: /View source/ })).toBeNull();
     expect(screen.getByRole("heading", { name: "About the site" })).toBeTruthy();
     expect(screen.getByText("Private")).toBeTruthy();
+  });
+
+  it.each([site, repository])("steps its headings down one level at a time: $displayName", (project) => {
+    render(<GithubProjectPreview onSelectProject={vi.fn()} project={project} projects={[site, repository]} />);
+    expect(screen.getAllByRole("heading").map((heading) => heading.tagName)).toEqual(["H1", "H2"]);
   });
 
   it("shows a site's home page and its work, each linking to the page it was captured from", () => {
