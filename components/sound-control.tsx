@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { soundLevels, type SoundLevel } from "../lib/sound/player";
 import { useSound } from "./sound-provider";
+import { useTrayPanel } from "./use-tray-panel";
 
 const levelLabel: Record<SoundLevel, string> = { on: "On", quiet: "Quiet", off: "Off" };
 
@@ -21,37 +22,18 @@ function SpeakerGlyph({ level }: { level: SoundLevel }) {
 
 /**
  * The environment's sound level. One speaker in the status bar opens three joined keys; choosing a
- * level plays the repeat-check latch at that level, so the change can be heard. Escape and a press
- * outside close it, and Escape is consumed here before any window reacts.
+ * level plays the repeat-check latch at that level, so the change can be heard.
  */
 export function SoundControl({ className = "" }: { className?: string }) {
   const { level, setLevel, play } = useSound();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, rootRef, toggleRef } = useTrayPanel();
   const titleId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOutside, true);
-    return () => document.removeEventListener("pointerdown", closeOutside, true);
-  }, [open]);
 
   return (
     <div
       className={`sound-control ${className}`.trim()}
       data-level={level}
       data-open={open || undefined}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !open) return;
-        event.preventDefault();
-        event.stopPropagation();
-        setOpen(false);
-        toggleRef.current?.focus();
-      }}
       ref={rootRef}
     >
       <button aria-expanded={open} aria-label={`Sound: ${levelLabel[level]}`} className="sound-control-toggle" onClick={() => setOpen((value) => !value)} ref={toggleRef} type="button">

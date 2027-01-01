@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { setThemeChoice, themeChoices, useShownTheme, useThemeChoice, type ThemeChoice } from "../lib/theme";
 import { ThemeIcon } from "./icons";
+import { useTrayPanel } from "./use-tray-panel";
 
 const choiceLabel: Record<ThemeChoice, string> = { light: "Light", dark: "Dark", device: "Same as device" };
 
@@ -10,31 +11,13 @@ const choiceLabel: Record<ThemeChoice, string> = { light: "Light", dark: "Dark",
 export function ThemeControl({ className = "" }: { className?: string }) {
   const choice = useThemeChoice();
   const shown = useShownTheme();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, rootRef, toggleRef } = useTrayPanel();
   const titleId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOutside, true);
-    return () => document.removeEventListener("pointerdown", closeOutside, true);
-  }, [open]);
 
   return (
     <div
       className={`sound-control theme-control ${className}`.trim()}
       data-open={open || undefined}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !open) return;
-        event.preventDefault();
-        event.stopPropagation();
-        setOpen(false);
-        toggleRef.current?.focus();
-      }}
       ref={rootRef}
     >
       <button aria-expanded={open} aria-label={choice ? `Appearance: ${choiceLabel[choice]}` : "Appearance"} className="sound-control-toggle" onClick={() => setOpen((value) => !value)} ref={toggleRef} style={shown ? undefined : { visibility: "hidden" }} type="button">
