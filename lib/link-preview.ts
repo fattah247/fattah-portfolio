@@ -6,7 +6,7 @@ export const SITE_URL = "https://ma-fattah.vercel.app";
 
 /** The pictures a shared link shows, all 1200 by 630. Every page without its own shows the site's. */
 export const linkPictures: Record<"site" | ScenarioSlug, { url: string; alt: string }> = {
-  site: { url: "/og/site.png", alt: "Muhammad A. Fattah, Software Engineer: a painted portrait in a window over a beach." },
+  site: { url: "/og/site.png", alt: "Muhammad A. Fattah, Software Engineer: a drawn portrait in a window over a beach." },
   payflow: { url: "/og/payflow.png", alt: "Tap the card twice. Do you pay twice? Two bank cards beside a card machine that shows 750,000 and +750,000?" },
   iyup: { url: "/og/iyup.png", alt: "The shop opens slowly. Does anyone notice? A half-loaded shop page beside an hourglass." },
   trustgate: { url: "/og/trustgate.png", alt: "Change the total after signing. Does it still pass? A phone that signed 1,250 beside a paper that says 12,500 with the same signature." },

@@ -148,7 +148,7 @@ export function AppIcon({ app, className = "", size, variant = "large" }: { app:
   );
 }
 
-/** The owner's portrait, a painting. Their name stands beside it everywhere, so it says nothing itself. */
+/** The owner's portrait, a drawing. Their name stands beside it everywhere, so it says nothing itself. */
 export function OwnerMark({ className = "" }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img alt="" aria-hidden="true" className={`owner-mark ${className}`.trim()} decoding="async" height={288} src="/portrait.webp" width={288} />;
