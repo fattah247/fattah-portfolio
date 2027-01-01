@@ -1609,6 +1609,30 @@ describe("CounterfactualHome", () => {
     expect(screen.getByRole("region", { name: "Product Links window" })).toBeTruthy();
   });
 
+  it.each(["Sound", "Appearance"])("closes an open %s panel on Escape before anything else, wherever the focus is", (panel) => {
+    render(<WorkspaceManagerProvider><SystemShell /><CounterfactualHome /></WorkspaceManagerProvider>);
+    fireEvent.click(screen.getByRole("link", { name: "Product Links" }));
+    act(() => vi.advanceTimersByTime(400));
+    const search = screen.getByRole("searchbox", { name: "Find a product" });
+    fireEvent.change(search, { target: { value: "charger" } });
+    const key = screen.getByRole("button", { name: new RegExp(`^${panel}`) });
+    const press = (target: Element) => { fireEvent.keyDown(target, { key: "Escape" }); act(() => vi.advanceTimersByTime(400)); };
+
+    // Safari leaves the focus where it was when a button is clicked: on the page, or in the search field.
+    for (const focused of [document.body, search]) {
+      fireEvent.click(key);
+      expect(screen.getByRole("group", { name: panel })).toBeTruthy();
+      press(focused);
+      expect(screen.queryByRole("group", { name: panel })).toBeNull();
+      expect(document.activeElement).toBe(key);
+      expect((search as HTMLInputElement).value).toBe("charger");
+      expect(screen.getByRole("region", { name: "Product Links window" })).toBeTruthy();
+    }
+
+    press(key);
+    expect(screen.queryByRole("region", { name: "Product Links window" })).toBeNull();
+  });
+
   it("returns a repository preview to the Projects index on Escape instead of closing Projects", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
     openWorkFromDesktop();
