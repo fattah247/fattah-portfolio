@@ -73,7 +73,7 @@ export function Card() {
 
 const SmallCard = () => (
   <>
-    <rect fill="#1c2f5e" height="136" rx="9" width="216" />
+    <rect className="object-edge" fill="#1c2f5e" height="136" rx="9" width="216" />
     <rect fill="#7f99d3" height="133" rx="9" width="213" />
     <rect fill="var(--accent)" height="131" rx="8" width="211" x="2" y="2" />
     <rect fill="#d8b660" height="34" rx="4" width="42" x="20" y="40" />
@@ -97,7 +97,7 @@ export const payDrawings: Record<PayMove, ReactNode> = {
   twice: <>{smallCard(2, 3)}{smallCard(27, 15)}</>,
   amount: <><path className="tap-slip" d="M2 12H94V48H2Z" /><text fill="var(--ink)" fontSize="27" fontWeight="700" textAnchor="middle" x="48" y="39.5">{Array.from(wrong, (digit, index) => <tspan fill={digit === TOTAL[index] ? undefined : "var(--adverse-ink)"} key={index}>{digit}</tspan>)}</text></>,
   fake: <><path className="tap-slip" d="M2 6H94V54H2Z" /><path d="M12 48H84" stroke="var(--border)" /><path d={FORGED} fill="none" stroke="var(--adverse-ink)" strokeLinecap="round" strokeWidth="3.4" transform="translate(9 14) scale(.66)" /></>,
-  lost: <><path d="M2 14H56V46H2Z" fill="var(--tap-yes)" stroke="var(--line-ink)" /><g fill="none" stroke="var(--tap-yes-line)"><path d="M7 19H51V41H7Z" /><circle cx="29" cy="30" r="6" /></g>{[66, 78, 90].map((x) => <circle cx={x} cy="30" fill="var(--adverse-ink)" key={x} r="3.6" />)}</>,
+  lost: <><path d="M2 14H56V46H2Z" fill="var(--tap-yes)" stroke="var(--line-ink)" /><g fill="none" stroke="var(--tap-yes-line)"><path d="M7 19H51V41H7Z" /><circle cx="29" cy="30" r="6" /></g>{[66, 78, 90].map((x) => <circle className="on-row" cx={x} cy="30" fill="var(--adverse-ink)" key={x} r="3.6" />)}</>,
 };
 
 /** A window with a title. The ones about what Payflow knows have a cobalt title. */

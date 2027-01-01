@@ -841,7 +841,7 @@ export function DebuggerWorkspace({
               <button className="evidence-card" key={item.src} onClick={(event) => openEvidence(item, event.currentTarget)} type="button">
                 <span className="evidence-number">Exhibit {scenario.number}.{index + 1}</span>
                 <span className="evidence-focus">{item.focus}</span>
-                <span className="evidence-thumb">
+                <span className="evidence-thumb" style={{ "--shape": item.shape } as CSSProperties}>
                   <Image src={smallPicture(item.src)} alt="" className="evidence-thumb-image" fill loading="lazy" sizes="(max-width: 800px) 90vw, 30vw" unoptimized />
                 </span>
                 <span className="evidence-caption">{item.caption}</span>

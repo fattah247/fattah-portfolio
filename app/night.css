@@ -125,7 +125,19 @@ html[data-theme="dark"] :is(.tap-stage, .watch-stage, .paper, .picture, .scenari
   --doc: #e3e9ed;
 }
 
+/* The dark line disappears on a dark key, so here the light edge draws the small boxes and the panel they
+ * are in, and a chosen box is as light as its word. */
+html[data-theme="dark"] .sound-control-panel { border-color: var(--edge-light); }
+html[data-theme="dark"] .instrument-technical i,
+html[data-theme="dark"] .sound-control-keys button::before { border-color: var(--ink-tertiary); }
+html[data-theme="dark"] .instrument-technical[aria-pressed="true"] i,
+html[data-theme="dark"] .sound-control-keys button[aria-pressed="true"]::before { background: var(--accent-ink); border-color: var(--accent-ink); }
+
 /* What lies straight on the evening ground needs light of its own. */
+html[data-theme="dark"] .scenario-drawing .on-row { --adverse-ink: #ff968b; }
+html[data-theme="dark"] .scenario-drawing path.object-edge { stroke: var(--border); stroke-width: 1.6; }
+html[data-theme="dark"] .scenario-drawing rect.object-edge { fill: var(--border); }
+html[data-theme="dark"] .scenario-drawing circle.quiet { fill: var(--diagram-line); }
 html[data-theme="dark"] .road-dots i { background: #a9c0f6; }
 html[data-theme="dark"] .tap-stage[data-transfer="lost"] .road-dots i { background: #ff968b; }
 html[data-theme="dark"] .road-notice { box-shadow: 3px 3px 0 var(--scene-shadow); }

@@ -2450,7 +2450,8 @@ html[data-system-mode="computer"][data-system-surface="recents"] .contact-window
   overflow: hidden !important;
 }
 
-.contact-window > .contact-titlebar {
+/* On a tablet Contact's title bar is the same as every other app's. */
+:where(html:not([data-system-mode="tablet"])) .contact-window > .contact-titlebar {
   gap: 10px !important;
   min-height: 50px !important;
   padding: 3px 10px !important;

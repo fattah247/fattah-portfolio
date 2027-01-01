@@ -255,6 +255,7 @@ html[data-system-mode="computer"] .desktop-identity-copy > p.desktop-identity-fo
 
 html[data-system-mode="computer"] .desktop-identity-email {
   color: var(--ink);
+  display: inline-flex;
   font: var(--type-label);
   text-decoration: underline;
   text-decoration-color: var(--border);
@@ -1640,7 +1641,26 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
 }
 
 .selected-work-window .evidence-card:hover { border-color: var(--doc-edge) !important; box-shadow: 3px 3px 0 rgb(var(--shade) / 22%); }
-.selected-work-window .evidence-thumb { background: var(--shell-ground-deep) !important; }
+/* The frame has the picture's own shape (--shape is its width by its height), so no part of it is empty
+ * and nothing moves when the picture loads. --widest and --tallest hold the box it has to fit in. */
+.selected-work-window .evidence-card > .evidence-thumb {
+  --tallest: 240px;
+  --widest: 100% - 34px;
+  align-self: start;
+  aspect-ratio: var(--shape) !important;
+  background: var(--doc-sunken) !important;
+  block-size: auto !important;
+  border: 1px solid var(--doc-edge);
+  box-sizing: content-box;
+  inline-size: min(var(--widest), var(--tallest) * var(--shape)) !important;
+  margin-inline: 16px;
+  min-block-size: 0 !important;
+  position: relative !important;
+}
+/* Two in a row share their rows, so the pictures and the texts under them start at the same height. */
+@container selected-work (min-width: 42rem) {
+  .selected-work-window .evidence-card { gap: 0; grid-row: span 5; grid-template-rows: subgrid; }
+}
 
 .selected-work-window .evidence-number {
   color: var(--ink-secondary) !important;
@@ -1662,17 +1682,6 @@ html:not([data-system-mode="phone"]) .selected-work-window .case-progress a[aria
   font-weight: 650 !important;
   letter-spacing: -.015em !important;
 }
-
-.selected-work-window .solid-link,
-.selected-work-window .case-handoff .solid-link {
-  background: var(--shell-ground) !important;
-  border-radius: 2px!important;
-  color: var(--shell-ink) !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.selected-work-window .solid-link:hover { background: var(--accent-deep) !important; }
 
 /* ---------------------------------------------------------- Evidence viewer */
 
@@ -1866,6 +1875,7 @@ html[data-system-mode="phone"] .product-links-intro { padding-top: 18px !importa
   letter-spacing: -.03em !important;
   line-height: 1.08 !important;
   max-width: 22ch !important;
+  text-wrap: balance;
 }
 
 .evidence-route-window .evidence-hero p { color: var(--ink-secondary) !important; font-size: 1rem !important; max-width: 64ch !important; }
@@ -2173,6 +2183,8 @@ html[data-system-mode="computer"] .desktop-object .desktop-object-copy strong {
 
 /* Tablet title bars use the desktop breadcrumb: app name, then the open document. */
 html[data-system-mode="tablet"] .window-chrome .window-location { align-items: baseline; display: flex !important; flex-direction: row !important; gap: 8px; min-inline-size: 0; }
+/* An evidence sheet is the one tablet window with a close key, which stands at the far end of the bar. */
+html[data-system-mode="tablet"] .window-chrome .window-control-cluster { margin-inline-start: auto; }
 html[data-system-mode="tablet"] .window-chrome .window-location .micro-label { color: inherit !important; font: 600 .9rem/1.2 var(--font-body), sans-serif !important; letter-spacing: 0 !important; margin: 0 !important; text-transform: none !important; white-space: nowrap; }
 html[data-system-mode="tablet"] .window-chrome .window-location:has(strong) .micro-label { color: inherit !important; font-weight: 500 !important; opacity: .9; }
 html[data-system-mode="tablet"] .window-chrome .window-location strong { font: 600 .9rem/1.2 var(--font-body), sans-serif !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3078,12 +3090,10 @@ html[data-system-mode="phone"] .selected-work-window .instrument {
   .selected-work-window .evidence-card > .evidence-view { align-self: end; grid-area: view; }
 
   .selected-work-window .evidence-card > .evidence-thumb {
-    aspect-ratio: auto !important;
-    block-size: 88px !important;
-    border: 1px solid var(--doc-edge);
+    --tallest: 86px;
+    --widest: 86px;
     grid-area: thumb;
-    inline-size: 88px !important;
-    position: relative !important;
+    justify-self: center;
   }
 }
 
@@ -3772,7 +3782,7 @@ html .claim-row > div:first-child > span, html .claim-evidence a { font-size: va
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: auto !important;
   }
-  html[data-system-mode] .selected-work-window .evidence-card > .evidence-thumb { aspect-ratio: 2 / 1 !important; block-size: auto !important; inline-size: 100% !important; margin-block-end: 6px !important; }
+  html[data-system-mode] .selected-work-window .evidence-card > .evidence-thumb { --tallest: 160px; --widest: 100% - 2px; justify-self: start; margin-block-end: 6px !important; }
   html[data-system-mode] .selected-work-window .evidence-card > .evidence-view { align-self: start; }
   /* A product's name has the row to itself, its shops go under it. */
   html[data-system-mode] .product-link-row { grid-template-areas: "copy" "offers" !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: 8px !important; }

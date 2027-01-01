@@ -143,6 +143,6 @@ export const watchDrawings: Record<WatchMove, ReactNode> = {
   hiccup: <><SmallSite broken x={0} y={13} /><SmallSite x={44} y={13} /></>,
   slow: <><SmallSite x={10} y={10} /><circle cx="68" cy="38" fill={SLOW} r="15" stroke="var(--line-ink)" strokeWidth="1.6" /><path d="M68 28V38L75 42" fill="none" stroke="var(--line-ink)" strokeLinecap="round" strokeWidth="2.6" /></>,
   one: <><SmallSite x={0} y={13} /><SmallSite broken x={44} y={13} /></>,
-  silent: <><SmallSite x={0} y={13} /><path d="M46 15H94V46H46Z" fill="var(--surface)" stroke={QUIET} strokeDasharray="4 3" strokeWidth="1.4" />{[60, 70, 80].map((x) => <circle cx={x} cy="30.5" fill={QUIET} key={x} r="2.6" />)}</>,
-  down: <><path d="M34 2H62V58H34Z" fill="var(--line-ink)" /><path d="M37 8H59V52H37Z" fill="var(--adverse-ink)" /><path d={noticeSigns.ring} fill="var(--sheet)" transform="translate(38.4 20.4) scale(.8)" /><path d="M70 20Q77 30 70 40M78 13Q90 30 78 47M26 20Q19 30 26 40M18 13Q6 30 18 47" fill="none" stroke="var(--adverse-ink)" strokeLinecap="round" strokeWidth="3" /></>,
+  silent: <><SmallSite x={0} y={13} /><path d="M46 15H94V46H46Z" fill="var(--surface)" stroke={QUIET} strokeDasharray="4 3" strokeWidth="1.4" />{[60, 70, 80].map((x) => <circle className="quiet" cx={x} cy="30.5" fill={QUIET} key={x} r="2.6" />)}</>,
+  down: <><path className="object-edge" d="M34 2H62V58H34Z" fill="var(--line-ink)" /><path d="M37 8H59V52H37Z" fill="var(--adverse-ink)" /><path d={noticeSigns.ring} fill="var(--sheet)" transform="translate(38.4 20.4) scale(.8)" /><path className="on-row" d="M70 20Q77 30 70 40M78 13Q90 30 78 47M26 20Q19 30 26 40M18 13Q6 30 18 47" fill="none" stroke="var(--adverse-ink)" strokeLinecap="round" strokeWidth="3" /></>,
 };
