@@ -502,6 +502,23 @@ describe("CounterfactualHome", () => {
     }
   });
 
+  it.each([["Fool the server", scenarios[2].title], [/Open Xpire/, "Xpire"]] as const)("moves the focus into %s and back to it after mouse clicks that left the focus on the window, as in Safari", (name, title) => {
+    render(<WorkspaceManagerProvider><CounterfactualHome githubProjects={githubProjects} githubProjectsSource="github" /></WorkspaceManagerProvider>);
+    openWorkFromDesktop();
+    act(() => vi.advanceTimersByTime(400));
+    const projectsWindow = screen.getByRole("region", { name: "Projects window" });
+    const click = (control: HTMLElement) => {
+      projectsWindow.focus();
+      fireEvent.click(control, { detail: 1 });
+      for (let step = 0; step < 2; step += 1) act(() => vi.advanceTimersByTime(400));
+    };
+
+    click(within(projectsWindow).getByRole("link", { name }));
+    expect(document.activeElement).toBe(within(projectsWindow).getByRole("heading", { name: title }));
+    click(within(projectsWindow).getByRole("button", { name: "Back to Projects" }));
+    expect(document.activeElement).toBe(within(projectsWindow).getByRole("link", { name }));
+  });
+
   it("selects a desktop shortcut on one click and opens it on a double click, Enter, or a touch tap", () => {
     render(<WorkspaceManagerProvider><CounterfactualHome /></WorkspaceManagerProvider>);
     const projects = screen.getByRole("link", { name: "Projects" });
@@ -1169,6 +1186,181 @@ describe("CounterfactualHome", () => {
       expect(shown()).toBe("experience /brief");
       go("back");
       expect(shown()).toBe("home /");
+    });
+
+    describe("on a computer, minimizing the app in front", () => {
+      const addresses = { work: "/#selected-work", experience: "/brief", products: "/products", contact: "/#contact" };
+      const titles = { work: "Projects", experience: "Experience and CV", products: "Product Links", contact: "Contact" };
+      const apps = Object.keys(addresses) as Array<keyof typeof addresses>;
+      const ways = {
+        "its taskbar button": launch,
+        "its title bar": (app: string) => {
+          fireEvent.click(document.querySelector<HTMLButtonElement>(`:is(.portfolio-window, .contact-window)[data-app-id="${app}"] .window-system-control.minimize`)!);
+          settle();
+        },
+      };
+
+      describe.each(Object.keys(ways) as Array<keyof typeof ways>)("with %s", (way) => {
+        it.each(apps.flatMap((under) => apps.filter((over) => over !== under).map((over) => [over, under] as const)))("%s over %s: the address and the title follow, and come back with it", (over, under) => {
+          start(1440, 960);
+          launch(under);
+          launch(over);
+          const entries = window.history.length;
+          ways[way](over);
+          expect(shown()).toBe(`${under} ${addresses[under]}`);
+          expect(document.title).toBe(`${titles[under]} · Muhammad A. Fattah`);
+          launch(over);
+          expect(shown()).toBe(`${over} ${addresses[over]}`);
+          expect(document.title).toBe(`${titles[over]} · Muhammad A. Fattah`);
+          ways[way](over);
+          ways[way](under);
+          expect(shown()).toBe("home /");
+          expect(document.title).toBe("Muhammad A. Fattah, Software Engineer");
+          expect(window.history.length).toBe(entries);
+        });
+      });
+
+      it("a case gets its own address back", () => {
+        start(1440, 960);
+        launch("work");
+        fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+        settle();
+        launch("work");
+        expect(shown()).toBe("home /");
+        launch("work");
+        expect(shown()).toBe("work /case/trustgate");
+        expect(document.title).toBe("Android device trust · Muhammad A. Fattah");
+      });
+    });
+
+    describe("on a computer, closing the app in front", () => {
+      const selector = (app: string) => `:is(.portfolio-window, .contact-window)[data-app-id="${app}"]`;
+      const state = (app: string) => document.querySelector(selector(app))?.getAttribute("data-window-state");
+      const minimize = (app: string) => { fireEvent.click(document.querySelector(`${selector(app)} .window-system-control.minimize`)!); settle(); };
+      const close = {
+        Escape: () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }); settle(); },
+        "its key": (app: string) => { fireEvent.click(document.querySelector(`${selector(app)} [aria-label^="Close "]`)!); settle(); },
+      };
+
+      describe.each(Object.keys(close) as Array<keyof typeof close>)("with %s", (way) => {
+        it("goes to the topmost window still shown, and a minimized one stays away", () => {
+          start(1440, 960);
+          launch("contact");
+          launch("products");
+          minimize("products");
+          launch("experience");
+          close[way]("experience");
+          expect(shown()).toBe("contact /#contact");
+          expect(document.title).toBe("Contact · Muhammad A. Fattah");
+          expect(state("products")).toBe("minimized");
+        });
+
+        it("goes to the desktop when every other window is minimized", () => {
+          start(1440, 960);
+          for (const app of ["products", "work"]) { launch(app); minimize(app); }
+          launch("experience");
+          close[way]("experience");
+          expect(shown()).toBe("home /");
+          expect(document.title).toBe("Muhammad A. Fattah, Software Engineer");
+          expect([state("products"), state("work")]).toEqual(["minimized", "minimized"]);
+        });
+
+        it("leaves Contact in front of a window behind it", () => {
+          start(1440, 960);
+          for (const app of ["products", "contact", "experience"]) launch(app);
+          close[way]("experience");
+          expect(shown()).toBe("contact /#contact");
+        });
+
+        it("doesn't go back to the window Contact was opened from when another came in between", () => {
+          start(1440, 960);
+          launch("experience");
+          const from = document.querySelector<HTMLElement>(`${selector("experience")} button.quiet-link`)!;
+          act(() => from.focus());
+          fireEvent.click(from);
+          settle();
+          launch("products");
+          launch("contact");
+          close[way]("contact");
+          expect(shown()).toBe("products /products");
+        });
+
+        it("gives the keyboard to the window it uncovers", () => {
+          start(1440, 960);
+          for (const app of ["products", "experience"]) launch(app);
+          close[way]("experience");
+          expect(shown()).toBe("products /products");
+          expect(document.activeElement?.closest("[data-app-id]")?.getAttribute("data-app-id")).toBe("products");
+        });
+      });
+    });
+
+    describe("on a computer, an app chosen while an evidence sheet is open", () => {
+      const openSheet = () => {
+        start(1440, 960);
+        launch("work");
+        fireEvent.click(within(screen.getByRole("region", { name: "Projects window" })).getByRole("link", { name: "Fool the server" }), { detail: 0 });
+        settle();
+        const button = screen.getAllByText("Open evidence")[0].closest("button")!;
+        act(() => button.focus());
+        fireEvent.click(button);
+        settle();
+        expect(document.activeElement?.classList.contains("evidence-sheet")).toBe(true);
+        return button;
+      };
+
+      it.each([["experience", "/brief"], ["products", "/products"], ["contact", "/#contact"]])("%s comes to the front and stays there", (app, address) => {
+        // In a browser the sheet's button took the focus last, and its case came with it.
+        const pulledBack = vi.spyOn(openSheet(), "focus");
+        launch(app);
+        expect(pulledBack).not.toHaveBeenCalled();
+        expect(shown()).toBe(`${app} ${address}`);
+      });
+
+      it.each(["its taskbar button", "its title bar"])("minimizing the case with %s takes the sheet along, and both come back", (way) => {
+        const windows = () => [".portfolio-window[data-app-id=work]", ".evidence-sheet"].map((selector) => document.querySelector(selector)!.getAttribute("data-window-state"));
+        openSheet();
+        launch("experience");
+        launch("work");
+        expect(windows()).toEqual(["clear", "active"]);
+        if (way === "its title bar") { fireEvent.click(document.querySelector(".portfolio-window[data-app-id=work] .window-system-control.minimize")!); settle(); } else launch("work");
+        expect(windows()).toEqual(["minimized", "minimized"]);
+        expect(shown()).toBe("experience /brief");
+        launch("work");
+        expect(windows()).toEqual(["clear", "active"]);
+        expect(shown()).toBe("work /case/trustgate");
+      });
+
+      it.each(["minimized", "behind its case"])("its evidence button brings back a sheet that is %s", (where) => {
+        const button = openSheet();
+        const entries = window.history.length;
+        const caseWindow = document.querySelector<HTMLElement>(".portfolio-window[data-app-id=work]")!;
+        if (where === "minimized") fireEvent.click(document.querySelector(".evidence-sheet .window-system-control.minimize")!);
+        else { launch("experience"); fireEvent.pointerDown(caseWindow); }
+        settle();
+        expect(document.querySelector(".evidence-sheet")!.getAttribute("data-window-state")).not.toBe("active");
+        act(() => button.focus());
+        fireEvent.click(button);
+        settle();
+        expect(Array.from(document.querySelectorAll(".evidence-sheet"), (sheet) => sheet.getAttribute("data-window-state"))).toEqual(["active"]);
+        expect(caseWindow.getAttribute("data-window-state")).toBe("clear");
+        expect(shown()).toBe("work /case/trustgate");
+        expect(window.history.length).toBe(entries + (where === "minimized" ? 0 : 1));
+        fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        settle();
+        expect(document.querySelector(".evidence-sheet")).toBeNull();
+        expect(document.activeElement).toBe(button);
+      });
+
+      it.each(["Escape", "its key"])("closing the sheet with %s gives the focus back to its button", (way) => {
+        const button = openSheet();
+        if (way === "Escape") fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        else fireEvent.click(screen.getByRole("button", { name: "Close attached evidence" }));
+        settle();
+        expect(document.querySelector(".evidence-sheet")).toBeNull();
+        expect(document.activeElement).toBe(button);
+        expect(shown()).toBe("work /case/trustgate");
+      });
     });
 
     it("on a computer, Show desktop still leaves the address alone", () => {

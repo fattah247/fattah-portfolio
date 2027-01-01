@@ -82,6 +82,19 @@ describe("The scenario player", () => {
     expect(focused()).toContain("Snow");
   });
 
+  it("moves the focus the same way after mouse clicks that gave the buttons no focus, as in Safari", () => {
+    render(<Game />);
+    const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }), { detail: 1 });
+    click(/^Wind/);
+    expect(focused()).toBe("Pause");
+    click("Next scenario");
+    expect(focused()).toBe("Next scenario");
+    click("All scenarios");
+    expect(focused()).toContain("Snow");
+    click("Play all three");
+    expect(focused()).toBe("Pause");
+  });
+
   it("moves the focus to the first control after Play all", () => {
     render(<Game />);
     focusOn("Play all three");
@@ -138,13 +151,13 @@ describe("The scenario player", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Snow/ }), { detail: 1 });
     expect(onShow.mock.calls).toEqual([[expect.any(Function), "top"]]);
     expect(hold.mock.calls).toEqual([[true], [false]]);
-    expect(document.activeElement).toBe(document.body);
+    expect(focused()).toBe("Pause");
     fireEvent.click(screen.getByRole("button", { name: "All scenarios" }), { detail: 1 });
     expect(onShow).toHaveBeenCalledTimes(1);
     heights.mockRestore();
   });
 
-  it("leaves the focus alone when it was elsewhere", () => {
+  it("leaves the focus alone when it was elsewhere and no pointer clicked", () => {
     render(<Game />);
     press(/^Wind/);
     expect(document.activeElement).toBe(document.body);

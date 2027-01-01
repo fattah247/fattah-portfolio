@@ -22,7 +22,9 @@ function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }
   const workspace = useWorkspaceManager();
   const closeRef = useRef<HTMLButtonElement>(null);
   const foregroundRef = useRef(false);
+  const appInFront = useRef(workspace.activeApp);
   foregroundRef.current = workspace.activeWindow === "contact" && workspace.surface === "application";
+  appInFront.current = workspace.activeApp;
   const {
     dragging,
     frameRef,
@@ -46,7 +48,9 @@ function ContactWindow({ open, onClose }: { open: boolean; onClose: () => void }
     window.addEventListener("keydown", handleKey);
     return () => {
       window.removeEventListener("keydown", handleKey);
-      previousFocus?.focus();
+      // Focus brings its window forward, so it goes back only into the window Contact uncovered.
+      const from = previousFocus?.closest<HTMLElement>("[data-app-id]")?.dataset.appId;
+      if (!from || from === appInFront.current) previousFocus?.focus();
     };
   // The close request is intentionally read from the current render.
   // eslint-disable-next-line react-hooks/exhaustive-deps

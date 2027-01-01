@@ -93,6 +93,7 @@ function openWindowsForApp(state: WorkspaceState, app: PortfolioAppId) {
 
 function mostRecentWindowForApp(state: WorkspaceState, app: PortfolioAppId) {
   return [...state.focus].reverse().find((id) => state.open.includes(id) && appForWindow(id) === app)
+    ?? [...state.minimized].reverse().find((id) => appForWindow(id) === app)
     ?? openWindowsForApp(state, app).at(-1)
     ?? primaryWindowFor(app);
 }
@@ -139,11 +140,13 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
   if (action.type === "focus-app") {
     const id = mostRecentWindowForApp(state, action.app);
     const open = state.open.includes(id) ? state.open : [...state.open, id];
+    // An app comes forward whole: a case and its evidence sheet, in the order they had.
+    const own = [...state.minimized, ...state.focus].filter((item) => open.includes(item) && appForWindow(item) === action.app);
     return {
       ...state,
       open,
-      focus: promote(state.focus.filter((item) => open.includes(item) || item === id), id),
-      minimized: state.minimized.filter((item) => item !== id),
+      focus: promote([...state.focus.filter((item) => open.includes(item) && !own.includes(item)), ...own], id),
+      minimized: state.minimized.filter((item) => !own.includes(item)),
       recents: promote(state.recents, action.app),
       surface: "application",
     };
@@ -152,10 +155,11 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
   if (action.type === "minimize-app") {
     const appWindows = openWindowsForApp(state, action.app);
     if (!appWindows.length) return state;
+    const shown = state.focus.filter((id) => appWindows.includes(id));
     return {
       ...state,
       focus: state.focus.filter((id) => appForWindow(id) !== action.app),
-      minimized: [...state.minimized.filter((id) => !appWindows.includes(id)), ...appWindows],
+      minimized: [...state.minimized.filter((id) => !shown.includes(id)), ...shown],
       recents: promote(state.recents, action.app),
       surface: state.focus.some((id) => state.open.includes(id) && appForWindow(id) !== action.app)
         ? "application"

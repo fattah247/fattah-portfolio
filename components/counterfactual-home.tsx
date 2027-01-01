@@ -18,6 +18,7 @@ import { getScenario, scenarios, type ScenarioSlug } from "../lib/scenarios";
 import type { GithubProject, GithubProjectsPayload } from "../lib/github-projects";
 import { useWindowFrame, type SnapEdge } from "./use-window-frame";
 import { fadeOutCopy } from "../lib/motion";
+import { focusClicked } from "./focus-clicked";
 import { SplitDivider } from "./split-divider";
 
 type WorkspaceWindow = Extract<WorkspaceWindowId, "work" | "experience" | "products">;
@@ -109,7 +110,8 @@ export function CounterfactualHome({
   const experienceCloseRef = useRef<HTMLButtonElement>(null);
   const workContentRef = useRef<HTMLDivElement>(null);
   const initialTechnicalConsumed = useRef(false);
-  const openedApps = useRef(new Set<PortfolioAppId>());
+  const shownApps = useRef(new Set<PortfolioAppId>());
+  const workWasOpen = useRef(false);
   const workCloseRef = useRef<HTMLButtonElement>(null);
   const productsCloseRef = useRef<HTMLButtonElement>(null);
   const pendingWorkScroll = useRef<"selected-work" | null>(null);
@@ -470,46 +472,35 @@ export function CounterfactualHome({
     if (selector) fadeOutCopy(document.querySelector<HTMLElement>(selector));
   }
 
+  /** The topmost window still shown is already in front; it gets its room and the keyboard. A minimized one stays away. */
+  function handOverFrom(closed: WorkspaceWindow, { tile }: { tile: boolean }) {
+    if (workspace.mode !== "computer") return;
+    const [front, behind] = openWindows
+      .filter((item) => item !== closed && !workspace.isMinimized(item))
+      .sort((a, b) => workspace.zIndexFor(b) - workspace.zIndexFor(a));
+    if (!front || (behind && !tile)) return;
+    if (behind) {
+      const portrait = window.innerWidth <= 1100 && window.innerHeight > window.innerWidth;
+      snapFrameFor(behind, portrait ? "top" : "left");
+      snapFrameFor(front, portrait ? "bottom" : "right");
+    }
+    window.requestAnimationFrame(() => {
+      if (!behind) resetFrameFor(front);
+      focusWindowControl(front);
+    });
+  }
+
   // Closing is immediate: the window is gone the moment it's asked, with nothing to wait for.
   function closeWindow(windowName: WorkspaceWindow) {
     fadeOutWindow(windowName);
-    const remainingWindows = openWindows.filter((item) => item !== windowName);
     workspace.closeWindow(windowName);
-    if (workspace.mode === "computer" && remainingWindows.length === 1) {
-      const remaining = remainingWindows[0];
-      window.requestAnimationFrame(() => {
-        resetFrameFor(remaining);
-        focusWindow(remaining);
-        focusWindowControl(remaining);
-      });
-    } else if (workspace.mode === "computer" && remainingWindows.length > 1) {
-      const promoted = activeWindow !== windowName && remainingWindows.includes(activeWindow as WorkspaceWindow)
-        ? activeWindow as WorkspaceWindow
-        : remainingWindows.find((item) => windowState(item) === "clear") ?? remainingWindows.at(-1)!;
-      const companion = remainingWindows.find((item) => item !== promoted)!;
-      const portrait = window.innerWidth <= 1100 && window.innerHeight > window.innerWidth;
-      snapFrameFor(companion, portrait ? "top" : "left");
-      snapFrameFor(promoted, portrait ? "bottom" : "right");
-      window.requestAnimationFrame(() => {
-        focusWindow(promoted);
-        focusWindowControl(promoted);
-      });
-    }
+    handOverFrom(windowName, { tile: true });
   }
 
   function closeApplication(app: "work" | "experience" | "products") {
     fadeOutWindow(app);
-    const removedWindows: WorkspaceWindow[] = openWindows.filter((item) => item === app);
-    const remainingWindows = openWindows.filter((item) => !removedWindows.includes(item));
     workspace.closeApp(app);
-    if (workspace.mode === "computer" && remainingWindows.length === 1) {
-      const remaining = remainingWindows[0];
-      window.requestAnimationFrame(() => {
-        resetFrameFor(remaining);
-        focusWindow(remaining);
-        focusWindowControl(remaining);
-      });
-    }
+    handOverFrom(app, { tile: false });
   }
 
   /** A document opened while the list is the current entry, so leaving it can step back to that entry. */
@@ -713,18 +704,21 @@ export function CounterfactualHome({
 
   useEffect(() => {
     for (const app of [...mainWindowIds, "contact"] as const) {
-      if (workspace.isAppOpen(app)) { openedApps.current.add(app); continue; }
-      if (!openedApps.current.has(app)) continue;
-      openedApps.current.delete(app);
-      if (app === "work") setWorkView("index");
-      // A closed application must not keep addressing its document, or a refresh would reopen it.
+      const open = workspace.isAppOpen(app);
+      if (app === "work") {
+        if (workWasOpen.current && !open) setWorkView("index");
+        workWasOpen.current = open;
+      }
+      if (open && !workspace.isMinimized(app)) { shownApps.current.add(app); continue; }
+      if (!shownApps.current.delete(app)) continue;
+      // A closed or minimized application must not keep addressing its document, or a refresh would reopen it.
       if (decodeWorkspaceRoute(window.location.href).app !== app) continue;
       // The application it uncovers takes the address over. Contact names itself.
       const uncovered = workspace.surface === "home" ? null : mainWindowIds.find((id) => id === workspace.activeApp);
       if (uncovered) syncRouteToWindow(uncovered);
       else workspaceHistory.replaceState(null, portfolioTitle.default, "/");
     }
-  // Runs when a window closes, and reads the uncovered document's own address then.
+  // Runs when a window closes or is minimized, and reads the uncovered document's own address then.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspace]);
 
@@ -839,12 +833,12 @@ export function CounterfactualHome({
               maximized={workMaximized}
               onClose={() => closeApplication("work")}
               onCompactBack={workView === "index" ? undefined : workspace.mode === "computer" ? returnToProjectIndex : workspace.requestBack}
-              onMinimize={() => workspace.minimizeWindow("work")}
+              onMinimize={() => workspace.minimizeApp("work")}
               onToggleMaximize={toggleWorkMaximize}
               title={workView === "index" ? undefined : workView === "github-project" ? selectedGithubProject?.displayName : caseDetails[selectedCaseSlug].area}
               {...workTitlebarProps}
             />
-            {workView === "index" ? <div className="portfolio-window-content" ref={workContentRef}>
+            {workView === "index" ? <div className="portfolio-window-content" onClickCapture={focusClicked} ref={workContentRef}>
               {/* No id "selected-work": the browser would jump to it on Back, over the place the frame restores. */}
               <section className="editorial-work projects-index program" aria-labelledby="work-title">
                 <WindowTitle className="sr-only" id="work-title">Engineering cases</WindowTitle>
