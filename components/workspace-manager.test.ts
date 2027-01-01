@@ -87,7 +87,7 @@ describe("workspaceReducer", () => {
     expect(workspaceWindowState(state, "case")).toBe("minimized");
   });
 
-  it("restores a minimized application to its last focused window", () => {
+  it("restores a minimized application with all its windows, the last focused one in front", () => {
     const state = reduce(
       initialWorkspaceState,
       { type: "open", id: "work" },
@@ -96,10 +96,36 @@ describe("workspaceReducer", () => {
       { type: "focus-app", app: "work" },
     );
 
-    expect(state.minimized).toEqual(["work"]);
-    expect(state.focus.at(-1)).toBe("case");
+    expect(state.minimized).toEqual([]);
+    expect(state.focus).toEqual(["work", "case"]);
     expect(state.surface).toBe("application");
     expect(workspaceWindowState(state, "case")).toBe("active");
+  });
+
+  it("brings a case back in front of its evidence sheet when it was in front before", () => {
+    const state = reduce(
+      initialWorkspaceState,
+      { type: "open", id: "work" },
+      { type: "open", id: "evidence-trustgate-01" },
+      { type: "focus", id: "work" },
+      { type: "minimize-app", app: "work" },
+      { type: "focus-app", app: "work" },
+    );
+
+    expect(state.focus).toEqual(["evidence-trustgate-01", "work"]);
+    expect(state.minimized).toEqual([]);
+  });
+
+  it("brings a case forward together with its evidence sheet, with no other app between them", () => {
+    const state = reduce(
+      initialWorkspaceState,
+      { type: "open", id: "work" },
+      { type: "open", id: "evidence-trustgate-01" },
+      { type: "open", id: "experience" },
+      { type: "focus-app", app: "work" },
+    );
+
+    expect(state.focus).toEqual(["experience", "work", "evidence-trustgate-01"]);
   });
 
   it("minimizes one project window without hiding its Work siblings", () => {

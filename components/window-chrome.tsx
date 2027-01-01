@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
 import { fadeOutCopy } from "../lib/motion";
 import { AppIcon } from "./app-icons";
+import { focusClicked } from "./focus-clicked";
 import { ChevronIcon, CloseIcon, MaximizeIcon, MinimizeIcon, MoreIcon } from "./icons";
 import { useOptionalWorkspaceManager, type PortfolioAppId } from "./workspace-manager";
 import type { useWindowFrame } from "./use-window-frame";
@@ -184,7 +185,7 @@ export function WindowChrome({
         </div>
       </details> : null}
       {onCompactBack ? (
-        <button className="window-compact-back-action" onClick={onCompactBack} type="button" aria-label={compactBackLabel ?? `Back from ${label}`}>
+        <button className="window-compact-back-action" onClick={onCompactBack} onClickCapture={focusClicked} type="button" aria-label={compactBackLabel ?? `Back from ${label}`}>
           <ChevronIcon className="system-glyph" direction="left" />
           {compactBackText ? <span className="window-compact-back-text" aria-hidden="true">{compactBackText}</span> : null}
         </button>
