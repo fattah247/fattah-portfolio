@@ -1927,7 +1927,7 @@ svg.app-icon {
   stroke-width: 1;
 }
 
-/* The painted portrait, in a white mount like a small print. */
+/* The drawn portrait, in a white mount like a small print. */
 .owner-mark { background: var(--sheet); border: 1px solid var(--line-ink); box-sizing: border-box; flex: none; object-fit: cover; padding: 2px; }
 
 /* ------------------------------------------------------------ Type authority */
